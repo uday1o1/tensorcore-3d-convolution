@@ -376,14 +376,23 @@ def main():
         computed["study, nnU-Net liver gap"] = by["nnUNetTrainerV2_150ep"]["dice_liver"] - k3
         computed["study, largest placement-vs-continued liver gap"] = max(
             abs(v["liver"]["delta"]) for v in sd["upkern_vs_continued"].values())
-        computed["study, tumour seed spread on present cases"] = sd["noise_floor"]["tumor"]
+        computed["study, tumour seed spread on present cases"] = sd["pilot_spread"]["tumor"]
         computed["study, cases containing tumour"] = by["nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep"]["tumor"]["n"]
         computed["study, 5-5-5-5 tumour gain over kernel 3"] = by["nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep"]["tumor"]["delta"]
         computed["study, 5-5-5-5 tumour gain over continued"] = sd["upkern_vs_continued"]["5-5-5-5"]["tumor"]["delta"]
+        # Chain 1 tumour comparisons whose difference exceeds the pilot pair's
+        # spread: each run against the seed 1 base, each UpKern placement
+        # against continued kernel 3, and UpKern against scratch 3-5-5-7. Every
+        # run scores the same 24 tumour cases, so the last is the difference
+        # of the two runs' differences from the base.
+        spread = sd["pilot_spread"]["tumor"]
+        c1 = [r for r in sd["rows"] if r["chain"] == 1 and "tumor" in r]
+        up_sc = (by["nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep"]["tumor"]["delta"]
+                 - by["nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_scratch_150ep"]["tumor"]["delta"])
         computed["study, tumour comparisons beyond seed spread"] = (
-            sum(r.get("tumor", {}).get("beyond_seed_noise", False) for r in sd["rows"])
-            + sum(v["tumor"]["beyond_seed_noise"] for v in sd["upkern_vs_continued"].values())
-            + sum([sd["upkern_vs_scratch"]["tumor"]["beyond_seed_noise"]]))
+            sum(abs(r["tumor"]["delta"]) > spread for r in c1)
+            + sum(abs(v["tumor"]["delta"]) > spread for v in sd["upkern_vs_continued"].values())
+            + (abs(up_sc) > spread))
     else:
         for k in list(CLAIMED):
             if k.startswith("study,"):

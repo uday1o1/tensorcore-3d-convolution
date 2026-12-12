@@ -224,15 +224,35 @@ cmd_train() {
   load_env
   stage_trainers
   local out="$RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/${trainer}__${PLANS}/fold_0"
-  local src="$RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1__${PLANS}/fold_0/model_final_checkpoint.model"
-  export MEDNEXT_UPKERN_SOURCE="${MEDNEXT_UPKERN_SOURCE:-$src}"
-  # Resume rather than repeat: a finished run missing its scores is only
-  # re-evaluated, reusing its predictions, and an interrupted run continues
-  # from its latest checkpoint.
+  # The first chain's UpKern and continued runs take their source from this
+  # variable, defaulting to the seed 1 base. The replicate chains' trainers
+  # (_from_sN) find their own base and refuse any other, so nothing is
+  # exported for them.
+  case "$trainer" in
+    nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep|nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep|\
+    nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep|nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep)
+      local src="$RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1__${PLANS}/fold_0/model_final_checkpoint.model"
+      export MEDNEXT_UPKERN_SOURCE="${MEDNEXT_UPKERN_SOURCE:-$src}" ;;
+    *) unset MEDNEXT_UPKERN_SOURCE ;;
+  esac
+  # Resume rather than repeat: a run whose summary was already copied out is
+  # skipped, a finished run missing its scores is only re-evaluated, reusing
+  # its predictions, and an interrupted run continues from its latest
+  # checkpoint.
   local resume=()
-  if [ -f "$out/validation_raw/summary.json" ]; then
+  if [ -f "$BENCH_RESULTS_DIR/validation/${trainer}_summary.json" ]; then
+    say "already evaluated $trainer (summary in $BENCH_RESULTS_DIR/validation)"; return 0
+  elif [ -f "$out/validation_raw/summary.json" ]; then
     say "already evaluated $trainer"
   elif [ -f "$out/model_final_checkpoint.model" ]; then
+    # Score a final checkpoint only if this run's own training log shows the
+    # last epoch completed, so a checkpoint placed at this path by anything
+    # else is never evaluated in place of training.
+    if ! cat "$out"/training_log_*.txt 2>/dev/null | grep -A40 -E '^epoch:  149 *$' \
+         | grep -q 'This epoch took'; then
+      say "REFUSED $trainer: final checkpoint present but no completed epoch 149 in its training log"
+      return 3
+    fi
     resume=(--validation_only --val_disable_overwrite); say "evaluating $trainer"
   elif [ -f "$out/model_latest.model" ]; then
     resume=(-c); say "continuing $trainer"
@@ -247,6 +267,15 @@ cmd_train() {
   # immediately, so it survives the instance being destroyed.
   if [ -f "$out/validation_raw/summary.json" ]; then
     cp "$out/validation_raw/summary.json" "$BENCH_RESULTS_DIR/validation/${trainer}_summary.json"
+    # nnU-Net's own training log, every session in order, and the GPU the
+    # validation prediction ran on: together they give the run's whole-volume
+    # prediction time (bench/analyze_training_study.py).
+    mkdir -p "$BENCH_RESULTS_DIR/logs"
+    for f in $(ls -1tr "$out"/training_log_*.txt); do
+      echo "=== session $(basename "$f") ==="; cat "$f"
+    done > "$BENCH_RESULTS_DIR/logs/${trainer}_training_log.txt"
+    nvidia-smi --query-gpu=name,uuid --format=csv,noheader | head -1 \
+      > "$BENCH_RESULTS_DIR/validation/${trainer}_host.txt"
     say "DONE $trainer, summary saved"
   else
     say "FAILED $trainer (exit $rc), no validation summary"

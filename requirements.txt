@@ -9,6 +9,8 @@
 #
 torch==2.11.0
 numpy==2.5.3
+# the t-tests in bench/analyze_training_study.py
+scipy==1.18.1
 
 # MedNeXt (package nnunet_mednext) is imported by bench/bench_end_to_end.py,
 # bench/bench_dispatch_network.py, bench/bench_receptive_field.py,

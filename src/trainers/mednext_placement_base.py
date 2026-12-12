@@ -15,14 +15,30 @@ would risk measuring an optimization failure and reporting it as evidence that
 receptive field does not help, which is the wrong conclusion from the right
 number.
 
-The UpKern source is the final checkpoint of the study's kernel-3 baseline run
-(trainer nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1), so no training is spent solely
-on initialization.
+The UpKern source is the final checkpoint of a trained kernel-3 run, so no
+training is spent solely on initialization.
 
-Set MEDNEXT_UPKERN_SOURCE to the source checkpoint. The trainer refuses to run
-without it rather than silently falling back to random initialization, since
-that fallback would produce exactly the misleading null described above.
+The source is found one of two ways:
+
+  BASE_TRAINER set   the replicate chains. The source is that trainer's final
+                     checkpoint at its standard nnU-Net output path on the same
+                     machine, so a run can only ever start from its own chain's
+                     base. MEDNEXT_UPKERN_SOURCE may be left unset; if it is set
+                     to any other file the run refuses to start. The source path
+                     and its sha256 are logged.
+  BASE_TRAINER None  the first chain, as originally run: MEDNEXT_UPKERN_SOURCE
+                     names the source checkpoint (the seed 1 kernel-3 run).
+
+Either way the trainer refuses to run without its source rather than silently
+falling back to random initialization, since that fallback would produce
+exactly the misleading null described above.
+
+Restoring a trained model for inference or re-evaluation (initialize with
+training=False) builds the placement's network but does not load the source:
+the restored checkpoint overwrites every weight, so the source is not needed
+and need not exist on the machine.
 """
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -50,8 +66,37 @@ class MedNeXtPlacementTrainer(nnUNetTrainerV2_MedNeXt_B_kernel3):
     # instead of leaving it randomly initialized. The control for UpKern's
     # extra training.
     CONTINUE = False
+    # Name of the kernel-3 trainer whose final checkpoint is this run's source.
+    BASE_TRAINER = None
+
+    def initialize(self, training=True, force_load_plans=False):
+        self._for_training = training
+        super().initialize(training, force_load_plans)
+
+    def _bound_source(self):
+        """The base trainer's final checkpoint, next to this run's own output."""
+        fold_dir = Path(self.output_folder)
+        run_dir = fold_dir.parent
+        plans = run_dir.name.split("__", 1)[1]
+        return (run_dir.parent / f"{self.BASE_TRAINER}__{plans}" / fold_dir.name
+                / "model_final_checkpoint.model")
 
     def _upkern_source(self):
+        if self.BASE_TRAINER is not None:
+            src = self._bound_source()
+            env = os.environ.get("MEDNEXT_UPKERN_SOURCE")
+            if env and Path(env).resolve() != src.resolve():
+                raise RuntimeError(
+                    f"MEDNEXT_UPKERN_SOURCE is {env}, but this trainer starts "
+                    f"only from its own base, {src}. Unset the variable.")
+            if not src.exists():
+                raise RuntimeError(
+                    f"base checkpoint {src} is missing; train {self.BASE_TRAINER} first")
+            sha = hashlib.sha256(src.read_bytes()).hexdigest()
+            self.print_to_log_file(
+                f"run: trainer={type(self).__name__} source={src} sha256={sha}")
+            return str(src)
+
         src = os.environ.get("MEDNEXT_UPKERN_SOURCE")
         if not src or not Path(src).exists():
             raise RuntimeError(
@@ -79,6 +124,10 @@ class MedNeXtPlacementTrainer(nnUNetTrainerV2_MedNeXt_B_kernel3):
             # same fresh optimizer and learning rate schedule, same total
             # training. Whatever UpKern placements gain over the baseline
             # beyond what this gains is attributable to the kernels.
+            if not getattr(self, "_for_training", True):
+                self.print_to_log_file(
+                    "placement 3-3-3-3 continued, restored: training source not loaded")
+                return
             src = self._upkern_source()
             state = torch.load(src, map_location="cpu", weights_only=False)
             self.network.load_state_dict(state["state_dict"])
@@ -101,6 +150,12 @@ class MedNeXtPlacementTrainer(nnUNetTrainerV2_MedNeXt_B_kernel3):
         self.print_to_log_file(
             f"placement {'-'.join(map(str, self.KERNELS))}: retuned {changed} "
             f"depthwise layers, blocks per stage {counts}, receptive field {rf} voxels")
+
+        if not getattr(self, "_for_training", True):
+            self.print_to_log_file(
+                f"placement {'-'.join(map(str, self.KERNELS))}, restored: training "
+                "source not loaded")
+            return
 
         if not self.UPKERN:
             self.print_to_log_file(

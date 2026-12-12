@@ -22,14 +22,38 @@ spatial extent of nonzero input gradient. Reported two ways:
   mass      the width containing a fixed fraction of total gradient magnitude,
             which measures what the network weights
 
-Weights are the initialization, not a trained network. This measures the
-architecture's reach, not what training does with it, which is the right
-quantity for a design question; trained accuracy is in
-results/training_study.json.
+By default the weights are the initialization and the input is Gaussian noise
+at patch 96: the architecture's reach, which is the right quantity for a design
+question. Two further modes measure reach on real data, at the 128 cubed patch
+the networks are trained on:
 
-Usage:  python bench_effective_receptive_field.py [--controls]
+  --real            untrained networks on REAL_CASES, one patch per case
+  --checkpoint F..  trained networks: nnU-Net .model files from the training
+                    study, the placement read from the trainer name in each
+                    .model.pkl, on the same patches
+
+A real patch is the 128 cubed crop of a preprocessed validation volume centred
+on the centroid of its liver label, zero-padded where the volume is smaller.
+Each network reports mass90 and mass50 as mean and SD over the patches, so
+initialized and trained reach are compared under one condition. Loading is
+strict apart from the four deep-supervision heads, which inference does not
+use: any other missing or unexpected weight, or a shape that does not match
+the placement, is an error.
+
+Usage:
+  python bench_effective_receptive_field.py [--controls]
+  python bench_effective_receptive_field.py --real [--controls] [--data-dir D] [--tag T]
+  python bench_effective_receptive_field.py --checkpoint A.model [B.model ...] [--data-dir D] [--tag T]
+
+--data-dir defaults to $nnUNet_preprocessed/Task003_Liver/nnUNetData_plans_v2.1_trgSp_1x1x1_stage1,
+the 1 mm stage the networks are trained on (stage 0 is the 2.09 mm low-resolution stage).
 """
+import argparse
 import json
+import os
+import pickle
+import re
+import statistics as st
 import sys
 from pathlib import Path
 
@@ -60,6 +84,13 @@ CONTROLS = {
 }
 PATCH = 96
 MASS_FRACTIONS = (0.5, 0.9)
+REAL_PATCH = 128
+# The first 20 of the 27 fold 0 validation cases, in sorted order.
+REAL_CASES = ["liver_101", "liver_11", "liver_112", "liver_115", "liver_12",
+              "liver_120", "liver_128", "liver_17", "liver_19", "liver_24",
+              "liver_25", "liver_27", "liver_3", "liver_38", "liver_40",
+              "liver_41", "liver_42", "liver_44", "liver_5", "liver_51"]
+DS_HEADS = ("out_1.", "out_2.", "out_3.", "out_4.")
 
 
 def build(kernels):
@@ -74,11 +105,17 @@ def build(kernels):
     return model.eval(), changed
 
 
-def gradient_profile(model, patch=PATCH):
-    """1D profile of input gradient magnitude about the centre voxel."""
-    x = torch.zeros(1, 1, patch, patch, patch, device="cuda", requires_grad=True)
-    with torch.no_grad():
-        x.normal_()
+def gradient_profile(model, patch=PATCH, x=None):
+    """1D profile of input gradient magnitude about the centre voxel.
+
+    x is the input (1, 1, D, H, W); Gaussian noise at patch cubed if None.
+    """
+    if x is None:
+        x = torch.zeros(1, 1, patch, patch, patch, device="cuda", requires_grad=True)
+        with torch.no_grad():
+            x.normal_()
+    else:
+        x = x.detach().clone()
     x.requires_grad_(True)
 
     out = model(x)
@@ -119,11 +156,120 @@ def extent_from_profile(prof, fraction=None):
     return hi - lo + 1
 
 
+def real_patches(data_dir, patch=REAL_PATCH):
+    """One patch per REAL_CASES volume, centred on the liver label's centroid."""
+    import numpy as np
+    out = []
+    for case in REAL_CASES:
+        f = Path(data_dir) / f"{case}.npy"
+        a = np.load(f, mmap_mode="r") if f.exists() else np.load(f.with_suffix(".npz"))["data"]
+        img, seg = np.asarray(a[0], dtype=np.float32), np.asarray(a[-1])
+        centre = np.argwhere(seg > 0).mean(0).round().astype(int)
+        crop = np.zeros((patch,) * 3, dtype=np.float32)
+        src, dst = [], []
+        for c, n in zip(centre, img.shape):
+            lo = c - patch // 2
+            s0, s1 = max(lo, 0), min(lo + patch, n)
+            src.append(slice(s0, s1))
+            dst.append(slice(s0 - lo, s1 - lo))
+        crop[tuple(dst)] = img[tuple(src)]
+        out.append((case, centre.tolist(),
+                    torch.from_numpy(crop)[None, None].cuda()))
+        del a, img, seg
+    return out
+
+
+def checkpoint_kernels(path):
+    """Trainer name and stage kernels of an nnU-Net MedNeXt checkpoint."""
+    name = pickle.load(open(str(path) + ".pkl", "rb"))["name"]
+    m = re.search(r"place_(\d)_(\d)_(\d)_(\d)", name)
+    if m:
+        return name, [int(k) for k in m.groups()]
+    if "_MedNeXt_B_k3_" in name:
+        return name, [3, 3, 3, 3]
+    raise ValueError(f"{path}: {name} is not a MedNeXt-B training-study trainer")
+
+
+def load_trained(path, kernels):
+    model, changed = build(kernels)
+    state = torch.load(path, map_location="cuda", weights_only=False)["state_dict"]
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    stray = [k for k in unexpected if not k.startswith(DS_HEADS)]
+    if missing or stray:
+        raise RuntimeError(f"{path}: missing {missing}, unexpected {stray}")
+    return model.eval(), changed
+
+
+def measure_real(model, patches):
+    per = []
+    for case, centre, x in patches:
+        prof, _ = gradient_profile(model, x=x)
+        per.append({"case": case, "centre": centre,
+                    "support": extent_from_profile(prof),
+                    "mass90": extent_from_profile(prof, 0.9),
+                    "mass50": extent_from_profile(prof, 0.5)})
+        model.zero_grad(set_to_none=True)
+    summary = {}
+    for key in ("mass90", "mass50"):
+        vals = [p[key] for p in per]
+        summary[key] = {"mean": st.mean(vals), "sd": st.stdev(vals)}
+    return per, summary
+
+
+def main_real(args):
+    """Reach on real patches: untrained placements, or trained checkpoints."""
+    data_dir = args.data_dir or (Path(os.environ["nnUNet_preprocessed"]) / "Task003_Liver"
+                                 / "nnUNetData_plans_v2.1_trgSp_1x1x1_stage1")
+    patches = real_patches(data_dir)
+    print(f"MedNeXt-B, {len(patches)} real patches at {REAL_PATCH}^3 from {data_dir}, "
+          f"{torch.cuda.get_device_name(0)}\n")
+    print(f"{'network':<62}{'mass90':>14}{'mass50':>14}")
+    rows = []
+    if args.checkpoint:
+        nets = []
+        for f in args.checkpoint:
+            name, kernels = checkpoint_kernels(f)
+            nets.append((name, kernels, "trained", lambda f=f, k=kernels: load_trained(f, k), f))
+    else:
+        torch.manual_seed(0)
+        placements = {**PLACEMENTS, **(CONTROLS if args.controls else {})}
+        nets = [(p, k, "initialized", lambda k=k: build(k), None) for p, k in placements.items()]
+    for name, kernels, state, make, f in nets:
+        model, changed = make()
+        theo, _ = receptive_field(model, kernels)
+        per, summary = measure_real(model, patches)
+        rows.append({"network": name, "placement": "-".join(map(str, kernels)),
+                     "kernels": kernels, "weights": state,
+                     "checkpoint": Path(f).name if f else None,
+                     "theoretical": theo, **summary, "patches": per,
+                     "patch": REAL_PATCH, "layers_retuned": changed,
+                     "gpu": torch.cuda.get_device_name(0)})
+        print(f"{name:<62}"
+              f"{summary['mass90']['mean']:>8.1f} ±{summary['mass90']['sd']:>4.1f}"
+              f"{summary['mass50']['mean']:>8.1f} ±{summary['mass50']['sd']:>4.1f}")
+        del model
+        torch.cuda.empty_cache()
+    kind = "trained" if args.checkpoint else "initialized"
+    out = f"effective_receptive_field_real_{kind}{'_' + args.tag if args.tag else ''}.json"
+    json.dump(rows, open(results_dir() / out, "w"), indent=1)
+    print(f"\nwrote {results_dir() / out}")
+    return 0
+
+
 def main():
-    controls = "--controls" in sys.argv[1:]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--controls", action="store_true")
+    ap.add_argument("--real", action="store_true")
+    ap.add_argument("--checkpoint", nargs="+")
+    ap.add_argument("--data-dir", type=Path)
+    ap.add_argument("--tag", default="")
+    args = ap.parse_args()
+    controls = args.controls
     if not torch.cuda.is_available():
         print("needs a CUDA device")
         return 1
+    if args.real or args.checkpoint:
+        return main_real(args)
     placements = {**PLACEMENTS, **(CONTROLS if controls else {})}
     torch.manual_seed(0)
     rows = []
