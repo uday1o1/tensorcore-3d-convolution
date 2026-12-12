@@ -367,8 +367,52 @@ difference between any two placements is \CostMemSpreadMb{}~MB of
 \subsection{Does the reach buy accuracy?}
 \label{sec:trained}
 
-% FILL: per-chain liver Dice, families A and B, positive control, training
-% strategy, tumour (descriptive).
+\begin{table*}[t]
+\centering
+\caption{Validation Dice on the \ValCases{} fold 0 cases. Each chain shares one
+kernel 3 base (150 epochs); the other arms train 150 more epochs from it.
+Liver Dice is the mean over all cases, tumour Dice over the \ValCasesTumour{}
+cases with tumour. Single runs are from chain 1's seed.}
+\label{tab:trained}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Liver Dice} & Tumour Dice \\
+\cmidrule(lr){2-5}\cmidrule(l){6-6}
+Run & Chain 1 & Chain 2 & Chain 3 & Mean (SD) & Mean (SD) \\
+\midrule
+Base, 3-3-3-3 & \LiverBaseOne & \LiverBaseTwo & \LiverBaseThree & \LiverBaseMean{} (\LiverBaseSd) & \TumourBaseMean{} (\TumourBaseSd) \\
+Continued, 3-3-3-3 & \LiverContOne & \LiverContTwo & \LiverContThree & \LiverContMean{} (\LiverContSd) & \TumourContMean{} (\TumourContSd) \\
+UpKern, 3-5-5-7 & \LiverDeepOne & \LiverDeepTwo & \LiverDeepThree & \LiverDeepMean{} (\LiverDeepSd) & \TumourDeepMean{} (\TumourDeepSd) \\
+UpKern, 5-5-5-5 & \LiverUniOne & \LiverUniTwo & \LiverUniThree & \LiverUniMean{} (\LiverUniSd) & \TumourUniMean{} (\TumourUniSd) \\
+\midrule
+UpKern, 3-3-5-5 & \LiverMidOne & & & & \TumourMidOne \\
+Scratch, 3-5-5-7 & \LiverScratchOne & & & & \TumourScratchOne \\
+nnU-Net & \LiverNnunet & & & & \TumourNnunet \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Paired differences in liver Dice within each chain. Family A tests
+whether a placement beats continued kernel 3 (one-sided, Holm over two
+tests); family B whether an arm is within \Margin{} of 5-5-5-5. MRE: the
+minimum resolvable effect; upper: the one-sided 95\% upper bound.}
+\label{tab:contrasts}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Contrast & Ch.\ 1 & Ch.\ 2 & Ch.\ 3 & Mean (SD) & Holm $p$ & MRE & Upper \\
+\midrule
+A: 3-5-5-7 $-$ cont. & \FamADeepOne & \FamADeepTwo & \FamADeepThree & \FamADeepMean{} (\FamADeepSd) & \FamADeepP & \FamADeepMre & \FamADeepUpper \\
+A: 5-5-5-5 $-$ cont. & \FamAUniOne & \FamAUniTwo & \FamAUniThree & \FamAUniMean{} (\FamAUniSd) & \FamAUniP & \FamAUniMre & \FamAUniUpper \\
+B: 3-5-5-7 $-$ 5-5-5-5 & \FamBDeepOne & \FamBDeepTwo & \FamBDeepThree & \FamBDeepMean{} (\FamBDeepSd) & \FamBDeepP & & \\
+B: cont.\ $-$ 5-5-5-5 & \FamBContOne & \FamBContTwo & \FamBContThree & \FamBContMean{} (\FamBContSd) & \FamBContP & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% FILL: the outcome of each test from the wording table, the positive
+% control, training strategy, tumour (descriptive).
 
 \section{Failure Analysis, Negative Results and Limitations}
 \label{sec:failure}

@@ -719,10 +719,83 @@ def pilot(out):
     put(out, "PilotTumourP", f"{tumour['p']:.3f}")
 
 
+# Arms of a chain and the macro names of arms and chains.
+ARMS = {"base": "Base", "continued": "Cont", "3-5-5-7": "Deep", "5-5-5-5": "Uni"}
+CHAIN_NAMES = {"1": "One", "2": "Two", "3": "Three"}
+SINGLES = {"nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep": "MidOne",
+           "nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_scratch_150ep": "ScratchOne",
+           "nnUNetTrainerV2_150ep": "Nnunet"}
+
+
+def signed(x):
+    """A difference with its sign; one that rounds to zero prints unsigned."""
+    text = f"{x:+.4f}"
+    return rf"\ensuremath{{{text if float(text) != 0 else '0.0000'}}}"
+
+
+def summary_means(trainer):
+    """Mean liver Dice over all cases and mean tumour Dice over the cases with
+    tumour, recomputed from the run's validation summary."""
+    rows = json.loads((RESULTS / "validation" / f"{trainer}_summary.json")
+                      .read_text())["results"]["all"]
+    liver = [r["1"]["Dice"] for r in rows if r["1"]["Total Positives Reference"] > 0]
+    tumour = [r["2"]["Dice"] for r in rows if r["2"]["Total Positives Reference"] > 0]
+    return sum(liver) / len(liver), sum(tumour) / len(tumour)
+
+
+def trained(out):
+    """Dice per run, the two test families and the positive control. A value
+    is pending until every chain it depends on has completed."""
+    d = study()
+    runs = {r["trainer"]: r for r in d["rows"]}
+    for r in runs.values():  # the analysis must agree with the summaries
+        liver, tumour = summary_means(r["trainer"])
+        assert math.isclose(liver, r["dice_liver"]) and math.isclose(tumour, r["dice_tumor"]), r["trainer"]
+    chains = d["design"]["chains"]
+    complete = all(t in runs for c in chains.values() for k, t in c.items() if k in ARMS)
+
+    def dice(trainer, key):
+        return f"{runs[trainer][key]:.4f}" if trainer in runs else PENDING
+
+    for arm, a in ARMS.items():
+        for c, cn in CHAIN_NAMES.items():
+            put(out, f"Liver{a}{cn}", dice(chains[c][arm], "dice_liver"))
+        for cls, key in (("Liver", "dice_liver"), ("Tumour", "dice_tumor")):
+            vals = [runs[chains[c][arm]][key] for c in CHAIN_NAMES if chains[c][arm] in runs]
+            m, sd = _mean_sd(vals) if complete else (None, None)
+            put(out, f"{cls}{a}Mean", f"{m:.4f}" if complete else PENDING)
+            put(out, f"{cls}{a}Sd", f"{sd:.4f}" if complete else PENDING)
+    for trainer, name in SINGLES.items():
+        put(out, f"Liver{name}", dice(trainer, "dice_liver"))
+        put(out, f"Tumour{name}", dice(trainer, "dice_tumor"))
+
+    for fam, arms in (("FamA", ("3-5-5-7", "5-5-5-5")), ("FamB", ("3-5-5-7", "continued"))):
+        for arm in arms:
+            r, a = d[fam.replace("Fam", "family_").lower()][arm], ARMS[arm]
+            for c, cn in CHAIN_NAMES.items():
+                v = r["per_chain"].get(c)
+                put(out, f"{fam}{a}{cn}", signed(v["liver"]) if v else PENDING)
+            ok = complete and r["liver"]["n"] == len(CHAIN_NAMES)
+            put(out, f"{fam}{a}Mean", signed(r["liver"]["mean"]) if ok else PENDING)
+            put(out, f"{fam}{a}Sd", f"{r['liver']['sd']:.4f}" if ok else PENDING)
+            put(out, f"{fam}{a}P", f"{r['p_holm']:.2g}" if ok else PENDING)
+            put(out, f"{fam}{a}Tumour", signed(r["tumor"]["mean"]) if ok else PENDING)
+            if fam == "FamA":
+                put(out, f"{fam}{a}Mre", f"{r['minimum_resolvable_effect']:.4f}" if ok else PENDING)
+                put(out, f"{fam}{a}Upper", signed(r["upper95_one_sided"]) if ok else PENDING)
+
+    pc = d["positive_control"]
+    ok = complete and pc["p"] is not None
+    put(out, "PosBaseMean", f"{pc['bases']['mean']:.4f}" if ok else PENDING)
+    put(out, "PosBaseSd", f"{pc['bases']['sd']:.4f}" if ok else PENDING)
+    put(out, "PosP", f"{pc['p']:.2g}" if ok else PENDING)
+
+
 def part_two(out):
     cited(out)
     dataset(out)
     pilot(out)
+    trained(out)
     cost(out)
     reach(out)
 
