@@ -261,8 +261,14 @@ cmd_train() {
   else
     say "training $trainer"
   fi
+  # One CPU thread per process. Without it PyTorch sizes its thread pool to
+  # every core the host shows, and in a container whose CPU quota is a fraction
+  # of those, the idle-spinning pool starves the data-augmentation workers:
+  # on an RTX 4090 host showing 192 cores under a 24-core quota, a kernel 3
+  # epoch took 181 s, and 107 s with one thread. The GPU computation is
+  # unchanged.
   [ -f "$out/validation_raw/summary.json" ] || \
-    mednextv1_train 3d_fullres "$trainer" Task003_Liver 0 --use_compressed_data -p "$PLANS" "${resume[@]}"
+    OMP_NUM_THREADS=1 mednextv1_train 3d_fullres "$trainer" Task003_Liver 0 --use_compressed_data -p "$PLANS" "${resume[@]}"
   local rc=$?
   # The per-case validation summary is small and is the raw input to the
   # training-study accuracy numbers. Copy it out of the run directory
