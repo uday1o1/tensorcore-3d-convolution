@@ -1009,21 +1009,22 @@ def curves(out):
 def volume(out):
     """Whole-volume inference: each run's validation prediction time (the
     final checkpoint save to the end of prediction, 27 volumes with mirroring,
-    including export), per arm over chains 2 and 3, which ran on one GPU."""
+    including export). Chains 2 and 3 ran on two different RTX 4090 hosts, one
+    run per arm on each, so the times are the two per-host values and each arm
+    is compared with kernel 3 on the same host."""
     vol = study()["whole_volume_seconds"]
-    stats = {}
-    for arm in ARMS:
-        by_gpu = vol.get(arm, {})
-        assert len(by_gpu) <= 1, (arm, sorted(by_gpu))
-        d = next(iter(by_gpu.values()), None)
-        if d and d["n"] == 2:
-            stats[arm] = (d["mean"], d["sd"])
+    hosts = sorted({h for by in vol.values() for h in by})
+    done = len(hosts) == 2 and all(sorted(vol.get(arm, {})) == hosts for arm in ARMS)
+    if done:
+        assert all(vol[arm][h]["n"] == 1 for arm in ARMS for h in hosts), vol
+    put(out, "VolHosts", str(len(hosts)) if done else PENDING)
     for arm, name in ARMS.items():
-        ok = arm in stats
-        put(out, f"VolTime{name}", f"{stats[arm][0]:.0f}" if ok else PENDING)
-        put(out, f"VolTimeSd{name}", f"{stats[arm][1]:.0f}" if ok else PENDING)
-        ok = ok and "base" in stats
-        put(out, f"VolRatio{name}", f"{stats[arm][0] / stats['base'][0]:.2f}" if ok else PENDING)
+        t = sorted(vol[arm][h]["mean"] for h in hosts) if done else None
+        r = sorted(vol[arm][h]["mean"] / vol["base"][h]["mean"] for h in hosts) if done else None
+        put(out, f"VolTime{name}Low", f"{t[0]:.0f}" if done else PENDING)
+        put(out, f"VolTime{name}High", f"{t[1]:.0f}" if done else PENDING)
+        put(out, f"VolRatio{name}Low", f"{r[0]:.2f}" if done else PENDING)
+        put(out, f"VolRatio{name}High", f"{r[1]:.2f}" if done else PENDING)
 
 
 def part_two(out):
