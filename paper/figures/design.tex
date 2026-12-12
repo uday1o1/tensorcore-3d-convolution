@@ -1,0 +1,26 @@
+% Training design: one chain per seed, contrasts paired within a chain.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  run/.style={draw, rounded corners=1.5pt, align=center, inner sep=2pt,
+              minimum height=6mm, text width=17mm},
+  base/.style={run, fill=black!8, text width=21mm},
+  single/.style={run, dashed},
+  arr/.style={-{Stealth[length=1.6mm]}, semithick},
+  lab/.style={font=\scriptsize, align=left, inner sep=1pt},
+]
+\node[base] (b) {kernel 3 base\\150 epochs, seed $s$};
+\node[run, right=9mm of b, yshift=8mm] (c) {continued kernel 3};
+\node[run, right=9mm of b] (u1) {UpKern 3-5-5-7};
+\node[run, right=9mm of b, yshift=-8mm] (u2) {UpKern 5-5-5-5};
+\foreach \n in {c,u1,u2} \draw[arr] (b.east) -- (\n.west);
+\node[lab, right=1mm of u1, text width=15mm] {each +150 epochs from the base};
+\node[draw, dotted, rounded corners=2pt, inner sep=3pt, fit=(b)(c)(u1)(u2)] (chain) {};
+\node[lab, anchor=north west, text width=66mm] (contr) at ($(chain.south west)+(0,-1mm)$)
+  {chain $s$ for seeds $s \in \{1, 3, 4\}$. Contrasts within a chain:\\
+   A: 3-5-5-7 or 5-5-5-5 minus continued kernel 3\\
+   B: 3-5-5-7 or continued kernel 3 minus 5-5-5-5};
+\node[lab, anchor=north west] (sl) at ($(contr.south west)+(0,-2mm)$) {single runs (chain 1 only):};
+\node[single, anchor=north west, text width=15mm] (s1) at ($(sl.south west)+(0,-1mm)$) {UpKern\\3-3-5-5};
+\node[single, anchor=north west, text width=20mm] (s2) at ($(s1.north east)+(2mm,0)$) {3-5-5-7 from scratch, 150 epochs};
+\node[single, anchor=north west, text width=15mm] (s3) at ($(s2.north east)+(2mm,0)$) {nnU-Net\\150 epochs};
+\end{tikzpicture}

@@ -1,0 +1,386 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[nocompress]{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,urlcolor=blue!60!black,linkcolor=black,citecolor=black]{hyperref}
+
+% The class prints an em dash after the abstract heading; this keeps the
+% class's layout and replaces the dash with a colon.
+\makeatletter
+\def\abstract{\normalfont\@IEEEabskeysecsize\bfseries\textit{\abstractname:}\ \@IEEEgobbleleadPARNLSP}
+\makeatother
+
+\newcommand{\repourl}{https://github.com/uday1o1/tensorcore-3d-convolution}
+\newcommand{\videourl}{VIDEO-URL-NOT-SET}
+
+% Every result number in the text is a macro written by make_numbers.py.
+% \pending marks a value whose measurement does not exist yet.
+\newcommand{\pending}{\colorbox{red!30}{\textbf{??}}}
+\input{numbers}
+
+\begin{document}
+
+\title{Where Should a 3D Segmentation Network Pay for a Large Kernel?\\
+Cost, Reach and Accuracy of Kernel Placement}
+
+\author{\IEEEauthorblockN{Uday Arora}
+\IEEEauthorblockA{San Jose State University\\
+Code: \href{\repourl}{\nolinkurl{github.com/uday1o1/tensorcore-3d-convolution}}\\
+Video: \href{\videourl}{\nolinkurl{video}}}}
+
+\maketitle
+
+\begin{abstract}
+Abstract text.
+\end{abstract}
+
+\section{Introduction}
+
+Convolutional networks for 3D medical image segmentation have followed vision
+models toward large kernels. 3D UX-Net uses $7^3$ depthwise kernels
+\cite{lee2023uxnet}, RepUX-Net reparameterizes kernels up to $21^3$
+\cite{lee2023repuxnet}, and MedNeXt enlarges every depthwise kernel of a
+ConvNeXt-style U-Net from 3 to 5, starting the large-kernel network from a
+trained kernel 3 network (UpKern) \cite{roy2023mednext}. The usual argument is
+receptive field: a segmentation decision near an organ boundary may depend on
+context far from the voxel.
+
+Large kernels are expensive in 3D. The work of a depthwise convolution grows
+with the cube of the kernel size, and the measured training step grows faster
+than the FLOP count suggests (Section~\ref{sec:cost}). The cost is also spread
+unevenly across a U-Net: a shallow stage processes the full-resolution volume,
+while a deep stage has been downsampled several times. The same receptive field
+can therefore be bought at very different prices depending on where the large
+kernels sit, and the gains at stake are small: MedNeXt's uniform kernel 5 gains
+about \DesignEffectPoints{} Dice points over kernel 3 \cite{roy2023mednext}.
+
+This paper asks one question: \emph{where in a 3D segmentation network is a
+large kernel's cost worth paying, and does it buy accuracy once training length
+is controlled?} The second half matters because UpKern trains a network twice,
+first at kernel 3 and then at the large kernel, so a comparison against the
+kernel 3 network alone mixes the effect of the kernel with the effect of
+training longer. MedNeXt ran the control on BTCV and AMOS22: kernel 3 trained a
+second time stayed level with kernel 3 trained once (\CitedBtcvTwice{} against
+\CitedBtcvKthree{} Dice on BTCV) and below kernel 5 with UpKern
+(\CitedBtcvUpkern{}) \cite{roy2023mednext}. Whether that holds on another task
+is an empirical question, and on liver it is the comparison that decides the
+answer.
+
+Before asking where to spend the cost, we check whether a faster convolution
+algorithm could lower it. Windowed convolution (Im2win) reports an overall
+Tensor Core throughput of \WcPaperClaimRatio{} times cuDNN's
+\cite{fu2026im2win}. We reproduce that comparison with full accounting and
+find that it does not change the price for the networks studied here
+(Section~\ref{sec:partone}). The remaining lever is placement.
+
+Our contributions are:
+\begin{itemize}
+\item An accounting of windowed convolution against cuDNN on the authors' own
+benchmark layer and on the shapes of a 3D segmentation network, showing where
+the method can win and that the depthwise large kernels of these networks are
+its least favourable case.
+\item A cost and reach map of kernel placement in MedNeXt on the training GPU:
+parameters, FLOPs, training step time, peak memory, patch and whole-volume
+inference time, and the effective receptive field measured on real CT patches
+before and after training.
+\item A trained comparison of placements on the Liver task of the Medical
+Segmentation Decathlon \cite{antonelli2022msd} with the control UpKern needs
+(kernel 3 trained for the same extra epochs), replicated over three paired
+training chains and analysed with tests, decision rules and wording committed
+before the new runs.
+\item Code, every run log, the checkpoints and an inference script that
+reproduces this paper's Dice scores from a released checkpoint.
+\end{itemize}
+
+% FILL: one paragraph answering both halves of the question with numbers.
+
+\section{Related Work}
+
+\textbf{Large kernels.} RepLKNet showed that 2D CNNs with $31 \times 31$
+depthwise kernels close much of the gap to vision transformers
+\cite{ding2022replknet}, and SLaK scaled kernels to $51 \times 51$ with sparse
+decomposition \cite{liu2023slak}. ConvNeXt adopted $7 \times 7$ depthwise
+kernels in a modernized ResNet \cite{liu2022convnext}. Luo et al.\ showed that
+the effective receptive field, measured from input gradients, occupies only a
+fraction of the theoretical one \cite{luo2016erf}, which is why we report
+measured reach next to the theoretical field.
+
+\textbf{Large kernels in 3D segmentation.} 3D UX-Net \cite{lee2023uxnet} and
+RepUX-Net \cite{lee2023repuxnet} bring large depthwise kernels to volumetric
+segmentation. MedNeXt \cite{roy2023mednext} is a ConvNeXt-style 3D U-Net built
+inside nnU-Net \cite{isensee2021nnunet}; it found that large-kernel networks
+trained from scratch do no better than kernel 3 and introduced UpKern. MedNeXt-v2
+\cite{roy2025mednextv2} scales the family further. nnU-Net Revisited
+\cite{isensee2024revisited} found that, under rigorous validation, CNN U-Nets
+such as MedNeXt and nnU-Net's residual encoder variants performed best on
+all six of its datasets, and the Transformer models it tested did not match the
+original nnU-Net. We use MedNeXt as the large-kernel family the question is
+about and nnU-Net as the field's standard baseline. MedNeXt enlarges all
+stages together; we vary the kernel per stage and compare every enlarged network
+with kernel 3 trained for the same total number of epochs, the control MedNeXt
+used on BTCV and AMOS22.
+
+\textbf{Convolution algorithms.} cuDNN \cite{chetlur2014cudnn} computes
+convolution mainly as implicit GEMM, without materializing an intermediate
+buffer. im2col \cite{chellapilla2006im2col} materializes every receptive field
+as a matrix row and calls a dense GEMM. Im2win
+\cite{lu2022im2win,lu2023im2wingpu,fu2024im2win,fu2026im2win} materializes only
+the overlap along one spatial axis and reports large gains over cuDNN on GPUs.
+
+\textbf{Evaluation.} Bouthillier et al.\ found that the variance from data
+sampling, weight initialization, data order and other sources is comparable to
+published improvements between methods \cite{bouthillier2021variance}.
+We therefore measure differences within paired training chains, fix the tests
+and multiplicity correction \cite{holm1979} in advance, and report a sensitivity
+bound with every unresolved difference.
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Task and training setup}
+
+All networks are trained on the Liver task (Task03) of the Medical Segmentation
+Decathlon \cite{antonelli2022msd}, which derives from the LiTS benchmark
+\cite{bilic2023lits}: \TrainVolumes{} labelled CT volumes with liver and tumour
+labels. We use nnU-Net v1 as forked by MedNeXt \cite{roy2023mednext}, resample
+to 1~mm isotropic spacing, and train on 128$^3$ patches with batch size 2 and
+mixed precision. All models are evaluated on fold 0 of nnU-Net's five-fold
+split, whose \ValCases{} validation cases include \ValCasesTumour{} with tumour.
+Every model trains for 150 epochs, against nnU-Net's default of 1000; this is
+a budget-matched protocol, and the learning curves are in
+Section~\ref{sec:failure}. The primary endpoint is liver Dice averaged over
+the \ValCases{} cases. Tumour Dice is averaged over the \ValCasesTumour{} cases
+that contain tumour and reported descriptively, with false detections on the
+tumour-free cases counted separately.
+
+\subsection{Windowed convolution}
+\label{sec:method-wc}
+
+Im2win copies the overlapping receptive fields along one spatial axis into a
+window buffer, which a GEMM-like kernel then reads contiguously. We built the
+authors' released Tensor Core kernel for their benchmark layer, conv9 (input
+$256 \times 64 \times 56 \times 56$, 64 filters of $3 \times 3$), and timed it
+against cuDNN on two RTX~3090 hosts with the same driver and library versions.
+The released window transform runs on the CPU, outside the timed loop, while
+cuDNN does its own data rearrangement inside its timed call. We implemented the
+transform on the GPU and charged it to the windowed path. To test the method
+beyond hand-tuned shapes, we also implemented a shape-generic windowed
+convolution in 2D and 3D, verified against cuDNN, and mapped where it beats
+cuDNN over channel width, spatial extent and kernel size, for dense and for
+depthwise convolution.
+
+\subsection{Kernel placement}
+
+MedNeXt-B has five resolution levels, from $128^3$ voxels with 32 channels down
+to an $8^3$ bottleneck with 512 channels. A placement such as 3-5-5-7 gives the
+depthwise kernel size for the first four levels, from the shallowest to the
+deepest; the bottleneck takes the last entry. At each level, the encoder
+blocks, the stride-2 downsampling convolution and the decoder blocks change
+together; the $1 \times 1 \times 1$ convolutions and the transposed upsampling
+convolutions keep their kernels, so the comparison changes receptive field and
+not width. We study four placements: kernel 3 everywhere (3-3-3-3), MedNeXt's
+uniform kernel 5 (5-5-5-5), and two deep placements, 3-3-5-5 and 3-5-5-7. Two
+mirrored placements, 5-5-3-3 and 7-5-5-3, serve as cost controls only.
+UpKern initializes a large-kernel network from a trained kernel 3 network by
+trilinear upsampling of each depthwise kernel \cite{roy2023mednext}.
+
+\subsection{Cost and reach}
+\label{sec:method-cost}
+
+Parameters and FLOPs are exact counts. Training step time (forward and backward
+at patch 128$^3$, batch 2, mixed precision), peak training memory and
+single-patch inference time are measured on the training GPU, an RTX~4090, in
+\CostInvocations{} separate invocations of the benchmark, and reported as mean
+and SD over them. Whole-volume inference time is read from each training run's
+log: the time nnU-Net takes to predict and export the \ValCases{} validation
+volumes with mirroring. All placements use the same patch and sliding-window
+step, so they run the same number of patch forward passes per volume.
+
+Reach is the side of the smallest centred cube that holds 90\% of the input
+gradient mass of the centre output voxel \cite{luo2016erf}. We measure it on
+\ReachPatches{} preprocessed CT patches of 128$^3$ voxels, centred on the liver
+in the first \ReachPatches{} validation cases, for the networks at
+initialization and for every trained checkpoint.
+
+\subsection{Training design and statistics}
+\label{sec:stats}
+
+Fig.~\ref{fig:design} shows the design. A chain starts from a kernel 3 base
+trained for 150 epochs with seed $s$. From that base, three runs continue for
+another 150 epochs: kernel 3 continued with nothing enlarged (the control), and
+3-5-5-7 and 5-5-5-5 initialized by UpKern. We train three chains, with seeds 1,
+3 and 4. Each comparison is a difference within a chain, so the three arms of a
+chain share their starting weights. Three single runs from chain 1 complete
+the study: UpKern 3-3-5-5, 3-5-5-7 trained from scratch for 150 epochs, and
+nnU-Net's own 3D U-Net for 150 epochs.
+
+\begin{figure}[t]
+\centering
+\input{figures/design}
+\caption{Training design. Every arm of a chain starts from that chain's kernel
+3 base, and every contrast is a difference within a chain.}
+\label{fig:design}
+\end{figure}
+
+Two families of one-sided tests answer the two halves of the question.
+\emph{Family A} asks whether a larger kernel improves on the control: for
+$P \in \{$3-5-5-7, 5-5-5-5$\}$, $d_s$ is the liver Dice of $P$ minus that of
+continued kernel 3 in chain $s$, and a one-sample $t$-test with $n - 1$ degrees
+of freedom tests $H_0\colon \bar d \le 0$. \emph{Family B} asks how close a
+cheaper configuration comes to uniform enlargement: for
+$Q \in \{$3-5-5-7, continued kernel 3$\}$, $e_s$ is the liver Dice of $Q$ minus
+that of 5-5-5-5, and the test is $H_0\colon \bar e \le -\delta$ with margin
+$\delta = \Margin$. Continued kernel 3 is in family B so that the test cannot
+favour the deep placement by construction. Each family is corrected with Holm's
+method \cite{holm1979} at $\alpha = 0.05$ over its two tests.
+
+The design effect is \DesignEffect{} liver Dice, the gain MedNeXt reports for
+uniform kernel 5 over kernel 3 with UpKern on BTCV and AMOS22
+\cite{roy2023mednext} (\DesignEffectBtcv{} and \DesignEffectAmos{}), rounded
+down; the margin $\delta$ is half of it. For each unresolved contrast we report
+the minimum effect the test could have resolved and the one-sided 95\% upper
+bound of the mean difference. As a positive control for the sensitivity of the
+setup, the nnU-Net run is compared with the three kernel 3 bases by a
+prediction-interval $t$-test, which assumes nnU-Net's run-to-run SD equals
+MedNeXt's. The tests, the decision rule for every sentence of the results and
+our expected outcome were committed to the repository
+(\texttt{analysis\_plan.md}) before the first new run started.
+
+\section{Experiments, Baselines and Ablation Studies}
+\label{sec:experiments}
+
+\subsection{Does a faster algorithm change the price?}
+\label{sec:partone}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/accounting}
+\caption{Im2win's benchmark layer (conv9) on two RTX~3090 hosts: cuDNN against
+the released kernel plus the window transform it needs. Both kernel bars use
+the kernel's throughput measured on the first host.}
+\label{fig:accounting}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/crossover}
+\caption{Where the shape-generic windowed convolution beats cuDNN on the
+RTX~3090: cuDNN time over windowed time (log scale; above 1, windowed is
+faster) against kernel size, one line per channel width. Each point is the
+geometric mean over three spatial extents ($16^3$, $32^3$, $64^3$) of the
+median of 7 trials.}
+\label{fig:crossover}
+\end{figure}
+
+On the authors' benchmark layer the released kernel's advantage depends on the
+host (Fig.~\ref{fig:accounting}). On the first host, in dedicated timing runs,
+it reached \WcHostOneKernelTflops{} TFLOPS against cuDNN's
+\WcHostOneCudnnTflops{}, a ratio of \WcHostOneKernelRatio{}; but cuDNN's own
+throughput on that layer ranged from \WcHostOneCudnnSpreadLow{} to
+\WcHostOneCudnnSpreadHigh{} TFLOPS across our runs on that host, the top above
+the kernel's. On the second host cuDNN ran at \WcHostTwoCudnnTflopsLow{} to
+\WcHostTwoCudnnTflopsHigh{} TFLOPS in all \WcHostTwoCudnnProcesses{} fresh
+processes, each launching the same implicit GEMM kernel, and the released
+kernel, alternated with it, reached \WcHostTwoKernelRatioLow{} to
+\WcHostTwoKernelRatioHigh{} of cuDNN's throughput. Charging the window
+transform lowers the ratios to \WcHostOneChargedRatio{} and
+\WcHostTwoChargedRatio{}. The kernel is also specialized to its layer: it
+returned zero or partial output at \WcAuditFailures{} of
+\WcAuditVariations{} single-parameter variations of the layer's shape.
+
+A shape-generic implementation does not keep the advantage. On the encoder
+layer shapes of nnU-Net's 2D and 3D configurations it lost to cuDNN in all
+\WcGenericConfigs{} configurations, by a geometric mean of
+\WcGenericSlowdownThreeD{} times in 3D and \WcGenericSlowdownTwoD{} in 2D.
+Fig.~\ref{fig:crossover} shows where windowed convolution does win: dense
+convolution with large kernels and wide channels, \WcGridWideWins{} of
+\WcGridWideConfigs{} configurations at 240 channels and kernel size 5 or more,
+up to \WcGridBestDenseRatio{} times cuDNN. At kernel size 3 it won
+\WcGridKThreeWins{} of \WcGridKThreeConfigs{}. Over depthwise convolution,
+the form large-kernel segmentation networks use, it won
+\WcGridDepthwiseWins{} of \WcGridConfigs{} configurations, against
+\WcGridDenseWins{} of \WcGridConfigs{} for dense, and on an RTX~4090 the
+winner changed in \WcDeviceWinnerChanges{} of the \WcDeviceSettled{}
+configurations both devices settled. Substituted into nnU-Net's 3D U-Net on
+identical weights, the generic windowed path gave the same segmentations (the
+largest per-case Dice difference over \WcDiceCases{} cases was
+\WcDiceLiverMaxDiff{} for liver and \WcDiceTumourMaxDiff{} for tumour) at
+\WcNetSlowdown{} times cuDNN's latency and \WcNetMemoryRatio{} times its
+memory. For the depthwise large kernels this paper studies, cuDNN's price
+stands, so the question becomes where to pay it.
+
+\subsection{Cost and reach of kernel placement}
+\label{sec:cost}
+
+\begin{table*}[t]
+\centering
+\caption{Cost and reach of each placement on the RTX~4090. Step, memory and
+patch inference are the mean (SD) over \CostInvocations{} benchmark
+invocations at patch $128^3$, batch 2, mixed precision. Ratios are against
+kernel 3. RF is the theoretical receptive field; reach is the 90\% gradient-mass
+extent on \ReachPatches{} CT patches, mean (SD). 5-5-3-3 and 7-5-5-3 are cost
+controls and were not trained.}
+\label{tab:cost}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Placement & Param.\ (M) & GFLOPs & FLOP ratio & Step (ms) & Step ratio & Mem.\ (GB) & Infer (ms) & RF & Reach init / trained \\
+\midrule
+3-3-3-3 & \CostParamsKthree & \CostGflopsKthree & 1.00 & \CostStepKthree{} (\CostStepSdKthree) & 1.00 & \CostMemKthree & \CostInferKthree{} (\CostInferSdKthree) & \RfKthree & \ReachRowKthree \\
+3-3-5-5 & \CostParamsMid & \CostGflopsMid & \CostFlopRatioMid & \CostStepMid{} (\CostStepSdMid) & \CostStepRatioMid & \CostMemMid & \CostInferMid{} (\CostInferSdMid) & \RfMid & \ReachRowMid \\
+3-5-5-7 & \CostParamsDeep & \CostGflopsDeep & \CostFlopRatioDeep & \CostStepDeep{} (\CostStepSdDeep) & \CostStepRatioDeep & \CostMemDeep & \CostInferDeep{} (\CostInferSdDeep) & \RfDeep & \ReachRowDeep \\
+5-5-5-5 & \CostParamsUni & \CostGflopsUni & \CostFlopRatioUni & \CostStepUni{} (\CostStepSdUni) & \CostStepRatioUni & \CostMemUni & \CostInferUni{} (\CostInferSdUni) & \RfUni & \ReachRowUni \\
+\midrule
+5-5-3-3 & \CostParamsMirFive & \CostGflopsMirFive & \CostFlopRatioMirFive & \CostStepMirFive{} (\CostStepSdMirFive) & \CostStepRatioMirFive & \CostMemMirFive & \CostInferMirFive{} (\CostInferSdMirFive) & \RfMirFive & \ReachRowMirFive \\
+7-5-5-3 & \CostParamsMirSeven & \CostGflopsMirSeven & \CostFlopRatioMirSeven & \CostStepMirSeven{} (\CostStepSdMirSeven) & \CostStepRatioMirSeven & \CostMemMirSeven & \CostInferMirSeven{} (\CostInferSdMirSeven) & \RfMirSeven & \ReachRowMirSeven \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:cost} gives the price of each placement on the training GPU.
+FLOPs understate it. Uniform enlargement has \CostFlopRatioUni{} times the FLOPs
+of kernel 3 but takes \CostStepRatioUni{} times as long per training step. The
+deep placement 3-5-5-7 has \CostFlopRatioDeep{} times the FLOPs and takes
+\CostStepRatioDeep{} times as long, so it adds \CostExtraShareDeepUni{} of
+uniform enlargement's extra step time while its theoretical receptive field is
+larger (\RfDeep{} against \RfUni{} voxels). Where the large kernels sit sets the
+price: the mirrored controls, which put the same kernels in the shallow levels,
+take \CostStepRatioMirFive{} (5-5-3-3) and \CostStepRatioMirSeven{} (7-5-5-3)
+times as long as kernel 3. Patch inference follows the same order, at
+\CostInferRatioDeep{} times kernel 3 for 3-5-5-7 and \CostInferRatioUni{} for
+5-5-5-5. Every step-time and patch-inference difference in the table exceeds
+twice the larger of the two SDs. Peak training memory hardly moves: the largest
+difference between any two placements is \CostMemSpreadMb{}~MB of
+\CostMemKthree{}~GB.
+
+% FILL: reach before and after training (E2), with the ordering rule, and
+% whole-volume inference time from the training logs.
+
+\subsection{Does the reach buy accuracy?}
+\label{sec:trained}
+
+% FILL: per-chain liver Dice, families A and B, positive control, training
+% strategy, tumour (descriptive).
+
+\section{Failure Analysis, Negative Results and Limitations}
+\label{sec:failure}
+
+% FILL: what the unresolved differences can and cannot exclude; learning
+% curves; per-case failures (worst liver cases, tumour Dice against tumour size,
+% false detections on tumour-free cases); the identical-configuration Wilcoxon
+% result; Part I failure cases; limitations.
+
+\section{Conclusion and Future Work}
+
+\bibliographystyle{IEEEtran-hyphen}
+\bibliography{refs}
+
+\end{document}
