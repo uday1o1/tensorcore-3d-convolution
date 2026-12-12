@@ -1006,6 +1006,26 @@ def curves(out):
     put(out, "CurveRuns", sum(len(g) for g in gains.values()) if done else PENDING)
 
 
+def volume(out):
+    """Whole-volume inference: each run's validation prediction time (the
+    final checkpoint save to the end of prediction, 27 volumes with mirroring,
+    including export), per arm over chains 2 and 3, which ran on one GPU."""
+    vol = study()["whole_volume_seconds"]
+    stats = {}
+    for arm in ARMS:
+        by_gpu = vol.get(arm, {})
+        assert len(by_gpu) <= 1, (arm, sorted(by_gpu))
+        d = next(iter(by_gpu.values()), None)
+        if d and d["n"] == 2:
+            stats[arm] = (d["mean"], d["sd"])
+    for arm, name in ARMS.items():
+        ok = arm in stats
+        put(out, f"VolTime{name}", f"{stats[arm][0]:.0f}" if ok else PENDING)
+        put(out, f"VolTimeSd{name}", f"{stats[arm][1]:.0f}" if ok else PENDING)
+        ok = ok and "base" in stats
+        put(out, f"VolRatio{name}", f"{stats[arm][0] / stats['base'][0]:.2f}" if ok else PENDING)
+
+
 def part_two(out):
     cited(out)
     dataset(out)
@@ -1014,6 +1034,7 @@ def part_two(out):
     wording(out)
     failures(out)
     curves(out)
+    volume(out)
     cost(out)
     reach(out)
 
