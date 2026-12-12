@@ -1,0 +1,172 @@
+2026-12-12 08:28:42 repo at 84dee0b
+2026-12-12 08:28:42 cost benchmark repeat 1
+MedNeXt-B, patch 128^3, batch 2, NVIDIA GeForce RTX 4090
+
+placement     params M    GFLOPs  infer ms  train ms  train GB  RF vox
+3-3-3-3          10.53     709.8     112.8     325.8     20.13     151
+3-3-5-5          10.81     718.5     115.3     344.8     20.14     271
+3-5-5-7          11.35     749.8     124.4     409.8     20.14     371
+5-5-5-5          10.86     854.1     155.3     637.5     20.14     301
+5-5-3-3          10.57     845.4     153.4     619.6     20.13     181
+7-5-5-3          10.67    1093.6     220.3    1006.1     20.14     231
+
+relative to 3-3-3-3:
+  3-3-3-3      FLOPs  1.00x   train time  1.00x   memory  1.00x   receptive field  1.00x
+  3-3-5-5      FLOPs  1.01x   train time  1.06x   memory  1.00x   receptive field  1.79x
+  3-5-5-7      FLOPs  1.06x   train time  1.26x   memory  1.00x   receptive field  2.46x
+  5-5-5-5      FLOPs  1.20x   train time  1.96x   memory  1.00x   receptive field  1.99x
+  5-5-3-3      FLOPs  1.19x   train time  1.90x   memory  1.00x   receptive field  1.20x
+  7-5-5-3      FLOPs  1.54x   train time  3.09x   memory  1.00x   receptive field  1.53x
+
+The accuracy axis comes from the training runs; this file is the
+cost axis they are plotted against.
+2026-12-12 08:29:43 cost benchmark repeat 2
+MedNeXt-B, patch 128^3, batch 2, NVIDIA GeForce RTX 4090
+
+placement     params M    GFLOPs  infer ms  train ms  train GB  RF vox
+3-3-3-3          10.53     709.8     113.0     326.4     20.13     151
+3-3-5-5          10.81     718.5     115.6     345.3     20.14     271
+3-5-5-7          11.35     749.8     124.5     410.2     20.14     371
+5-5-5-5          10.86     854.1     155.4     638.7     20.14     301
+5-5-3-3          10.57     845.4     152.9     619.2     20.13     181
+7-5-5-3          10.67    1093.6     222.7    1036.1     20.14     231
+
+relative to 3-3-3-3:
+  3-3-3-3      FLOPs  1.00x   train time  1.00x   memory  1.00x   receptive field  1.00x
+  3-3-5-5      FLOPs  1.01x   train time  1.06x   memory  1.00x   receptive field  1.79x
+  3-5-5-7      FLOPs  1.06x   train time  1.26x   memory  1.00x   receptive field  2.46x
+  5-5-5-5      FLOPs  1.20x   train time  1.96x   memory  1.00x   receptive field  1.99x
+  5-5-3-3      FLOPs  1.19x   train time  1.90x   memory  1.00x   receptive field  1.20x
+  7-5-5-3      FLOPs  1.54x   train time  3.17x   memory  1.00x   receptive field  1.53x
+
+The accuracy axis comes from the training runs; this file is the
+cost axis they are plotted against.
+2026-12-12 08:30:45 cost benchmark repeat 3
+MedNeXt-B, patch 128^3, batch 2, NVIDIA GeForce RTX 4090
+
+placement     params M    GFLOPs  infer ms  train ms  train GB  RF vox
+3-3-3-3          10.53     709.8     113.1     326.5     20.13     151
+3-3-5-5          10.81     718.5     115.6     345.4     20.14     271
+3-5-5-7          11.35     749.8     124.5     410.2     20.14     371
+5-5-5-5          10.86     854.1     157.0     638.5     20.14     301
+5-5-3-3          10.57     845.4     153.0     620.2     20.13     181
+7-5-5-3          10.67    1093.6     217.9    1017.9     20.14     231
+
+relative to 3-3-3-3:
+  3-3-3-3      FLOPs  1.00x   train time  1.00x   memory  1.00x   receptive field  1.00x
+  3-3-5-5      FLOPs  1.01x   train time  1.06x   memory  1.00x   receptive field  1.79x
+  3-5-5-7      FLOPs  1.06x   train time  1.26x   memory  1.00x   receptive field  2.46x
+  5-5-5-5      FLOPs  1.20x   train time  1.96x   memory  1.00x   receptive field  1.99x
+  5-5-3-3      FLOPs  1.19x   train time  1.90x   memory  1.00x   receptive field  1.20x
+  7-5-5-3      FLOPs  1.54x   train time  3.12x   memory  1.00x   receptive field  1.53x
+
+The accuracy axis comes from the training runs; this file is the
+cost axis they are plotted against.
+2026-12-12 08:31:47 cost benchmark repeat 4
+MedNeXt-B, patch 128^3, batch 2, NVIDIA GeForce RTX 4090
+
+placement     params M    GFLOPs  infer ms  train ms  train GB  RF vox
+3-3-3-3          10.53     709.8     113.1     326.6     20.13     151
+3-3-5-5          10.81     718.5     115.6     345.5     20.14     271
+3-5-5-7          11.35     749.8     124.6     410.4     20.14     371
+5-5-5-5          10.86     854.1     157.8     637.9     20.14     301
+5-5-3-3          10.57     845.4     154.7     619.8     20.13     181
+7-5-5-3          10.67    1093.6     216.4    1011.9     20.14     231
+
+relative to 3-3-3-3:
+  3-3-3-3      FLOPs  1.00x   train time  1.00x   memory  1.00x   receptive field  1.00x
+  3-3-5-5      FLOPs  1.01x   train time  1.06x   memory  1.00x   receptive field  1.79x
+  3-5-5-7      FLOPs  1.06x   train time  1.26x   memory  1.00x   receptive field  2.46x
+  5-5-5-5      FLOPs  1.20x   train time  1.95x   memory  1.00x   receptive field  1.99x
+  5-5-3-3      FLOPs  1.19x   train time  1.90x   memory  1.00x   receptive field  1.20x
+  7-5-5-3      FLOPs  1.54x   train time  3.10x   memory  1.00x   receptive field  1.53x
+
+The accuracy axis comes from the training runs; this file is the
+cost axis they are plotted against.
+2026-12-12 08:32:48 cost benchmark repeat 5
+MedNeXt-B, patch 128^3, batch 2, NVIDIA GeForce RTX 4090
+
+placement     params M    GFLOPs  infer ms  train ms  train GB  RF vox
+3-3-3-3          10.53     709.8     113.2     326.6     20.13     151
+3-3-5-5          10.81     718.5     115.7     345.5     20.14     271
+3-5-5-7          11.35     749.8     124.6     410.4     20.14     371
+5-5-5-5          10.86     854.1     157.4     639.5     20.14     301
+5-5-3-3          10.57     845.4     153.4     620.6     20.13     181
+7-5-5-3          10.67    1093.6     216.3    1016.0     20.14     231
+
+relative to 3-3-3-3:
+  3-3-3-3      FLOPs  1.00x   train time  1.00x   memory  1.00x   receptive field  1.00x
+  3-3-5-5      FLOPs  1.01x   train time  1.06x   memory  1.00x   receptive field  1.79x
+  3-5-5-7      FLOPs  1.06x   train time  1.26x   memory  1.00x   receptive field  2.46x
+  5-5-5-5      FLOPs  1.20x   train time  1.96x   memory  1.00x   receptive field  1.99x
+  5-5-3-3      FLOPs  1.19x   train time  1.90x   memory  1.00x   receptive field  1.20x
+  7-5-5-3      FLOPs  1.54x   train time  3.11x   memory  1.00x   receptive field  1.53x
+
+The accuracy axis comes from the training runs; this file is the
+cost axis they are plotted against.
+2026-12-12 08:33:50 erf regression: previous script
+MedNeXt-B, patch 96^3, NVIDIA GeForce RTX 4090
+support is the full nonzero extent; mass50 and mass90 are the widths holding
+that fraction of gradient magnitude
+
+placement    theoretical  support  mass90  mass50  retuned
+3-3-3-3              151       96      59      21        0  (support clipped)
+3-3-5-5              271       96      70      27       12  (support clipped)
+3-5-5-7              371       96      73      29       17  (support clipped)
+5-5-5-5              301       96      68      24       22  (support clipped)
+
+relative to 3-3-3-3:
+  3-3-3-3    theoretical  1.00x   support  1.00x   mass90  1.00x
+  3-3-5-5    theoretical  1.79x   support  1.00x   mass90  1.19x
+  3-5-5-7    theoretical  2.46x   support  1.00x   mass90  1.24x
+  5-5-5-5    theoretical  1.99x   support  1.00x   mass90  1.15x
+
+dominance claim, 3-5-5-7 against 5-5-5-5 (training step cost 1.32x and 2.00x, results/receptive_field_cost.json):
+  theoretical    371 vs   301   HOLDS
+  support         96 vs    96   UNINFORMATIVE, clipped at the patch boundary
+  mass90          73 vs    68   HOLDS
+  mass50          29 vs    24   HOLDS
+
+  Support reaches the patch boundary, so the gradient reaches
+  the whole input and that measure saturates and cannot rank
+  placements. The theoretical field exceeds this patch, which
+  makes it an unreachable bound here rather than merely a
+  loose one. Compare the mass columns.
+
+  Dominance requires more reach at lower cost. Cost is measured
+  by bench_receptive_field.py; if a reach column above does not
+  hold, the claim must be narrowed to the columns that do.
+2026-12-12 08:33:55 erf regression: current script
+MedNeXt-B, patch 96^3, NVIDIA GeForce RTX 4090
+support is the full nonzero extent; mass50 and mass90 are the widths holding
+that fraction of gradient magnitude
+
+placement    theoretical  support  mass90  mass50  retuned
+3-3-3-3              151       96      59      21        0  (support clipped)
+3-3-5-5              271       96      70      27       12  (support clipped)
+3-5-5-7              371       96      73      29       17  (support clipped)
+5-5-5-5              301       96      68      24       22  (support clipped)
+
+relative to 3-3-3-3:
+  3-3-3-3    theoretical  1.00x   support  1.00x   mass90  1.00x
+  3-3-5-5    theoretical  1.79x   support  1.00x   mass90  1.19x
+  3-5-5-7    theoretical  2.46x   support  1.00x   mass90  1.24x
+  5-5-5-5    theoretical  1.99x   support  1.00x   mass90  1.15x
+
+dominance claim, 3-5-5-7 against 5-5-5-5 (training step cost 1.32x and 2.00x, results/receptive_field_cost.json):
+  theoretical    371 vs   301   HOLDS
+  support         96 vs    96   UNINFORMATIVE, clipped at the patch boundary
+  mass90          73 vs    68   HOLDS
+  mass50          29 vs    24   HOLDS
+
+  Support reaches the patch boundary, so the gradient reaches
+  the whole input and that measure saturates and cannot rank
+  placements. The theoretical field exceeds this patch, which
+  makes it an unreachable bound here rather than merely a
+  loose one. Compare the mass columns.
+
+  Dominance requires more reach at lower cost. Cost is measured
+  by bench_receptive_field.py; if a reach column above does not
+  hold, the claim must be narrowed to the columns that do.
+ERF REGRESSION IDENTICAL
+2026-12-12 08:33:59 STAGE2 NODATA DONE
