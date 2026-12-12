@@ -39,6 +39,7 @@ STRIP = [
     r"\\cmidrule(?:\([^)]*\))?\{[^}]*\}", r"\\multicolumn\{\d+\}",
     r"\b\d(?:-\d){3}\b",                                    # placements, 3-5-5-7
     r"\b[23]D\b", r"RTX~?\d{4}", r"Task0\d", r"conv9", r"\bv\d\b",
+    r"\d+(?:\.\d+)?\\(?:columnwidth|textwidth|linewidth)",          # relative lengths
     r"\{\d+(?:\.\d+)?(?:pt|mm|in|cm)\}", r"\d+(?:\.\d+)?(?:pt|mm|in|cm)\b",
     r"\{@\{\}[lrc@{}]*\}",                                  # tabular column specs
     r"\$[^$]*\$",                                           # inline math (sizes, symbols)

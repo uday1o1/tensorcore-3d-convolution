@@ -436,8 +436,30 @@ B: cont.\ $-$ 5-5-5-5 & \FamBContOne & \FamBContTwo & \FamBContThree & \FamBCont
 \end{tabular}
 \end{table*}
 
-% FILL: the outcome of each test from the wording table, the positive
-% control, training strategy, tumour (descriptive).
+\begin{table}[t]
+\centering
+\caption{Each statement the trained comparison tests and the wording its
+outcome licenses. Statements and wordings were fixed in the analysis script
+before the replicate chains trained.}
+\label{tab:wording}
+\footnotesize
+\begin{tabular}{@{}p{0.42\columnwidth}p{0.53\columnwidth}@{}}
+\toprule
+Statement & Outcome \\
+\midrule
+5-5-5-5 improves on kernel 3 & \WordUniImproves \\
+3-5-5-7 improves on kernel 3 & \WordDeepImproves \\
+A gain of \DesignEffect{} is excluded for 5-5-5-5 & \WordExcludeUni \\
+A gain of \DesignEffect{} is excluded for 3-5-5-7 & \WordExcludeDeep \\
+Kernel 3 is within \Margin{} of 5-5-5-5 & \WordKthreeNearUni \\
+3-5-5-7 is within \Margin{} of 5-5-5-5 & \WordDeepRetains \\
+MedNeXt kernel 3 and nnU-Net differ & \WordPositive \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% FILL: prose on the outcomes in Table wording, the positive control,
+% training strategy (scratch against UpKern), tumour (descriptive).
 
 \section{Failure Analysis, Negative Results and Limitations}
 \label{sec:failure}

@@ -859,11 +859,36 @@ def trained(out):
     put(out, "PosP", f"{pc['p']:.2g}" if ok else PENDING)
 
 
+# Each test's sentence, from the wording table the analysis applies (fixed
+# before the replicate chains ran); the paper prints it as given.
+WORDING = {
+    "Uniform enlargement improves on kernel 3": "WordUniImproves",
+    "3-5-5-7 improves on kernel 3": "WordDeepImproves",
+    "Kernel 3 is within 0.001 liver Dice of uniform enlargement": "WordKthreeNearUni",
+    "3-5-5-7 retains uniform enlargement's liver accuracy to within 0.001 liver Dice":
+        "WordDeepRetains",
+    "A gain as large as the design effect (0.002) is excluded for 3-5-5-7": "WordExcludeDeep",
+    "A gain as large as the design effect (0.002) is excluded for 5-5-5-5": "WordExcludeUni",
+    "MedNeXt kernel 3 and nnU-Net differ (positive control)": "WordPositive",
+}
+FIXED_ROWS = {"3-3-5-5", "Training strategy (UpKern against scratch at equal budget)"}
+
+
+def wording(out):
+    rows = {r["statement"]: r["wording"] for r in study()["wording"]}
+    assert set(rows) == set(WORDING) | FIXED_ROWS, sorted(set(rows) ^ (set(WORDING) | FIXED_ROWS))
+    for statement, name in WORDING.items():
+        text = rows[statement].replace("α", r"$\alpha$").replace("%", r"\%")
+        assert text.isascii(), text
+        put(out, name, text)
+
+
 def part_two(out):
     cited(out)
     dataset(out)
     pilot(out)
     trained(out)
+    wording(out)
     cost(out)
     reach(out)
 
