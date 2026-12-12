@@ -203,11 +203,17 @@ log: the time nnU-Net takes to predict and export the \ValCases{} validation
 volumes with mirroring. All placements use the same patch and sliding-window
 step, so they run the same number of patch forward passes per volume.
 
-Reach is the side of the smallest centred cube that holds 90\% of the input
-gradient mass of the centre output voxel \cite{luo2016erf}. We measure it on
-\ReachPatches{} preprocessed CT patches of 128$^3$ voxels, centred on the liver
-in the first \ReachPatches{} validation cases, for the networks at
-initialization and for every trained checkpoint.
+Reach measures how far the input that actually influences an output voxel
+extends, in the sense of the effective receptive field \cite{luo2016erf}. We
+take the gradient of the centre output voxel (summed over output channels) with
+respect to the input, sum its magnitude over the two in-plane axes into a
+profile along the slice axis, and grow a window from the profile's peak, one
+voxel at a time towards the larger neighbour, until it holds 90\% of the
+profile's mass. Reach is the window's width in voxels. We measure it on
+\ReachPatches{} preprocessed CT patches of 128$^3$ voxels, each centred on the
+liver in one of the first \ReachPatches{} validation cases in name order, for
+the networks at initialization and for every trained checkpoint, and report the
+mean and SD over patches.
 
 \subsection{Training design and statistics}
 \label{sec:stats}
@@ -324,9 +330,10 @@ stands, so the question becomes where to pay it.
 \caption{Cost and reach of each placement on the RTX~4090. Step, memory and
 patch inference are the mean (SD) over \CostInvocations{} benchmark
 invocations at patch $128^3$, batch 2, mixed precision. Ratios are against
-kernel 3. RF is the theoretical receptive field; reach is the 90\% gradient-mass
-extent on \ReachPatches{} CT patches, mean (SD). 5-5-3-3 and 7-5-5-3 are cost
-controls and were not trained.}
+kernel 3. RF is the theoretical receptive field and reach the 90\% gradient-mass extent,
+both in voxels; reach is the mean over \ReachPatches{} CT patches, initialized
+and trained (Fig.~\ref{fig:costreach} gives the SDs). 5-5-3-3 and 7-5-5-3 are
+cost controls and were not trained.}
 \label{tab:cost}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -361,8 +368,26 @@ twice the larger of the two SDs. Peak training memory hardly moves: the largest
 difference between any two placements is \CostMemSpreadMb{}~MB of
 \CostMemKthree{}~GB.
 
-% FILL: reach before and after training (E2), with the ordering rule, and
-% whole-volume inference time from the training logs.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cost_reach}
+\caption{Training step time against reach for each placement on the RTX~4090.
+Reach is the mean and SD over \ReachPatches{} CT patches; open markers are
+initialized networks, filled markers trained ones (the mean over chains;
+kernel 3's trained value is the continued arm).}
+\label{fig:costreach}
+\end{figure}
+
+Placement also decides what the cost buys in reach (Fig.~\ref{fig:costreach}).
+At initialization 3-5-5-7 reaches \ReachInitDeep{} voxels and 5-5-5-5
+\ReachInitUni{}, a difference of more than twice the larger SD over patches, at
+\CostStepRatioDeep{} against \CostStepRatioUni{} times kernel 3's step time;
+3-3-5-5 reaches \ReachInitMid{} and kernel 3 \ReachInitKthree{}. The mirrored
+controls reach \ReachInitMirFive{} and \ReachInitMirSeven{} voxels, within one
+SD of kernel 3: large kernels in the shallow levels add cost and no reach.
+
+% FILL: trained reach (the shrink, the ordering rule), and whole-volume
+% inference time from the training logs.
 
 \subsection{Does the reach buy accuracy?}
 \label{sec:trained}

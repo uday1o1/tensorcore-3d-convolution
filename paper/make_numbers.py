@@ -650,7 +650,10 @@ def _mean_sd(xs):
     return m, math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1))
 
 
-def cost(out):
+def cost_stats():
+    """Per placement: the repeated rows, and mean and SD of training step time,
+    training peak memory and patch inference time, checked against the
+    analysis JSON."""
     rows = cost_rows()
     assert set(rows) == set(PLACE), sorted(rows)
     n = {len(v) for v in rows.values()}
@@ -658,7 +661,6 @@ def cost(out):
     n = n.pop()
     gpus = {r["gpu"] for v in rows.values() for r in v}
     assert gpus == {"NVIDIA GeForce RTX 4090"}, gpus
-    put(out, "CostInvocations", n)
     ref = study()["cost_repeats"]["repeat"]["placements"]
     stats = {}
     for p, rs in rows.items():
@@ -668,6 +670,12 @@ def cost(out):
         for k, (m, sd) in st.items():  # the analysis JSON must agree
             assert math.isclose(m, ref[p][k]["mean"]) and math.isclose(sd, ref[p][k]["sd"]), (p, k)
         stats[p] = st
+    return rows, stats, n
+
+
+def cost(out):
+    rows, stats, n = cost_stats()
+    put(out, "CostInvocations", n)
     base = rows["3-3-3-3"][0]
     for p, rs in rows.items():
         s, r = PLACE[p], rs[0]
@@ -703,7 +711,7 @@ def reach_rows(name):
     return json.loads(f.read_text()) if f.exists() else []
 
 
-def reach(out):
+def reach_stats():
     """90% gradient-mass extent on the same real CT patches, initialized and
     trained. A trained arm's per-patch value is its mean over the arm's
     chains; its mean and SD are over patches, as for an initialized network.
@@ -715,7 +723,7 @@ def reach(out):
     cases = {tuple(p["case"] for p in r["patches"]) for r in [*init.values(), *trained.values()]}
     assert len(cases) == 1, "reach rows measured on different patches"
     assert set(init) == set(PLACE) and all(r["patch"] == 128 for r in init.values())
-    put(out, "ReachPatches", len(cases.pop()))
+    n_patches = len(cases.pop())
     chains = study()["design"]["chains"]
     arms = {"3-3-3-3": [c["continued"] for c in chains.values()],
             "3-3-5-5": ["nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep"],
@@ -728,6 +736,12 @@ def reach(out):
             per_patch = [sum(trained[n]["patches"][i]["mass90"] for n in nets) / len(nets)
                          for i in range(len(trained[nets[0]]["patches"]))]
             stats[arm] = _mean_sd(per_patch)
+    return init, stats, arms, n_patches
+
+
+def reach(out):
+    init, stats, arms, n_patches = reach_stats()
+    put(out, "ReachPatches", n_patches)
     for p, name in PLACE.items():
         m, sd = init[p]["mass90"]["mean"], init[p]["mass90"]["sd"]
         put(out, f"ReachInit{name}", f"{m:.1f}")
@@ -740,6 +754,13 @@ def reach(out):
         else:
             put(out, f"ReachRow{name}", f"{m:.1f}")
     put(out, "ReachTrainedBase", f"{stats['base'][0]:.1f}" if "base" in stats else PENDING)
+    # The text's claims about initialized reach: 3-5-5-7 reaches further than
+    # 5-5-5-5 by more than twice the larger SD (the cost rule's "more"), and
+    # each mirrored control is within one SD of kernel 3.
+    mi = {p: (r["mass90"]["mean"], r["mass90"]["sd"]) for p, r in init.items()}
+    assert mi["3-5-5-7"][0] - mi["5-5-5-5"][0] > 2 * max(mi["3-5-5-7"][1], mi["5-5-5-5"][1])
+    for p in ("5-5-3-3", "7-5-5-3"):
+        assert abs(mi[p][0] - mi["3-3-3-3"][0]) < min(mi[p][1], mi["3-3-3-3"][1]), p
     # Ordering rule: a pair is reordered by training only if the means swap by
     # more than the larger SD of the pair.
     placed = [p for p in arms if p in PLACE]
