@@ -698,11 +698,58 @@ def cost(out):
     put(out, "CostMemSpreadMb", f"{(max(mem) - min(mem)) * 1000:.1f}")
 
 
+def reach_rows(name):
+    f = RESULTS / f"effective_receptive_field_real_{name}.json"
+    return json.loads(f.read_text()) if f.exists() else []
+
+
 def reach(out):
-    """Reach on real CT patches (E2); pending until the measurements exist."""
-    for p, s in PLACE.items():
-        put(out, f"ReachRow{s}", PENDING)
-    put(out, "ReachPatches", PENDING)
+    """90% gradient-mass extent on the same real CT patches, initialized and
+    trained. A trained arm's per-patch value is its mean over the arm's
+    chains; its mean and SD are over patches, as for an initialized network.
+    The trained row of 3-3-3-3 is the continued arm, which trains as long as
+    the UpKern arms."""
+    init = {r["placement"]: r for r in reach_rows("initialized")}
+    trained = {r["network"]: r for name in ("trained_chain1", "trained_chains23")
+               for r in reach_rows(name)}
+    cases = {tuple(p["case"] for p in r["patches"]) for r in [*init.values(), *trained.values()]}
+    assert len(cases) == 1, "reach rows measured on different patches"
+    assert set(init) == set(PLACE) and all(r["patch"] == 128 for r in init.values())
+    put(out, "ReachPatches", len(cases.pop()))
+    chains = study()["design"]["chains"]
+    arms = {"3-3-3-3": [c["continued"] for c in chains.values()],
+            "3-3-5-5": ["nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep"],
+            "3-5-5-7": [c["3-5-5-7"] for c in chains.values()],
+            "5-5-5-5": [c["5-5-5-5"] for c in chains.values()],
+            "base": [c["base"] for c in chains.values()]}
+    stats = {}
+    for arm, nets in arms.items():
+        if all(n in trained for n in nets):
+            per_patch = [sum(trained[n]["patches"][i]["mass90"] for n in nets) / len(nets)
+                         for i in range(len(trained[nets[0]]["patches"]))]
+            stats[arm] = _mean_sd(per_patch)
+    for p, name in PLACE.items():
+        m, sd = init[p]["mass90"]["mean"], init[p]["mass90"]["sd"]
+        put(out, f"ReachInit{name}", f"{m:.1f}")
+        put(out, f"ReachInitSd{name}", f"{sd:.1f}")
+        if p in arms:
+            t = f"{stats[p][0]:.1f}" if p in stats else PENDING
+            put(out, f"ReachTrained{name}", t)
+            put(out, f"ReachTrainedSd{name}", f"{stats[p][1]:.1f}" if p in stats else PENDING)
+            put(out, f"ReachRow{name}", f"{m:.1f} / {t}")
+        else:
+            put(out, f"ReachRow{name}", f"{m:.1f}")
+    put(out, "ReachTrainedBase", f"{stats['base'][0]:.1f}" if "base" in stats else PENDING)
+    # Ordering rule: a pair is reordered by training only if the means swap by
+    # more than the larger SD of the pair.
+    placed = [p for p in arms if p in PLACE]
+    if all(p in stats for p in placed):
+        swaps = [(a, b) for a in placed for b in placed
+                 if init[a]["mass90"]["mean"] > init[b]["mass90"]["mean"]
+                 and stats[b][0] - stats[a][0] > max(stats[a][1], stats[b][1])]
+        put(out, "ReachReordered", len(swaps))
+    else:
+        put(out, "ReachReordered", PENDING)
 
 
 def pilot(out):

@@ -26,6 +26,9 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `rf_controls.log` | `../receptive_field_cost_controls.json` | `python bench/bench_receptive_field.py --controls --tag controls` |
 | `rf_p128.log` | `../receptive_field_cost_p128.json` | `python bench/bench_receptive_field.py --controls --patch 128 --tag p128` |
 | `erf_controls.log` | `../effective_receptive_field_controls.json` | `python bench/bench_effective_receptive_field.py --controls` |
+| `cost_repeats_and_reach_regression.log` | `../receptive_field_cost_repeat_r1.json` to `_r5.json`, five invocations on the RTX 4090 training host; then the reach script at `c414eae` and the current one on the noise input, with identical values | `for i in 1 2 3 4 5; do python bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r$i; done` |
+| `erf_real.log` | `../effective_receptive_field_real_initialized.json`, reach of the initialized networks on 20 real CT patches | `python bench/bench_effective_receptive_field.py --real --controls` |
+| `erf_real_chain1.log` | `../effective_receptive_field_real_trained_chain1.json`, reach of chain 1's six checkpoints on the same patches | `python bench/bench_effective_receptive_field.py --real --checkpoint <checkpoints> --tag chain1` |
 | `verify_correctness.log` | correctness of every implementation, second RTX 3090 host | `python bench/verify_correctness.py` |
 | `setup_bench.log` | provisioning of the second RTX 3090 host, with its smoke test | `scripts/setup_vast.sh launch setup-bench` |
 

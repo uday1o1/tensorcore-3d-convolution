@@ -1,0 +1,1478 @@
+[
+ {
+  "network": "nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1",
+  "placement": "3-3-3-3",
+  "kernels": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "weights": "trained",
+  "checkpoint": "nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1.model",
+  "theoretical": 151,
+  "mass90": {
+   "mean": 69.05,
+   "sd": 6.168468205316454
+  },
+  "mass50": {
+   "mean": 17.85,
+   "sd": 2.7582412397834433
+  },
+  "patches": [
+   {
+    "case": "liver_101",
+    "centre": [
+     375,
+     199,
+     252
+    ],
+    "support": 128,
+    "mass90": 72,
+    "mass50": 16
+   },
+   {
+    "case": "liver_11",
+    "centre": [
+     374,
+     189,
+     250
+    ],
+    "support": 128,
+    "mass90": 66,
+    "mass50": 19
+   },
+   {
+    "case": "liver_112",
+    "centre": [
+     330,
+     182,
+     221
+    ],
+    "support": 128,
+    "mass90": 57,
+    "mass50": 12
+   },
+   {
+    "case": "liver_115",
+    "centre": [
+     412,
+     228,
+     282
+    ],
+    "support": 128,
+    "mass90": 70,
+    "mass50": 13
+   },
+   {
+    "case": "liver_12",
+    "centre": [
+     382,
+     205,
+     239
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 20
+   },
+   {
+    "case": "liver_120",
+    "centre": [
+     337,
+     218,
+     235
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 18
+   },
+   {
+    "case": "liver_128",
+    "centre": [
+     341,
+     207,
+     264
+    ],
+    "support": 128,
+    "mass90": 76,
+    "mass50": 19
+   },
+   {
+    "case": "liver_17",
+    "centre": [
+     359,
+     191,
+     275
+    ],
+    "support": 128,
+    "mass90": 71,
+    "mass50": 20
+   },
+   {
+    "case": "liver_19",
+    "centre": [
+     346,
+     215,
+     260
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 24
+   },
+   {
+    "case": "liver_24",
+    "centre": [
+     326,
+     191,
+     252
+    ],
+    "support": 128,
+    "mass90": 57,
+    "mass50": 15
+   },
+   {
+    "case": "liver_25",
+    "centre": [
+     344,
+     213,
+     242
+    ],
+    "support": 128,
+    "mass90": 68,
+    "mass50": 17
+   },
+   {
+    "case": "liver_27",
+    "centre": [
+     326,
+     199,
+     249
+    ],
+    "support": 128,
+    "mass90": 68,
+    "mass50": 18
+   },
+   {
+    "case": "liver_3",
+    "centre": [
+     410,
+     226,
+     260
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 20
+   },
+   {
+    "case": "liver_38",
+    "centre": [
+     89,
+     271,
+     351
+    ],
+    "support": 128,
+    "mass90": 56,
+    "mass50": 17
+   },
+   {
+    "case": "liver_40",
+    "centre": [
+     79,
+     301,
+     358
+    ],
+    "support": 128,
+    "mass90": 67,
+    "mass50": 16
+   },
+   {
+    "case": "liver_41",
+    "centre": [
+     67,
+     270,
+     343
+    ],
+    "support": 128,
+    "mass90": 66,
+    "mass50": 16
+   },
+   {
+    "case": "liver_42",
+    "centre": [
+     78,
+     310,
+     338
+    ],
+    "support": 128,
+    "mass90": 70,
+    "mass50": 19
+   },
+   {
+    "case": "liver_44",
+    "centre": [
+     70,
+     331,
+     331
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 18
+   },
+   {
+    "case": "liver_5",
+    "centre": [
+     332,
+     267,
+     312
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 21
+   },
+   {
+    "case": "liver_51",
+    "centre": [
+     387,
+     296,
+     306
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 19
+   }
+  ],
+  "patch": 128,
+  "layers_retuned": 0,
+  "gpu": "NVIDIA GeForce RTX 4090"
+ },
+ {
+  "network": "nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep",
+  "placement": "3-3-3-3",
+  "kernels": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "weights": "trained",
+  "checkpoint": "nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep.model",
+  "theoretical": 151,
+  "mass90": {
+   "mean": 71.65,
+   "sd": 7.24950089026098
+  },
+  "mass50": {
+   "mean": 19.45,
+   "sd": 2.818640956579121
+  },
+  "patches": [
+   {
+    "case": "liver_101",
+    "centre": [
+     375,
+     199,
+     252
+    ],
+    "support": 128,
+    "mass90": 78,
+    "mass50": 19
+   },
+   {
+    "case": "liver_11",
+    "centre": [
+     374,
+     189,
+     250
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 22
+   },
+   {
+    "case": "liver_112",
+    "centre": [
+     330,
+     182,
+     221
+    ],
+    "support": 128,
+    "mass90": 61,
+    "mass50": 15
+   },
+   {
+    "case": "liver_115",
+    "centre": [
+     412,
+     228,
+     282
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 18
+   },
+   {
+    "case": "liver_12",
+    "centre": [
+     382,
+     205,
+     239
+    ],
+    "support": 128,
+    "mass90": 79,
+    "mass50": 25
+   },
+   {
+    "case": "liver_120",
+    "centre": [
+     337,
+     218,
+     235
+    ],
+    "support": 128,
+    "mass90": 79,
+    "mass50": 20
+   },
+   {
+    "case": "liver_128",
+    "centre": [
+     341,
+     207,
+     264
+    ],
+    "support": 128,
+    "mass90": 79,
+    "mass50": 20
+   },
+   {
+    "case": "liver_17",
+    "centre": [
+     359,
+     191,
+     275
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 20
+   },
+   {
+    "case": "liver_19",
+    "centre": [
+     346,
+     215,
+     260
+    ],
+    "support": 128,
+    "mass90": 69,
+    "mass50": 21
+   },
+   {
+    "case": "liver_24",
+    "centre": [
+     326,
+     191,
+     252
+    ],
+    "support": 128,
+    "mass90": 71,
+    "mass50": 18
+   },
+   {
+    "case": "liver_25",
+    "centre": [
+     344,
+     213,
+     242
+    ],
+    "support": 128,
+    "mass90": 68,
+    "mass50": 17
+   },
+   {
+    "case": "liver_27",
+    "centre": [
+     326,
+     199,
+     249
+    ],
+    "support": 128,
+    "mass90": 71,
+    "mass50": 18
+   },
+   {
+    "case": "liver_3",
+    "centre": [
+     410,
+     226,
+     260
+    ],
+    "support": 128,
+    "mass90": 78,
+    "mass50": 25
+   },
+   {
+    "case": "liver_38",
+    "centre": [
+     89,
+     271,
+     351
+    ],
+    "support": 128,
+    "mass90": 60,
+    "mass50": 18
+   },
+   {
+    "case": "liver_40",
+    "centre": [
+     79,
+     301,
+     358
+    ],
+    "support": 128,
+    "mass90": 60,
+    "mass50": 16
+   },
+   {
+    "case": "liver_41",
+    "centre": [
+     67,
+     270,
+     343
+    ],
+    "support": 128,
+    "mass90": 62,
+    "mass50": 17
+   },
+   {
+    "case": "liver_42",
+    "centre": [
+     78,
+     310,
+     338
+    ],
+    "support": 128,
+    "mass90": 61,
+    "mass50": 16
+   },
+   {
+    "case": "liver_44",
+    "centre": [
+     70,
+     331,
+     331
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 21
+   },
+   {
+    "case": "liver_5",
+    "centre": [
+     332,
+     267,
+     312
+    ],
+    "support": 128,
+    "mass90": 80,
+    "mass50": 23
+   },
+   {
+    "case": "liver_51",
+    "centre": [
+     387,
+     296,
+     306
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 20
+   }
+  ],
+  "patch": 128,
+  "layers_retuned": 0,
+  "gpu": "NVIDIA GeForce RTX 4090"
+ },
+ {
+  "network": "nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep",
+  "placement": "3-3-5-5",
+  "kernels": [
+   3,
+   3,
+   5,
+   5
+  ],
+  "weights": "trained",
+  "checkpoint": "nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep.model",
+  "theoretical": 271,
+  "mass90": {
+   "mean": 73.9,
+   "sd": 7.731684639741914
+  },
+  "mass50": {
+   "mean": 21.9,
+   "sd": 3.5228576916743988
+  },
+  "patches": [
+   {
+    "case": "liver_101",
+    "centre": [
+     375,
+     199,
+     252
+    ],
+    "support": 128,
+    "mass90": 78,
+    "mass50": 21
+   },
+   {
+    "case": "liver_11",
+    "centre": [
+     374,
+     189,
+     250
+    ],
+    "support": 128,
+    "mass90": 79,
+    "mass50": 28
+   },
+   {
+    "case": "liver_112",
+    "centre": [
+     330,
+     182,
+     221
+    ],
+    "support": 128,
+    "mass90": 71,
+    "mass50": 19
+   },
+   {
+    "case": "liver_115",
+    "centre": [
+     412,
+     228,
+     282
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 21
+   },
+   {
+    "case": "liver_12",
+    "centre": [
+     382,
+     205,
+     239
+    ],
+    "support": 128,
+    "mass90": 79,
+    "mass50": 22
+   },
+   {
+    "case": "liver_120",
+    "centre": [
+     337,
+     218,
+     235
+    ],
+    "support": 128,
+    "mass90": 86,
+    "mass50": 27
+   },
+   {
+    "case": "liver_128",
+    "centre": [
+     341,
+     207,
+     264
+    ],
+    "support": 128,
+    "mass90": 85,
+    "mass50": 27
+   },
+   {
+    "case": "liver_17",
+    "centre": [
+     359,
+     191,
+     275
+    ],
+    "support": 128,
+    "mass90": 78,
+    "mass50": 21
+   },
+   {
+    "case": "liver_19",
+    "centre": [
+     346,
+     215,
+     260
+    ],
+    "support": 128,
+    "mass90": 71,
+    "mass50": 25
+   },
+   {
+    "case": "liver_24",
+    "centre": [
+     326,
+     191,
+     252
+    ],
+    "support": 128,
+    "mass90": 80,
+    "mass50": 23
+   },
+   {
+    "case": "liver_25",
+    "centre": [
+     344,
+     213,
+     242
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 21
+   },
+   {
+    "case": "liver_27",
+    "centre": [
+     326,
+     199,
+     249
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 24
+   },
+   {
+    "case": "liver_3",
+    "centre": [
+     410,
+     226,
+     260
+    ],
+    "support": 128,
+    "mass90": 82,
+    "mass50": 27
+   },
+   {
+    "case": "liver_38",
+    "centre": [
+     89,
+     271,
+     351
+    ],
+    "support": 128,
+    "mass90": 59,
+    "mass50": 20
+   },
+   {
+    "case": "liver_40",
+    "centre": [
+     79,
+     301,
+     358
+    ],
+    "support": 128,
+    "mass90": 61,
+    "mass50": 16
+   },
+   {
+    "case": "liver_41",
+    "centre": [
+     67,
+     270,
+     343
+    ],
+    "support": 128,
+    "mass90": 64,
+    "mass50": 19
+   },
+   {
+    "case": "liver_42",
+    "centre": [
+     78,
+     310,
+     338
+    ],
+    "support": 128,
+    "mass90": 67,
+    "mass50": 20
+   },
+   {
+    "case": "liver_44",
+    "centre": [
+     70,
+     331,
+     331
+    ],
+    "support": 128,
+    "mass90": 64,
+    "mass50": 16
+   },
+   {
+    "case": "liver_5",
+    "centre": [
+     332,
+     267,
+     312
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 22
+   },
+   {
+    "case": "liver_51",
+    "centre": [
+     387,
+     296,
+     306
+    ],
+    "support": 128,
+    "mass90": 71,
+    "mass50": 19
+   }
+  ],
+  "patch": 128,
+  "layers_retuned": 12,
+  "gpu": "NVIDIA GeForce RTX 4090"
+ },
+ {
+  "network": "nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep",
+  "placement": "3-5-5-7",
+  "kernels": [
+   3,
+   5,
+   5,
+   7
+  ],
+  "weights": "trained",
+  "checkpoint": "nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep.model",
+  "theoretical": 371,
+  "mass90": {
+   "mean": 76.05,
+   "sd": 7.104298180086401
+  },
+  "mass50": {
+   "mean": 22.5,
+   "sd": 2.892822333402378
+  },
+  "patches": [
+   {
+    "case": "liver_101",
+    "centre": [
+     375,
+     199,
+     252
+    ],
+    "support": 128,
+    "mass90": 85,
+    "mass50": 24
+   },
+   {
+    "case": "liver_11",
+    "centre": [
+     374,
+     189,
+     250
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 25
+   },
+   {
+    "case": "liver_112",
+    "centre": [
+     330,
+     182,
+     221
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 21
+   },
+   {
+    "case": "liver_115",
+    "centre": [
+     412,
+     228,
+     282
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 20
+   },
+   {
+    "case": "liver_12",
+    "centre": [
+     382,
+     205,
+     239
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 22
+   },
+   {
+    "case": "liver_120",
+    "centre": [
+     337,
+     218,
+     235
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 23
+   },
+   {
+    "case": "liver_128",
+    "centre": [
+     341,
+     207,
+     264
+    ],
+    "support": 128,
+    "mass90": 82,
+    "mass50": 23
+   },
+   {
+    "case": "liver_17",
+    "centre": [
+     359,
+     191,
+     275
+    ],
+    "support": 128,
+    "mass90": 82,
+    "mass50": 26
+   },
+   {
+    "case": "liver_19",
+    "centre": [
+     346,
+     215,
+     260
+    ],
+    "support": 128,
+    "mass90": 85,
+    "mass50": 27
+   },
+   {
+    "case": "liver_24",
+    "centre": [
+     326,
+     191,
+     252
+    ],
+    "support": 128,
+    "mass90": 82,
+    "mass50": 26
+   },
+   {
+    "case": "liver_25",
+    "centre": [
+     344,
+     213,
+     242
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 19
+   },
+   {
+    "case": "liver_27",
+    "centre": [
+     326,
+     199,
+     249
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 21
+   },
+   {
+    "case": "liver_3",
+    "centre": [
+     410,
+     226,
+     260
+    ],
+    "support": 128,
+    "mass90": 78,
+    "mass50": 25
+   },
+   {
+    "case": "liver_38",
+    "centre": [
+     89,
+     271,
+     351
+    ],
+    "support": 128,
+    "mass90": 58,
+    "mass50": 19
+   },
+   {
+    "case": "liver_40",
+    "centre": [
+     79,
+     301,
+     358
+    ],
+    "support": 128,
+    "mass90": 61,
+    "mass50": 18
+   },
+   {
+    "case": "liver_41",
+    "centre": [
+     67,
+     270,
+     343
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 21
+   },
+   {
+    "case": "liver_42",
+    "centre": [
+     78,
+     310,
+     338
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 23
+   },
+   {
+    "case": "liver_44",
+    "centre": [
+     70,
+     331,
+     331
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 22
+   },
+   {
+    "case": "liver_5",
+    "centre": [
+     332,
+     267,
+     312
+    ],
+    "support": 128,
+    "mass90": 85,
+    "mass50": 27
+   },
+   {
+    "case": "liver_51",
+    "centre": [
+     387,
+     296,
+     306
+    ],
+    "support": 128,
+    "mass90": 71,
+    "mass50": 18
+   }
+  ],
+  "patch": 128,
+  "layers_retuned": 17,
+  "gpu": "NVIDIA GeForce RTX 4090"
+ },
+ {
+  "network": "nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_scratch_150ep",
+  "placement": "3-5-5-7",
+  "kernels": [
+   3,
+   5,
+   5,
+   7
+  ],
+  "weights": "trained",
+  "checkpoint": "nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_scratch_150ep.model",
+  "theoretical": 371,
+  "mass90": {
+   "mean": 72,
+   "sd": 8.065521159785483
+  },
+  "mass50": {
+   "mean": 19.45,
+   "sd": 2.3725402775129134
+  },
+  "patches": [
+   {
+    "case": "liver_101",
+    "centre": [
+     375,
+     199,
+     252
+    ],
+    "support": 128,
+    "mass90": 79,
+    "mass50": 19
+   },
+   {
+    "case": "liver_11",
+    "centre": [
+     374,
+     189,
+     250
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 21
+   },
+   {
+    "case": "liver_112",
+    "centre": [
+     330,
+     182,
+     221
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 19
+   },
+   {
+    "case": "liver_115",
+    "centre": [
+     412,
+     228,
+     282
+    ],
+    "support": 128,
+    "mass90": 82,
+    "mass50": 21
+   },
+   {
+    "case": "liver_12",
+    "centre": [
+     382,
+     205,
+     239
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 20
+   },
+   {
+    "case": "liver_120",
+    "centre": [
+     337,
+     218,
+     235
+    ],
+    "support": 128,
+    "mass90": 86,
+    "mass50": 23
+   },
+   {
+    "case": "liver_128",
+    "centre": [
+     341,
+     207,
+     264
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 18
+   },
+   {
+    "case": "liver_17",
+    "centre": [
+     359,
+     191,
+     275
+    ],
+    "support": 128,
+    "mass90": 81,
+    "mass50": 21
+   },
+   {
+    "case": "liver_19",
+    "centre": [
+     346,
+     215,
+     260
+    ],
+    "support": 128,
+    "mass90": 70,
+    "mass50": 21
+   },
+   {
+    "case": "liver_24",
+    "centre": [
+     326,
+     191,
+     252
+    ],
+    "support": 128,
+    "mass90": 76,
+    "mass50": 23
+   },
+   {
+    "case": "liver_25",
+    "centre": [
+     344,
+     213,
+     242
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 20
+   },
+   {
+    "case": "liver_27",
+    "centre": [
+     326,
+     199,
+     249
+    ],
+    "support": 128,
+    "mass90": 69,
+    "mass50": 20
+   },
+   {
+    "case": "liver_3",
+    "centre": [
+     410,
+     226,
+     260
+    ],
+    "support": 128,
+    "mass90": 78,
+    "mass50": 23
+   },
+   {
+    "case": "liver_38",
+    "centre": [
+     89,
+     271,
+     351
+    ],
+    "support": 128,
+    "mass90": 54,
+    "mass50": 17
+   },
+   {
+    "case": "liver_40",
+    "centre": [
+     79,
+     301,
+     358
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 16
+   },
+   {
+    "case": "liver_41",
+    "centre": [
+     67,
+     270,
+     343
+    ],
+    "support": 128,
+    "mass90": 60,
+    "mass50": 17
+   },
+   {
+    "case": "liver_42",
+    "centre": [
+     78,
+     310,
+     338
+    ],
+    "support": 128,
+    "mass90": 57,
+    "mass50": 16
+   },
+   {
+    "case": "liver_44",
+    "centre": [
+     70,
+     331,
+     331
+    ],
+    "support": 128,
+    "mass90": 66,
+    "mass50": 15
+   },
+   {
+    "case": "liver_5",
+    "centre": [
+     332,
+     267,
+     312
+    ],
+    "support": 128,
+    "mass90": 72,
+    "mass50": 20
+   },
+   {
+    "case": "liver_51",
+    "centre": [
+     387,
+     296,
+     306
+    ],
+    "support": 128,
+    "mass90": 70,
+    "mass50": 19
+   }
+  ],
+  "patch": 128,
+  "layers_retuned": 17,
+  "gpu": "NVIDIA GeForce RTX 4090"
+ },
+ {
+  "network": "nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep",
+  "placement": "5-5-5-5",
+  "kernels": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "weights": "trained",
+  "checkpoint": "nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep.model",
+  "theoretical": 301,
+  "mass90": {
+   "mean": 68.5,
+   "sd": 8.003288797672328
+  },
+  "mass50": {
+   "mean": 20.15,
+   "sd": 2.3457688673327066
+  },
+  "patches": [
+   {
+    "case": "liver_101",
+    "centre": [
+     375,
+     199,
+     252
+    ],
+    "support": 128,
+    "mass90": 77,
+    "mass50": 20
+   },
+   {
+    "case": "liver_11",
+    "centre": [
+     374,
+     189,
+     250
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 23
+   },
+   {
+    "case": "liver_112",
+    "centre": [
+     330,
+     182,
+     221
+    ],
+    "support": 128,
+    "mass90": 60,
+    "mass50": 18
+   },
+   {
+    "case": "liver_115",
+    "centre": [
+     412,
+     228,
+     282
+    ],
+    "support": 128,
+    "mass90": 73,
+    "mass50": 18
+   },
+   {
+    "case": "liver_12",
+    "centre": [
+     382,
+     205,
+     239
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 21
+   },
+   {
+    "case": "liver_120",
+    "centre": [
+     337,
+     218,
+     235
+    ],
+    "support": 128,
+    "mass90": 82,
+    "mass50": 22
+   },
+   {
+    "case": "liver_128",
+    "centre": [
+     341,
+     207,
+     264
+    ],
+    "support": 128,
+    "mass90": 75,
+    "mass50": 22
+   },
+   {
+    "case": "liver_17",
+    "centre": [
+     359,
+     191,
+     275
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 21
+   },
+   {
+    "case": "liver_19",
+    "centre": [
+     346,
+     215,
+     260
+    ],
+    "support": 128,
+    "mass90": 69,
+    "mass50": 23
+   },
+   {
+    "case": "liver_24",
+    "centre": [
+     326,
+     191,
+     252
+    ],
+    "support": 128,
+    "mass90": 67,
+    "mass50": 21
+   },
+   {
+    "case": "liver_25",
+    "centre": [
+     344,
+     213,
+     242
+    ],
+    "support": 128,
+    "mass90": 65,
+    "mass50": 20
+   },
+   {
+    "case": "liver_27",
+    "centre": [
+     326,
+     199,
+     249
+    ],
+    "support": 128,
+    "mass90": 74,
+    "mass50": 22
+   },
+   {
+    "case": "liver_3",
+    "centre": [
+     410,
+     226,
+     260
+    ],
+    "support": 128,
+    "mass90": 72,
+    "mass50": 23
+   },
+   {
+    "case": "liver_38",
+    "centre": [
+     89,
+     271,
+     351
+    ],
+    "support": 128,
+    "mass90": 55,
+    "mass50": 19
+   },
+   {
+    "case": "liver_40",
+    "centre": [
+     79,
+     301,
+     358
+    ],
+    "support": 128,
+    "mass90": 56,
+    "mass50": 16
+   },
+   {
+    "case": "liver_41",
+    "centre": [
+     67,
+     270,
+     343
+    ],
+    "support": 128,
+    "mass90": 61,
+    "mass50": 17
+   },
+   {
+    "case": "liver_42",
+    "centre": [
+     78,
+     310,
+     338
+    ],
+    "support": 128,
+    "mass90": 59,
+    "mass50": 20
+   },
+   {
+    "case": "liver_44",
+    "centre": [
+     70,
+     331,
+     331
+    ],
+    "support": 128,
+    "mass90": 60,
+    "mass50": 16
+   },
+   {
+    "case": "liver_5",
+    "centre": [
+     332,
+     267,
+     312
+    ],
+    "support": 128,
+    "mass90": 78,
+    "mass50": 23
+   },
+   {
+    "case": "liver_51",
+    "centre": [
+     387,
+     296,
+     306
+    ],
+    "support": 128,
+    "mass90": 64,
+    "mass50": 18
+   }
+  ],
+  "patch": 128,
+  "layers_retuned": 22,
+  "gpu": "NVIDIA GeForce RTX 4090"
+ }
+]

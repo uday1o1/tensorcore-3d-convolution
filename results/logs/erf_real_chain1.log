@@ -1,0 +1,12 @@
+2026-12-12 10:42:23 reach, chain 1 checkpoints
+MedNeXt-B, 20 real patches at 128^3 from /workspace/nnUNet_preprocessed/Task003_Liver/nnUNetData_plans_v2.1_trgSp_1x1x1_stage1, NVIDIA GeForce RTX 4090
+
+network                                                               mass90        mass50
+nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1                             69.0 ± 6.2    17.9 ± 2.8
+nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep           71.7 ± 7.2    19.4 ± 2.8
+nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep                     73.9 ± 7.7    21.9 ± 3.5
+nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep                     76.0 ± 7.1    22.5 ± 2.9
+nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_scratch_150ep             72.0 ± 8.1    19.4 ± 2.4
+nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep                     68.5 ± 8.0    20.1 ± 2.3
+
+wrote /workspace/bench_results/effective_receptive_field_real_trained_chain1.json
