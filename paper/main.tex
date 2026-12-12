@@ -375,8 +375,52 @@ difference between any two placements is \CostMemSpreadMb{}~MB of
 
 % FILL: what the unresolved differences can and cannot exclude; learning
 % curves; per-case failures (worst liver cases, tumour Dice against tumour size,
-% false detections on tumour-free cases); the identical-configuration Wilcoxon
-% result; Part I failure cases; limitations.
+% false detections on tumour-free cases); Part I failure cases.
+
+\textbf{Choosing the algorithm per layer does not rescue it.} From the
+RTX~3090 crossover grid we derived a rule that picks cuDNN or the windowed path
+from a layer's shape alone. Its time is \WcGapGridRule{} times a per-shape
+oracle's on that grid (geometric mean; always cuDNN \WcGapGridCudnn{}, always
+windowed \WcGapGridWindowed{}) and \WcGapHeldRule{} on \WcHeldShapes{} held-out
+shapes (\WcGapHeldCudnn{} and \WcGapHeldWindowed{}). It does not transfer. On an
+RTX~4090, where \WcHeldAdaWindowedWins{} of the \WcHeldShapes{} held-out shapes
+favour the windowed path, its advantage over always calling cuDNN falls from
+\WcHeldMarginAmpere{} to \WcHeldMarginAda{} percent. In nnU-Net's 3D U-Net with
+every kernel at size $k \in \{3, 5, 7, 9\}$, its speed relative to cuDNN is
+\WcDispatchRuleKThree{}, \WcDispatchRuleKFive{}, \WcDispatchRuleKSeven{} and
+\WcDispatchRuleKNine{}: at $k = 9$ it sends all \WcDispatchEligible{} eligible
+layers to the windowed path and loses, and at $k = 3$ it sends
+\WcDispatchRuleLayersKThree{}, so its \WcDispatchIdenticalGap{} percent
+shortfall there is the run-to-run gap between two identical computations. An
+autotuner that times both paths once per layer shape and keeps the faster
+reaches \WcDispatchTuneKThree{}, \WcDispatchTuneKFive{},
+\WcDispatchTuneKSeven{} and \WcDispatchTuneKNine{}: small gains at $k = 7$ and $k = 9$,
+and losses at $k = 3$ and $k = 5$, the sizes nnU-Net and MedNeXt use.
+
+\textbf{Cases are not the unit of replication.} Two kernel 3 runs on one host
+that differ only in their random seed (1 and 2) differ by \PilotLiverSpread{}
+in mean liver Dice over the \ValCases{} cases, and by \PilotTumourSpread{} in
+mean tumour Dice over the \PilotTumourCases{} cases with a tumour Dice defined in
+both runs. A paired two-sided Wilcoxon signed-rank test (normal approximation)
+on those tumour scores calls the two runs different at $p = \PilotTumourP$,
+although nothing but the seed separates them. A case-level test treats the validation cases as the
+replicates, while the variation that decides a comparison of training
+configurations is between runs. This is why every test in
+Section~\ref{sec:trained} uses training chains as the unit and the case-level
+test is not used to decide anything.
+
+\textbf{Limitations.} The study uses one dataset and one fold of its
+cross-validation split, so its conclusions are about liver CT at this scale,
+not about 3D segmentation in general. Every model trains for 150 epochs, so the
+comparison is budget-matched and not at convergence. Three chains resolve only
+differences larger than the minimum resolvable effects given in
+Section~\ref{sec:trained}; 3-3-5-5, 3-5-5-7 from scratch and nnU-Net are single
+runs and are reported as numbers, not tests. Chain 1's base and 3-5-5-7 arm
+trained on an RTX~3090 and its other arms on an RTX~4090, so the 3-5-5-7
+contrast is also reported from chains 2 and 3 alone. The cost
+benchmark ran on one GPU type, and the ratios between placements need not hold
+on another. Reach is measured within a $128^3$ patch, the size the networks
+train on, so it cannot exceed the patch.
 
 \section{Conclusion and Future Work}
 

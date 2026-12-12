@@ -471,10 +471,107 @@ def _profile(out):
     put(out, "WcGpuShareLayout", fixed(shares["LAYOUT"], 1))
 
 
+def _dispatch(out):
+    """The shape rule as a dispatcher: its gap to a per-shape oracle on the
+    RTX 3090 derivation grid and on the held-out grids of both GPUs, and its
+    speed on whole networks against cuDNN and a measurement-based autotuner."""
+    def rule(r):
+        """prefer_windowed in src/dispatch.py, restated; the held-out runs
+        recorded its decisions, which must match."""
+        if r["k"] <= 3:
+            return False
+        if r["C"] >= 240 and r["k"] >= 5:
+            return True
+        return r["k"] >= 9
+
+    def gap(rows, pick):
+        """Geometric mean of the policy's time over the faster algorithm's."""
+        return math.exp(sum(math.log((r["win_ms"] if pick(r) else r["cudnn_ms"])
+                                     / min(r["cudnn_ms"], r["win_ms"])) for r in rows) / len(rows))
+
+    policies = {"Cudnn": lambda r: False, "Windowed": lambda r: True, "Rule": rule}
+    grid = [r for r in crossover_map() if r.get("mode", "dense") == "dense"]
+    for name, pick in policies.items():
+        put(out, f"WcGapGrid{name}", fixed(exact(gap(grid, pick)), 3))
+
+    # Held-out grids: each row is checked against the table its run printed,
+    # each gap against the policy line, and the margin against its own line.
+    shapes = None
+    for tag, gpu, logname in (("rtx3090", "Ampere", "dispatch.log"), ("rtx4090", "Ada", "disp4090.log")):
+        rows = load(f"dispatch_heldout_{tag}.json")
+        log = (LOGS / logname).read_text()
+        printed = {(int(c), int(s), int(k)): rest for c, s, k, *rest in re.findall(
+            r"^\s+(\d+)\s+(\d+)\s+(\d+)\s+\d+\s+(\S+)\s+(\S+)\s+(\S+)\s+(True|False)\s+(True|False)$",
+            log, re.M)}
+        keys = {(r["C"], r["sp"], r["k"]) for r in rows}
+        assert len(rows) == len(keys) == len(printed) and keys == set(printed)
+        assert shapes is None or keys == shapes, "the two GPUs' held-out grids differ"
+        shapes = keys
+        for r in rows:
+            assert r["rule_says_windowed"] == rule(r)
+            assert r["windowed_actually_faster"] == (r["win_ms"] < r["cudnn_ms"])
+            assert printed[r["C"], r["sp"], r["k"]] == [
+                f"{r['cudnn_ms']:.2f}", f"{r['win_ms']:.2f}", f"{r['ratio']:.2f}",
+                str(r["rule_says_windowed"]), str(r["rule_says_windowed"] == r["windowed_actually_faster"])]
+        n, wins = map(int, one(r"^held-out shapes: (\d+), windowed actually faster in (\d+)$", log))
+        assert (n, wins) == (len(rows), sum(r["windowed_actually_faster"] for r in rows))
+        gaps = {name: meet(exact(gap(rows, pick)), iv(one(
+                    rf"^  {name.lower()}\s+total\s+\S+ ms\s+oracle-gap \S+x\s+geo-gap (\S+)x$", log)))
+                for name, pick in policies.items()}
+        margin = meet(over(gaps["Cudnn"], gaps["Rule"]),
+                      iv(one(r"^rule vs always-cuDNN:\s+(\S+)x better$", log)))
+        put(out, f"WcHeldMargin{gpu}", fixed((100 * (margin[0] - 1), 100 * (margin[1] - 1)), 2))
+        if gpu == "Ampere":
+            for name in policies:
+                put(out, f"WcGapHeld{name}", fixed(gaps[name], 3))
+        else:
+            put(out, "WcHeldAdaWindowedWins", wins)
+    put(out, "WcHeldShapes", len(shapes))
+
+    # Whole networks: nnU-Net 3D at kernel sizes 3 to 9 under each policy.
+    # Each speedup over cuDNN is printed, follows from the printed times, and
+    # is restated in the run's verdict block.
+    text = "".join((LOGS / f).read_text() for f in ("netdispatch.log", "netdispatch79.log"))
+    parts = re.split(r"^nnU-Net 3D, kernel size (\d+), patch \d+\^3$", text, flags=re.M)
+    nets = {int(k): body for k, body in zip(parts[1::2], parts[2::2])}
+    assert sorted(nets) == [3, 5, 7, 9]
+    names = {3: "KThree", 5: "KFive", 7: "KSeven", 9: "KNine"}
+    eligible = set()
+    for k, body in nets.items():
+        runs = {p: rest for p, *rest in re.findall(
+            r"^  (cudnn|windowed|rule|autotune)\s+(\S+) ms\s+peak\s+\S+ GB\s+"
+            r"windowed on\s+(\d+)/(\d+) eligible layers\s+rel_err (\S+)$", body, re.M)}
+        assert len(runs) == 4 and int(runs["cudnn"][1]) == 0
+        eligible |= {int(r[2]) for r in runs.values()}
+        rule_v, win_v, tune_v = one(
+            rf"^  k={k}: bar \d, [^.]*\. rule is (\S+)x of cuDNN -> \w+\n"
+            r"\s+always-windowed would have been (\S+)x, autotune (\S+)x$", text)
+        speed = {p: meet(iv(one(rf"^    {p}\s+(\S+)x$", body)), iv(v),
+                         over(iv(runs["cudnn"][0]), iv(runs[p][0])))
+                 for p, v in (("windowed", win_v), ("rule", rule_v), ("autotune", tune_v))}
+        put(out, f"WcDispatchRule{names[k]}", fixed(speed["rule"], 3))
+        put(out, f"WcDispatchTune{names[k]}", fixed(speed["autotune"], 3))
+        if k in (3, 9):
+            put(out, f"WcDispatchRuleLayers{names[k]}", int(runs["rule"][1]))
+        if k == 3:
+            # The rule sends no layer to the windowed path here, so it runs the
+            # same convolutions as the cuDNN policy, with identical output; the
+            # gap between their speeds is the run-to-run difference.
+            assert int(runs["rule"][1]) == 0 and float(runs["rule"][3]) == 0
+            put(out, "WcDispatchIdenticalGap",
+                 fixed((100 * (1 - speed["rule"][1]), 100 * (1 - speed["rule"][0])), 1))
+    assert len(eligible) == 1
+    # The substitution run of the same kernel 3 network counts the same layers.
+    sub = one(r"substituted \d+ Conv3d layers, (\d+) actually use the windowed path",
+              block(MEAS / "end_to_end_substitution.log"))
+    assert eligible == {int(sub)}
+    put(out, "WcDispatchEligible", eligible.pop())
+
+
 def part_one(out):
     """Part I: the price of 3D convolution under windowed convolution."""
     for section in (_kernel_level, _accounting, _generality, _generic,
-                    _crossover, _devices, _network, _dice, _profile):
+                    _crossover, _devices, _network, _dice, _profile, _dispatch):
         section(out)
 
 
@@ -608,9 +705,24 @@ def reach(out):
     put(out, "ReachPatches", PENDING)
 
 
+def pilot(out):
+    """The seed pair: two kernel 3 runs on one host differing only in seed."""
+    d = json.loads((RESULTS / "variance_pilot.json").read_text())
+    assert d["n_runs"] == 2, d["n_runs"]
+    liver, = d["classes"]["1"]["pairs"]
+    tumour, = d["classes"]["2"]["pairs"]
+    assert liver["dropped"] == 0 and liver["n"] == 27, liver
+    put(out, "PilotLiverSpread", f"{liver['spread']:.4f}")
+    put(out, "PilotTumourSpread", f"{tumour['spread']:.3f}")
+    put(out, "PilotTumourCases", tumour["n"])
+    assert tumour["p"] < 0.05  # the text says the test calls the runs different
+    put(out, "PilotTumourP", f"{tumour['p']:.3f}")
+
+
 def part_two(out):
     cited(out)
     dataset(out)
+    pilot(out)
     cost(out)
     reach(out)
 

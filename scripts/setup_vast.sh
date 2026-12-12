@@ -71,10 +71,12 @@ need_space() {
   fi
 }
 
-# A single stream from the archive host can be slow or stall, so fetch byte
-# ranges in parallel. Parts keep what they have, so a rerun resumes.
+# A single stream from the archive host can be slow (well under 1 MB/s on
+# some hosts) or stall, so fetch byte ranges over many connections. Parts keep
+# what they have, so a rerun resumes; n must not change between a run and its
+# resume, since it sets each part's byte range.
 download_parallel() {
-  local url="$1" out="$2" n=16 size chunk i s e want part have pids=()
+  local url="$1" out="$2" n=64 size chunk i s e want part have pids=()
   size=$(curl -sIL "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:" {v=$2} END {print v}')
   [ -n "$size" ] || { say "could not read archive size"; return 1; }
   [ -f "$out" ] && [ "$(stat -c%s "$out")" = "$size" ] && return 0
