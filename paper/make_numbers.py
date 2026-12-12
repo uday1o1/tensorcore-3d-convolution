@@ -883,12 +883,137 @@ def wording(out):
         put(out, name, text)
 
 
+def case_scores(trainer):
+    """{case number: {class: (Dice, reference voxels, predicted voxels)}}."""
+    rows = json.loads((RESULTS / "validation" / f"{trainer}_summary.json")
+                      .read_text())["results"]["all"]
+    return {int(re.search(r"liver_(\d+)", r["reference"]).group(1)):
+            {c: (r[c]["Dice"], r[c]["Total Positives Reference"], r[c]["Total Positives Test"])
+             for c in ("1", "2")} for r in rows}
+
+
+def failures(out):
+    """Per-case failure analysis over every trained run (exploratory). Each
+    statement holds over all runs, so it is pending until every run exists."""
+    from scipy.stats import spearmanr
+    d = study()
+    chains = d["design"]["chains"]
+    medtrainers = [t for c in chains.values() for k, t in c.items() if k in ARMS]
+    medtrainers += [t for t in SINGLES if "MedNeXt" in t]
+    have = [t for t in medtrainers if (RESULTS / "validation" / f"{t}_summary.json").exists()]
+    complete = len(have) == len(medtrainers)
+    runs = {t: case_scores(t) for t in have}
+    nnunet = case_scores("nnUNetTrainerV2_150ep")
+
+    def final(value):
+        return value if complete else PENDING
+
+    put(out, "FailMednextRuns", final(len(have)))
+    # The two lowest liver Dice cases, and how many runs share them.
+    worst = {t: tuple(sorted(sorted(r, key=lambda c: r[c]["1"][0])[:2])) for t, r in runs.items()}
+    common = max(set(worst.values()), key=list(worst.values()).count)
+    put(out, "FailWorstA", final(common[0]))
+    put(out, "FailWorstB", final(common[1]))
+    put(out, "FailWorstRuns", final(list(worst.values()).count(common)))
+    vals = [runs[t][c]["1"][0] for t in have for c in common]
+    put(out, "FailWorstLow", final(f"{min(vals):.3f}"))
+    put(out, "FailWorstHigh", final(f"{max(vals):.3f}"))
+    # False tumour on the tumour-free cases.
+    free = sorted(c for c, v in nnunet.items() if v["2"][1] == 0)
+    assert all(sorted(c for c, v in r.items() if v["2"][1] == 0) == free for r in runs.values())
+    put(out, "FailFreeCases", len(free))
+    fp = {c: [r[c]["2"][2] for r in [*runs.values(), nnunet]] for c in free}
+    big = max(free, key=lambda c: min(fp[c]))
+    put(out, "FailFpCase", big)
+    put(out, "FailFpLow", final(f"{min(fp[big]):,}".replace(",", "{,}")))
+    put(out, "FailFpHigh", final(f"{max(fp[big]):,}".replace(",", "{,}")))
+    others = [v for c in free if c != big for v in fp[c]]
+    put(out, "FailFpOthersMax", final(max(others)))
+    # Tumour Dice against tumour size: each case's mean over the MedNeXt runs.
+    tum = sorted(c for c, v in nnunet.items() if v["2"][1] > 0)
+    size = [nnunet[c]["2"][1] for c in tum]
+    dice = [sum(r[c]["2"][0] for r in runs.values()) / len(runs) for c in tum]
+    rho, p = spearmanr(size, dice)
+    put(out, "FailRho", final(f"{rho:.2f}"))
+    put(out, "FailRhoP", final(f"{p:.2g}"))
+    small = [dv for sv, dv in zip(size, dice) if sv < SMALL_TUMOUR]
+    put(out, "FailSmallSize", f"{SMALL_TUMOUR:,}".replace(",", "{,}"))
+    put(out, "FailSmallCount", final(len(small)))
+    put(out, "FailSmallMax", final(f"{max(small):.2f}"))
+
+
+# Training logs per chain and arm. Chain 1's logs carry their own names;
+# chains 2 and 3 use the trainer name.
+CURVE_LOGS = {
+    1: {"base": "train_k3_s1.log", "continued": "train_place_3_3_3_3_continued.log",
+        "3-5-5-7": "train_place_3_5_5_7.log", "5-5-5-5": "train_place_5_5_5_5.log"},
+    **{c: {"base": f"nnUNetTrainerV2_MedNeXt_B_k3_150ep_s{sd}_training_log.txt",
+           "continued": f"nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s{sd}_training_log.txt",
+           "3-5-5-7": f"nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s{sd}_training_log.txt",
+           "5-5-5-5": f"nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s{sd}_training_log.txt"}
+       for c, sd in ((2, 3), (3, 4))},
+}
+EPOCH_LINE = re.compile(r"^epoch:\s+(\d+)\s*$")
+DICE_LINE = re.compile(r"Average global foreground Dice: \[(.*)\]")
+
+
+def dice_by_epoch(path):
+    """nnU-Net's online (pseudo) Dice per epoch, {epoch: (liver, tumour)}; a
+    resumed run repeats epochs after its last save, and the last one is kept."""
+    out, epoch = {}, None
+    for line in path.read_text().splitlines():
+        m = EPOCH_LINE.match(line)
+        if m:
+            epoch = int(m.group(1))
+            continue
+        m = DICE_LINE.search(line)
+        if m and epoch is not None:
+            out[epoch] = tuple(float(v) for v in re.findall(r"(\d+\.\d+)", m.group(1))[:2])
+    return out
+
+
+def complete_chains():
+    """Chains whose four training logs are all present."""
+    return [c for c, arms in CURVE_LOGS.items() if all((LOGS / f).is_file() for f in arms.values())]
+
+
+CURVE_MID, CURVE_LATE = range(100, 110), range(140, 150)
+CURVE_SMOOTH = 10  # epochs in the figure's moving average
+SMALL_TUMOUR = 1000  # voxels; the threshold of an exploratory statement
+
+
+def curves(out):
+    """Whether 150 epochs is near a plateau: the change in mean liver
+    pseudo-Dice from epochs 100-109 to 140-149 of every run of every chain."""
+    chains = complete_chains()
+    done = len(chains) == len(CURVE_LOGS)
+    gains = {}
+    for arm in ARMS:
+        for c in chains:
+            d = dice_by_epoch(LOGS / CURVE_LOGS[c][arm])
+            assert sorted(d) == list(range(150)), (c, arm)
+            late = sum(d[e][0] for e in CURVE_LATE) / len(CURVE_LATE)
+            mid = sum(d[e][0] for e in CURVE_MID) / len(CURVE_MID)
+            gains.setdefault(arm, []).append(late - mid)
+    for arm, name in ARMS.items():
+        g = gains.get(arm, [])
+        put(out, f"CurveGain{name}", f"{sum(g) / len(g):.4f}" if done else PENDING)
+    put(out, "CurveSmooth", CURVE_SMOOTH)
+    put(out, "CurveMidEpochs", f"{CURVE_MID[0]} to {CURVE_MID[-1]}")
+    put(out, "CurveLateEpochs", f"{CURVE_LATE[0]} to {CURVE_LATE[-1]}")
+    rising = sum(v > 0 for g in gains.values() for v in g)
+    put(out, "CurveRising", rising if done else PENDING)
+    put(out, "CurveRuns", sum(len(g) for g in gains.values()) if done else PENDING)
+
+
 def part_two(out):
     cited(out)
     dataset(out)
     pilot(out)
     trained(out)
     wording(out)
+    failures(out)
+    curves(out)
     cost(out)
     reach(out)
 

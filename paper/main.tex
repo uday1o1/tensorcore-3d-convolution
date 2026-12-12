@@ -464,9 +464,38 @@ MedNeXt kernel 3 and nnU-Net differ & \WordPositive \\
 \section{Failure Analysis, Negative Results and Limitations}
 \label{sec:failure}
 
-% FILL: what the unresolved differences can and cannot exclude; learning
-% curves; per-case failures (worst liver cases, tumour Dice against tumour size,
-% false detections on tumour-free cases); Part I failure cases.
+% FILL: what the unresolved differences can and cannot exclude.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/curves}
+\caption{nnU-Net's online Dice during training, computed on validation patches
+(an estimate of, not the same as, the final full-volume Dice); \CurveSmooth-epoch moving
+averages. The continued, 3-5-5-7 and 5-5-5-5 arms start from their chain's
+base at epoch 150. Lines are means over chains and bands their range.}
+\label{fig:curves}
+\end{figure}
+
+\textbf{Training has not reached a plateau.} From epochs \CurveMidEpochs{} to
+\CurveLateEpochs{} of each run, the mean online liver Dice rises in
+\CurveRising{} of the \CurveRuns{} runs (Fig.~\ref{fig:curves}): by
+\CurveGainBase{} for the bases and by \CurveGainCont{}, \CurveGainDeep{} and
+\CurveGainUni{} for the continued, 3-5-5-7 and 5-5-5-5 arms (means over
+chains). The continued kernel 3 arm rises with the UpKern arms, so a comparison
+of an UpKern arm against its base alone would credit the kernel with the
+effect of the extra epochs.
+
+\textbf{The hardest cases are the same for every network.} This analysis is
+exploratory. Cases \FailWorstA{} and \FailWorstB{} have the two lowest liver
+Dice scores in \FailWorstRuns{} of the \FailMednextRuns{} MedNeXt runs
+(\FailWorstLow{} to \FailWorstHigh{}). Of the \FailFreeCases{} cases without
+tumour, case \FailFpCase{} draws \FailFpLow{} to \FailFpHigh{} false tumour
+voxels in every run, nnU-Net included, and the other two at most
+\FailFpOthersMax{}. Tumour Dice rises with tumour size (Spearman
+$\rho = \FailRho$, $p = \FailRhoP$, over the \ValCasesTumour{} tumour cases,
+each scored by its mean over the MedNeXt runs), and the \FailSmallCount{}
+tumours under \FailSmallSize{} voxels score at most \FailSmallMax{}. These
+errors appear under every placement.
 
 \textbf{Choosing the algorithm per layer does not rescue it.} From the
 RTX~3090 crossover grid we derived a rule that picks cuDNN or the windowed path
