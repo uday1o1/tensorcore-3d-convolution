@@ -4,6 +4,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -24,6 +25,9 @@
 % \pending marks a value whose measurement does not exist yet.
 \newcommand{\pending}{\colorbox{red!30}{\textbf{??}}}
 \input{numbers}
+
+% Keep placement names such as 3-5-5-7 on one line.
+\exhyphenpenalty=10000
 
 \begin{document}
 
@@ -281,7 +285,7 @@ chains 2 and 3 started.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/accounting}
-\caption{Im2win's benchmark layer (conv9) on two RTX~3090 hosts: cuDNN against
+\caption{conv9, one of Im2win's benchmark layers, on two RTX~3090 hosts: cuDNN against
 the released kernel plus the window transform it needs. Both kernel bars use
 the kernel's throughput measured on the first host.}
 \label{fig:accounting}
@@ -299,8 +303,8 @@ median of 7 trials.}
 \label{fig:crossover}
 \end{figure}
 
-On the authors' benchmark layer the released kernel's advantage depends on the
-host (Fig.~\ref{fig:accounting}). On the first host, in dedicated timing runs,
+On conv9, one of the authors' benchmark layers, the released kernel's
+advantage depends on the host (Fig.~\ref{fig:accounting}). On the first host, in dedicated timing runs,
 it reached \WcHostOneKernelTflops{} TFLOPS against cuDNN's
 \WcHostOneCudnnTflops{}, a ratio of \WcHostOneKernelRatio{}; but cuDNN's own
 throughput on that layer ranged from \WcHostOneCudnnSpreadLow{} to
@@ -403,8 +407,8 @@ At initialization 3-5-5-7 reaches \ReachInitDeep{} voxels and 5-5-5-5
 \ReachInitUni{}, a difference of more than twice the larger SD over patches, at
 \CostStepRatioDeep{} against \CostStepRatioUni{} times kernel 3's step time;
 3-3-5-5 reaches \ReachInitMid{} and kernel 3 \ReachInitKthree{}. The mirrored
-controls reach \ReachInitMirFive{} and \ReachInitMirSeven{} voxels, within one
-SD of kernel 3: large kernels in the shallow levels add cost and no reach.
+controls 5-5-3-3 and 7-5-5-3 reach \ReachInitMirFive{} and \ReachInitMirSeven{}
+voxels, within one SD of kernel 3: large kernels in the shallow levels add cost and no reach.
 
 % FILL: trained reach (the shrink, the ordering rule).
 
@@ -471,7 +475,7 @@ outcome licenses. Statements and wordings were fixed in the analysis script
 before the replicate chains trained.}
 \label{tab:wording}
 \footnotesize
-\begin{tabular}{@{}p{0.42\columnwidth}p{0.53\columnwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\columnwidth}>{\raggedright\arraybackslash}p{0.53\columnwidth}@{}}
 \toprule
 Statement & Outcome \\
 \midrule
