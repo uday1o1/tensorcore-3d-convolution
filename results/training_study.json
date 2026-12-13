@@ -155,6 +155,62 @@
    }
   },
   {
+   "trainer": "nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3",
+   "placement": "3-3-3-3",
+   "init": "trained",
+   "chain": 2,
+   "seed": 3,
+   "n_cases": 27,
+   "train_cost": 1.0,
+   "rf_theoretical": 151,
+   "rf_mass90": 59,
+   "dice_liver": 0.9644636690720714,
+   "nnunet_mean_liver": 0.9644636690720714,
+   "false_detections_liver": {
+    "cases": 0,
+    "voxels": 0
+   },
+   "dice_tumor": 0.7037567169865981,
+   "nnunet_mean_tumor": 0.6496215849107059,
+   "false_detections_tumor": {
+    "cases": 2,
+    "voxels": 26244
+   }
+  },
+  {
+   "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3",
+   "placement": "3-3-3-3",
+   "init": "continued",
+   "chain": 2,
+   "seed": 3,
+   "n_cases": 27,
+   "train_cost": 1.0,
+   "rf_theoretical": 151,
+   "rf_mass90": 59,
+   "dice_liver": 0.9651600436925292,
+   "nnunet_mean_liver": 0.9651600436925292,
+   "false_detections_liver": {
+    "cases": 0,
+    "voxels": 0
+   },
+   "liver": {
+    "n": 27,
+    "delta": 0.0006963746204578658,
+    "p": 0.018550143984988443
+   },
+   "dice_tumor": 0.694873230652672,
+   "nnunet_mean_tumor": 0.6414214436793896,
+   "false_detections_tumor": {
+    "cases": 2,
+    "voxels": 27899
+   },
+   "tumor": {
+    "n": 24,
+    "delta": -0.008883486333926124,
+    "p": 0.44045294529422474
+   }
+  },
+  {
    "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep",
    "placement": "3-3-5-5",
    "init": "UpKern",
@@ -395,18 +451,23 @@
  },
  "positive_control": {
   "bases": {
-   "n": 1,
+   "n": 2,
    "values": [
-    0.9641722377294789
+    0.9641722377294789,
+    0.9644636690720714
    ],
-   "mean": 0.9641722377294789,
-   "sd": null,
-   "ci95": null
+   "mean": 0.9643179534007751,
+   "sd": 0.00020607307859743054,
+   "ci95": [
+    0.9624664602479786,
+    0.9661694465535716
+   ]
   },
   "nnunet": 0.9546271743199266,
-  "t": null,
-  "p": null,
-  "passes": null
+  "t": 38.396514672816515,
+  "p": 0.016576397582166787,
+  "passes": true,
+  "df": 1
  },
  "single_runs": {
   "3-3-5-5 minus continued (chain 1)": 0.0002492993021825374,
@@ -426,17 +487,18 @@
  },
  "kernel3_yardstick": {
   "runs": "variance pilot seeds 1 and 2, and the chain bases",
-  "n": 3,
+  "n": 4,
   "values": [
    0.963914509765464,
    0.9644139738339856,
-   0.9641722377294789
+   0.9641722377294789,
+   0.9644636690720714
   ],
-  "mean": 0.9641669071096428,
-  "sd": 0.0002497746996133201,
+  "mean": 0.96424109760025,
+  "sd": 0.00025220728769021833,
   "ci95": [
-   0.9635464323588999,
-   0.9647873818603857
+   0.9638397795248123,
+   0.9646424156756878
   ]
  },
  "host_sensitivity": {
@@ -500,8 +562,8 @@
   {
    "statement": "MedNeXt kernel 3 and nnU-Net differ (positive control)",
    "condition": "prediction-interval t-test, two-sided p below 0.05",
-   "met": false,
-   "wording": "no test (one kernel 3 base)"
+   "met": true,
+   "wording": "differs (prediction-interval t-test, n = 2 against one run, p = 0.017)"
   }
  ],
  "cost_repeats": {
@@ -887,7 +949,30 @@
    }
   }
  },
- "whole_volume_seconds": {},
+ "whole_volume_seconds": {
+  "base": {
+   "NVIDIA GeForce RTX 4090, GPU-99ad11d5-b87b-e343-b712-6f014195bc1a": {
+    "n": 1,
+    "values": [
+     2580.918884
+    ],
+    "mean": 2580.918884,
+    "sd": null,
+    "ci95": null
+   }
+  },
+  "continued": {
+   "NVIDIA GeForce RTX 4090, GPU-99ad11d5-b87b-e343-b712-6f014195bc1a": {
+    "n": 1,
+    "values": [
+     2587.999193
+    ],
+    "mean": 2587.999193,
+    "sd": null,
+    "ci95": null
+   }
+  }
+ },
  "upkern_vs_continued": {
   "3-5-5-7": {
    "liver": {
