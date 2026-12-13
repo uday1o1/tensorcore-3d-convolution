@@ -1,0 +1,4 @@
+name, driver_version, power.limit [W], power.default_limit [W], clocks.max.sm [MHz]
+NVIDIA GeForce RTX 4090, 595.99.02, 450.00 W, 450.00 W, 3105 MHz
+model name	: AMD EPYC 7702 64-Core Processor
+torch 2.11.0+cu128 cudnn 91900

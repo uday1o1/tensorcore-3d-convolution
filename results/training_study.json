@@ -244,6 +244,29 @@
    }
   },
   {
+   "trainer": "nnUNetTrainerV2_MedNeXt_B_k3_150ep_s4",
+   "placement": "3-3-3-3",
+   "init": "trained",
+   "chain": 3,
+   "seed": 4,
+   "n_cases": 27,
+   "train_cost": 1.0,
+   "rf_theoretical": 151,
+   "rf_mass90": 59,
+   "dice_liver": 0.9638756939932515,
+   "nnunet_mean_liver": 0.9638756939932515,
+   "false_detections_liver": {
+    "cases": 0,
+    "voxels": 0
+   },
+   "dice_tumor": 0.7290721552481922,
+   "nnunet_mean_tumor": 0.6999092690382644,
+   "false_detections_tumor": {
+    "cases": 1,
+    "voxels": 28126
+   }
+  },
+  {
    "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep",
    "placement": "3-3-5-5",
    "init": "UpKern",
@@ -500,23 +523,24 @@
  },
  "positive_control": {
   "bases": {
-   "n": 2,
+   "n": 3,
    "values": [
     0.9641722377294789,
-    0.9644636690720714
+    0.9644636690720714,
+    0.9638756939932515
    ],
-   "mean": 0.9643179534007751,
-   "sd": 0.00020607307859743054,
+   "mean": 0.9641705335982672,
+   "sd": 0.00029399124370584707,
    "ci95": [
-    0.9624664602479786,
-    0.9661694465535716
+    0.9634402188628621,
+    0.9649008483336723
    ]
   },
   "nnunet": 0.9546271743199266,
-  "t": 38.396514672816515,
-  "p": 0.016576397582166787,
+  "t": 28.112373240456872,
+  "p": 0.0012629368728974536,
   "passes": true,
-  "df": 1
+  "df": 2
  },
  "single_runs": {
   "3-3-5-5 minus continued (chain 1)": 0.0002492993021825374,
@@ -540,18 +564,19 @@
  },
  "kernel3_yardstick": {
   "runs": "variance pilot seeds 1 and 2, and the chain bases",
-  "n": 4,
+  "n": 5,
   "values": [
    0.963914509765464,
    0.9644139738339856,
    0.9641722377294789,
-   0.9644636690720714
+   0.9644636690720714,
+   0.9638756939932515
   ],
-  "mean": 0.96424109760025,
-  "sd": 0.00025220728769021833,
+  "mean": 0.9641680168788502,
+  "sd": 0.00027278259873853456,
   "ci95": [
-   0.9638397795248123,
-   0.9646424156756878
+   0.9638293125466602,
+   0.9645067212110403
   ]
  },
  "host_sensitivity": {
@@ -618,7 +643,7 @@
    "statement": "MedNeXt kernel 3 and nnU-Net differ (positive control)",
    "condition": "prediction-interval t-test, two-sided p below 0.05",
    "met": true,
-   "wording": "differs (prediction-interval t-test, n = 2 against one run, p = 0.017)"
+   "wording": "differs (prediction-interval t-test, n = 3 against one run, p = 0.0013)"
   }
  ],
  "cost_repeats": {
@@ -1012,6 +1037,15 @@
      2580.918884
     ],
     "mean": 2580.918884,
+    "sd": null,
+    "ci95": null
+   },
+   "NVIDIA GeForce RTX 4090, GPU-6444e2ab-9c49-af46-9e04-229b7ddd5323": {
+    "n": 1,
+    "values": [
+     2771.304389
+    ],
+    "mean": 2771.304389,
     "sd": null,
     "ci95": null
    }
