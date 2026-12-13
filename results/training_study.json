@@ -267,6 +267,39 @@
    }
   },
   {
+   "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s4",
+   "placement": "3-3-3-3",
+   "init": "continued",
+   "chain": 3,
+   "seed": 4,
+   "n_cases": 27,
+   "train_cost": 1.0,
+   "rf_theoretical": 151,
+   "rf_mass90": 59,
+   "dice_liver": 0.9644895776835742,
+   "nnunet_mean_liver": 0.9644895776835745,
+   "false_detections_liver": {
+    "cases": 0,
+    "voxels": 0
+   },
+   "liver": {
+    "n": 27,
+    "delta": 0.00061388369032283,
+    "p": 0.0973729992550858
+   },
+   "dice_tumor": 0.7131854037944139,
+   "nnunet_mean_tumor": 0.6583249881179204,
+   "false_detections_tumor": {
+    "cases": 2,
+    "voxels": 28521
+   },
+   "tumor": {
+    "n": 24,
+    "delta": -0.015886751453778325,
+    "p": 1.0
+   }
+  },
+  {
    "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep",
    "placement": "3-3-5-5",
    "init": "UpKern",
@@ -1057,6 +1090,15 @@
      2587.999193
     ],
     "mean": 2587.999193,
+    "sd": null,
+    "ci95": null
+   },
+   "NVIDIA GeForce RTX 4090, GPU-6444e2ab-9c49-af46-9e04-229b7ddd5323": {
+    "n": 1,
+    "values": [
+     2666.418189
+    ],
+    "mean": 2666.418189,
     "sd": null,
     "ci95": null
    }
