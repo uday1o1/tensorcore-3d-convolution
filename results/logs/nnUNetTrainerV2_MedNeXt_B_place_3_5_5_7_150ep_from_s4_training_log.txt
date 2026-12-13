@@ -1,0 +1,1654 @@
+=== session training_log_2026_12_13_08_02_39.txt ===
+Starting... 
+2026-12-13 08:02:39.378252: Using splits from existing split file: /workspace/nnUNet_preprocessed/Task003_Liver/splits_final.pkl 
+2026-12-13 08:02:39.378843: The split file contains 5 splits. 
+2026-12-13 08:02:39.378903: Desired fold for training: 0 
+2026-12-13 08:02:39.378956: This split has 104 training and 27 validation cases. 
+2026-12-13 08:02:41.685426: TRAINING KEYS:
+ odict_keys([np.str_('liver_0'), np.str_('liver_1'), np.str_('liver_10'), np.str_('liver_100'), np.str_('liver_102'), np.str_('liver_103'), np.str_('liver_104'), np.str_('liver_105'), np.str_('liver_106'), np.str_('liver_107'), np.str_('liver_108'), np.str_('liver_109'), np.str_('liver_110'), np.str_('liver_111'), np.str_('liver_113'), np.str_('liver_114'), np.str_('liver_116'), np.str_('liver_117'), np.str_('liver_118'), np.str_('liver_119'), np.str_('liver_121'), np.str_('liver_122'), np.str_('liver_123'), np.str_('liver_124'), np.str_('liver_125'), np.str_('liver_126'), np.str_('liver_127'), np.str_('liver_129'), np.str_('liver_13'), np.str_('liver_130'), np.str_('liver_14'), np.str_('liver_15'), np.str_('liver_16'), np.str_('liver_18'), np.str_('liver_2'), np.str_('liver_20'), np.str_('liver_21'), np.str_('liver_22'), np.str_('liver_23'), np.str_('liver_26'), np.str_('liver_28'), np.str_('liver_29'), np.str_('liver_30'), np.str_('liver_31'), np.str_('liver_32'), np.str_('liver_33'), np.str_('liver_34'), np.str_('liver_35'), np.str_('liver_36'), np.str_('liver_37'), np.str_('liver_39'), np.str_('liver_4'), np.str_('liver_43'), np.str_('liver_45'), np.str_('liver_46'), np.str_('liver_47'), np.str_('liver_48'), np.str_('liver_49'), np.str_('liver_50'), np.str_('liver_53'), np.str_('liver_54'), np.str_('liver_55'), np.str_('liver_56'), np.str_('liver_57'), np.str_('liver_59'), np.str_('liver_6'), np.str_('liver_60'), np.str_('liver_61'), np.str_('liver_62'), np.str_('liver_63'), np.str_('liver_65'), np.str_('liver_66'), np.str_('liver_67'), np.str_('liver_68'), np.str_('liver_69'), np.str_('liver_7'), np.str_('liver_71'), np.str_('liver_72'), np.str_('liver_73'), np.str_('liver_74'), np.str_('liver_76'), np.str_('liver_78'), np.str_('liver_79'), np.str_('liver_8'), np.str_('liver_80'), np.str_('liver_81'), np.str_('liver_83'), np.str_('liver_84'), np.str_('liver_85'), np.str_('liver_86'), np.str_('liver_87'), np.str_('liver_88'), np.str_('liver_89'), np.str_('liver_9'), np.str_('liver_90'), np.str_('liver_91'), np.str_('liver_92'), np.str_('liver_93'), np.str_('liver_94'), np.str_('liver_95'), np.str_('liver_96'), np.str_('liver_97'), np.str_('liver_98'), np.str_('liver_99')]) 
+2026-12-13 08:02:41.685567: VALIDATION KEYS:
+ odict_keys([np.str_('liver_101'), np.str_('liver_11'), np.str_('liver_112'), np.str_('liver_115'), np.str_('liver_12'), np.str_('liver_120'), np.str_('liver_128'), np.str_('liver_17'), np.str_('liver_19'), np.str_('liver_24'), np.str_('liver_25'), np.str_('liver_27'), np.str_('liver_3'), np.str_('liver_38'), np.str_('liver_40'), np.str_('liver_41'), np.str_('liver_42'), np.str_('liver_44'), np.str_('liver_5'), np.str_('liver_51'), np.str_('liver_52'), np.str_('liver_58'), np.str_('liver_64'), np.str_('liver_70'), np.str_('liver_75'), np.str_('liver_77'), np.str_('liver_82')]) 
+2026-12-13 08:02:42.292263: placement 3-5-5-7: retuned 17 depthwise layers, blocks per stage [5, 5, 5, 5], receptive field 371 voxels 
+2026-12-13 08:02:42.484885: run: trainer=nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s4 source=/workspace/RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_k3_150ep_s4__nnUNetPlansv2.1_trgSp_1x1x1/fold_0/model_final_checkpoint.model sha256=092af69c273fdfcfbb1aa73fce4ee05b3c5f8bbbbe267cac0640c536a1b9f45b 
+2026-12-13 08:02:42.634604: UpKern initialized from /workspace/RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_k3_150ep_s4__nnUNetPlansv2.1_trgSp_1x1x1/fold_0/model_final_checkpoint.model 
+2026-12-13 08:02:43.668016: lr: 0.001 
+2026-12-13 08:02:52.748633: Unable to plot network architecture: 
+2026-12-13 08:02:52.749049: No module named 'hiddenlayer' 
+2026-12-13 08:02:52.749378: 
+printing the network instead:
+ 
+2026-12-13 08:02:52.749567: MedNeXt(
+  (stem): Conv3d(1, 32, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+  (enc_block_0): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(32, 32, kernel_size=(3, 3, 3), stride=(1, 1, 1), padding=(1, 1, 1), groups=32)
+      (norm): GroupNorm(32, 32, eps=1e-05, affine=True)
+      (conv2): Conv3d(32, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(64, 32, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(32, 32, kernel_size=(3, 3, 3), stride=(1, 1, 1), padding=(1, 1, 1), groups=32)
+      (norm): GroupNorm(32, 32, eps=1e-05, affine=True)
+      (conv2): Conv3d(32, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(64, 32, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (down_0): MedNeXtDownBlock(
+    (conv1): Conv3d(32, 32, kernel_size=(3, 3, 3), stride=(2, 2, 2), padding=(1, 1, 1), groups=32)
+    (norm): GroupNorm(32, 32, eps=1e-05, affine=True)
+    (conv2): Conv3d(32, 96, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(96, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): Conv3d(32, 64, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (enc_block_1): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(64, 64, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=64)
+      (norm): GroupNorm(64, 64, eps=1e-05, affine=True)
+      (conv2): Conv3d(64, 192, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(192, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(64, 64, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=64)
+      (norm): GroupNorm(64, 64, eps=1e-05, affine=True)
+      (conv2): Conv3d(64, 192, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(192, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (down_1): MedNeXtDownBlock(
+    (conv1): Conv3d(64, 64, kernel_size=(5, 5, 5), stride=(2, 2, 2), padding=(2, 2, 2), groups=64)
+    (norm): GroupNorm(64, 64, eps=1e-05, affine=True)
+    (conv2): Conv3d(64, 256, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(256, 128, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): Conv3d(64, 128, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (enc_block_2): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(128, 128, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=128)
+      (norm): GroupNorm(128, 128, eps=1e-05, affine=True)
+      (conv2): Conv3d(128, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(512, 128, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(128, 128, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=128)
+      (norm): GroupNorm(128, 128, eps=1e-05, affine=True)
+      (conv2): Conv3d(128, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(512, 128, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (down_2): MedNeXtDownBlock(
+    (conv1): Conv3d(128, 128, kernel_size=(5, 5, 5), stride=(2, 2, 2), padding=(2, 2, 2), groups=128)
+    (norm): GroupNorm(128, 128, eps=1e-05, affine=True)
+    (conv2): Conv3d(128, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(512, 256, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): Conv3d(128, 256, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (enc_block_3): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(256, 256, kernel_size=(7, 7, 7), stride=(1, 1, 1), padding=(3, 3, 3), groups=256)
+      (norm): GroupNorm(256, 256, eps=1e-05, affine=True)
+      (conv2): Conv3d(256, 1024, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(1024, 256, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(256, 256, kernel_size=(7, 7, 7), stride=(1, 1, 1), padding=(3, 3, 3), groups=256)
+      (norm): GroupNorm(256, 256, eps=1e-05, affine=True)
+      (conv2): Conv3d(256, 1024, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(1024, 256, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (down_3): MedNeXtDownBlock(
+    (conv1): Conv3d(256, 256, kernel_size=(7, 7, 7), stride=(2, 2, 2), padding=(3, 3, 3), groups=256)
+    (norm): GroupNorm(256, 256, eps=1e-05, affine=True)
+    (conv2): Conv3d(256, 1024, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(1024, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): Conv3d(256, 512, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (bottleneck): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(512, 512, kernel_size=(7, 7, 7), stride=(1, 1, 1), padding=(3, 3, 3), groups=512)
+      (norm): GroupNorm(512, 512, eps=1e-05, affine=True)
+      (conv2): Conv3d(512, 2048, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(2048, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(512, 512, kernel_size=(7, 7, 7), stride=(1, 1, 1), padding=(3, 3, 3), groups=512)
+      (norm): GroupNorm(512, 512, eps=1e-05, affine=True)
+      (conv2): Conv3d(512, 2048, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(2048, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (up_3): MedNeXtUpBlock(
+    (conv1): ConvTranspose3d(512, 512, kernel_size=(3, 3, 3), stride=(2, 2, 2), padding=(1, 1, 1), groups=512)
+    (norm): GroupNorm(512, 512, eps=1e-05, affine=True)
+    (conv2): Conv3d(512, 2048, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(2048, 256, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): ConvTranspose3d(512, 256, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (dec_block_3): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(256, 256, kernel_size=(7, 7, 7), stride=(1, 1, 1), padding=(3, 3, 3), groups=256)
+      (norm): GroupNorm(256, 256, eps=1e-05, affine=True)
+      (conv2): Conv3d(256, 1024, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(1024, 256, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(256, 256, kernel_size=(7, 7, 7), stride=(1, 1, 1), padding=(3, 3, 3), groups=256)
+      (norm): GroupNorm(256, 256, eps=1e-05, affine=True)
+      (conv2): Conv3d(256, 1024, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(1024, 256, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (up_2): MedNeXtUpBlock(
+    (conv1): ConvTranspose3d(256, 256, kernel_size=(3, 3, 3), stride=(2, 2, 2), padding=(1, 1, 1), groups=256)
+    (norm): GroupNorm(256, 256, eps=1e-05, affine=True)
+    (conv2): Conv3d(256, 1024, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(1024, 128, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): ConvTranspose3d(256, 128, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (dec_block_2): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(128, 128, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=128)
+      (norm): GroupNorm(128, 128, eps=1e-05, affine=True)
+      (conv2): Conv3d(128, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(512, 128, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(128, 128, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=128)
+      (norm): GroupNorm(128, 128, eps=1e-05, affine=True)
+      (conv2): Conv3d(128, 512, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(512, 128, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (up_1): MedNeXtUpBlock(
+    (conv1): ConvTranspose3d(128, 128, kernel_size=(3, 3, 3), stride=(2, 2, 2), padding=(1, 1, 1), groups=128)
+    (norm): GroupNorm(128, 128, eps=1e-05, affine=True)
+    (conv2): Conv3d(128, 384, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(384, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): ConvTranspose3d(128, 64, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (dec_block_1): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(64, 64, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=64)
+      (norm): GroupNorm(64, 64, eps=1e-05, affine=True)
+      (conv2): Conv3d(64, 192, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(192, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(64, 64, kernel_size=(5, 5, 5), stride=(1, 1, 1), padding=(2, 2, 2), groups=64)
+      (norm): GroupNorm(64, 64, eps=1e-05, affine=True)
+      (conv2): Conv3d(64, 192, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(192, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (up_0): MedNeXtUpBlock(
+    (conv1): ConvTranspose3d(64, 64, kernel_size=(3, 3, 3), stride=(2, 2, 2), padding=(1, 1, 1), groups=64)
+    (norm): GroupNorm(64, 64, eps=1e-05, affine=True)
+    (conv2): Conv3d(64, 128, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (act): GELU(approximate='none')
+    (conv3): Conv3d(128, 32, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    (res_conv): ConvTranspose3d(64, 32, kernel_size=(1, 1, 1), stride=(2, 2, 2))
+  )
+  (dec_block_0): Sequential(
+    (0): MedNeXtBlock(
+      (conv1): Conv3d(32, 32, kernel_size=(3, 3, 3), stride=(1, 1, 1), padding=(1, 1, 1), groups=32)
+      (norm): GroupNorm(32, 32, eps=1e-05, affine=True)
+      (conv2): Conv3d(32, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(64, 32, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+    (1): MedNeXtBlock(
+      (conv1): Conv3d(32, 32, kernel_size=(3, 3, 3), stride=(1, 1, 1), padding=(1, 1, 1), groups=32)
+      (norm): GroupNorm(32, 32, eps=1e-05, affine=True)
+      (conv2): Conv3d(32, 64, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+      (act): GELU(approximate='none')
+      (conv3): Conv3d(64, 32, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+    )
+  )
+  (out_0): OutBlock(
+    (conv_out): ConvTranspose3d(32, 3, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+  )
+  (out_1): OutBlock(
+    (conv_out): ConvTranspose3d(64, 3, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+  )
+  (out_2): OutBlock(
+    (conv_out): ConvTranspose3d(128, 3, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+  )
+  (out_3): OutBlock(
+    (conv_out): ConvTranspose3d(256, 3, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+  )
+  (out_4): OutBlock(
+    (conv_out): ConvTranspose3d(512, 3, kernel_size=(1, 1, 1), stride=(1, 1, 1))
+  )
+) 
+2026-12-13 08:02:52.761552: 
+ 
+2026-12-13 08:02:52.761877: 
+epoch:  0 
+2026-12-13 08:05:02.239997: train loss : -0.5744 
+2026-12-13 08:05:16.507018: validation loss: -0.6498 
+2026-12-13 08:05:16.507860: Average global foreground Dice: [np.float32(0.9567), np.float32(0.7694)] 
+2026-12-13 08:05:16.507993: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:05:16.845814: lr: 0.000994 
+2026-12-13 08:05:16.846054: This epoch took 144.084023 s
+ 
+2026-12-13 08:05:16.846125: 
+epoch:  1 
+2026-12-13 08:07:02.087580: train loss : -0.6176 
+2026-12-13 08:07:17.963468: validation loss: -0.6217 
+2026-12-13 08:07:17.964107: Average global foreground Dice: [np.float32(0.9541), np.float32(0.7254)] 
+2026-12-13 08:07:17.964214: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:07:18.452588: lr: 0.000988 
+2026-12-13 08:07:18.452888: This epoch took 121.606699 s
+ 
+2026-12-13 08:07:18.452948: 
+epoch:  2 
+2026-12-13 08:09:03.597184: train loss : -0.5807 
+2026-12-13 08:09:17.027840: validation loss: -0.6441 
+2026-12-13 08:09:17.028425: Average global foreground Dice: [np.float32(0.9542), np.float32(0.7859)] 
+2026-12-13 08:09:17.028531: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:09:17.434801: lr: 0.000982 
+2026-12-13 08:09:17.435098: This epoch took 118.982081 s
+ 
+2026-12-13 08:09:17.435169: 
+epoch:  3 
+2026-12-13 08:11:02.641192: train loss : -0.6248 
+2026-12-13 08:11:17.987094: validation loss: -0.5168 
+2026-12-13 08:11:17.987788: Average global foreground Dice: [np.float32(0.8922), np.float32(0.7523)] 
+2026-12-13 08:11:17.987889: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:11:18.450731: lr: 0.000976 
+2026-12-13 08:11:18.450939: This epoch took 121.015708 s
+ 
+2026-12-13 08:11:18.450999: 
+epoch:  4 
+2026-12-13 08:13:03.843211: train loss : -0.6270 
+2026-12-13 08:13:17.808790: validation loss: -0.6031 
+2026-12-13 08:13:17.809349: Average global foreground Dice: [np.float32(0.9489), np.float32(0.6869)] 
+2026-12-13 08:13:17.809453: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:13:18.217744: lr: 0.00097 
+2026-12-13 08:13:18.218033: This epoch took 119.766970 s
+ 
+2026-12-13 08:13:18.218108: 
+epoch:  5 
+2026-12-13 08:15:04.116593: train loss : -0.6231 
+2026-12-13 08:15:20.589538: validation loss: -0.6443 
+2026-12-13 08:15:20.590635: Average global foreground Dice: [np.float32(0.9543), np.float32(0.7864)] 
+2026-12-13 08:15:20.590761: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:15:21.052801: lr: 0.000964 
+2026-12-13 08:15:21.053176: This epoch took 122.835000 s
+ 
+2026-12-13 08:15:21.053308: 
+epoch:  6 
+2026-12-13 08:17:06.534478: train loss : -0.6352 
+2026-12-13 08:17:22.610454: validation loss: -0.6335 
+2026-12-13 08:17:22.611336: Average global foreground Dice: [np.float32(0.9504), np.float32(0.7036)] 
+2026-12-13 08:17:22.611737: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:17:23.091394: lr: 0.000958 
+2026-12-13 08:17:23.091649: This epoch took 122.038267 s
+ 
+2026-12-13 08:17:23.091705: 
+epoch:  7 
+2026-12-13 08:19:08.460957: train loss : -0.6198 
+2026-12-13 08:19:24.457215: validation loss: -0.6072 
+2026-12-13 08:19:24.457853: Average global foreground Dice: [np.float32(0.9536), np.float32(0.7327)] 
+2026-12-13 08:19:24.457950: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:19:24.913378: lr: 0.000952 
+2026-12-13 08:19:24.913659: This epoch took 121.821891 s
+ 
+2026-12-13 08:19:24.913716: 
+epoch:  8 
+2026-12-13 08:21:10.136233: train loss : -0.6277 
+2026-12-13 08:21:23.877851: validation loss: -0.5935 
+2026-12-13 08:21:23.878407: Average global foreground Dice: [np.float32(0.9478), np.float32(0.6984)] 
+2026-12-13 08:21:23.878525: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:21:24.287599: lr: 0.000946 
+2026-12-13 08:21:24.287826: This epoch took 119.374049 s
+ 
+2026-12-13 08:21:24.287883: 
+epoch:  9 
+2026-12-13 08:23:09.675244: train loss : -0.5919 
+2026-12-13 08:23:26.034469: validation loss: -0.6661 
+2026-12-13 08:23:26.035024: Average global foreground Dice: [np.float32(0.9553), np.float32(0.8062)] 
+2026-12-13 08:23:26.035131: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:23:26.524825: lr: 0.00094 
+2026-12-13 08:23:26.525125: This epoch took 122.237181 s
+ 
+2026-12-13 08:23:26.525196: 
+epoch:  10 
+2026-12-13 08:25:11.771793: train loss : -0.6363 
+2026-12-13 08:25:26.686617: validation loss: -0.5915 
+2026-12-13 08:25:26.687294: Average global foreground Dice: [np.float32(0.955), np.float32(0.6927)] 
+2026-12-13 08:25:26.687408: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:25:27.108628: lr: 0.000934 
+2026-12-13 08:25:27.108868: This epoch took 120.583609 s
+ 
+2026-12-13 08:25:27.108935: 
+epoch:  11 
+2026-12-13 08:27:12.300042: train loss : -0.6437 
+2026-12-13 08:27:25.751528: validation loss: -0.6589 
+2026-12-13 08:27:25.752099: Average global foreground Dice: [np.float32(0.9573), np.float32(0.7281)] 
+2026-12-13 08:27:25.752203: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:27:26.172125: lr: 0.000928 
+2026-12-13 08:27:26.172392: This epoch took 119.063391 s
+ 
+2026-12-13 08:27:26.172452: 
+epoch:  12 
+2026-12-13 08:29:11.425550: train loss : -0.6621 
+2026-12-13 08:29:25.269267: validation loss: -0.6682 
+2026-12-13 08:29:25.269940: Average global foreground Dice: [np.float32(0.9564), np.float32(0.7875)] 
+2026-12-13 08:29:25.270041: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:29:25.687485: lr: 0.000922 
+2026-12-13 08:29:25.687721: This epoch took 119.515208 s
+ 
+2026-12-13 08:29:25.687779: 
+epoch:  13 
+2026-12-13 08:31:10.940970: train loss : -0.6655 
+2026-12-13 08:31:25.046553: validation loss: -0.6293 
+2026-12-13 08:31:25.047534: Average global foreground Dice: [np.float32(0.9605), np.float32(0.7205)] 
+2026-12-13 08:31:25.048096: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:31:25.481273: lr: 0.000916 
+2026-12-13 08:31:25.481534: This epoch took 119.793693 s
+ 
+2026-12-13 08:31:25.481595: 
+epoch:  14 
+2026-12-13 08:33:10.925820: train loss : -0.6631 
+2026-12-13 08:33:28.590715: validation loss: -0.6727 
+2026-12-13 08:33:28.596676: Average global foreground Dice: [np.float32(0.9528), np.float32(0.8189)] 
+2026-12-13 08:33:28.596778: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:33:29.103200: lr: 0.00091 
+2026-12-13 08:33:29.103445: This epoch took 123.621785 s
+ 
+2026-12-13 08:33:29.103501: 
+epoch:  15 
+2026-12-13 08:35:14.533574: train loss : -0.6785 
+2026-12-13 08:35:29.561457: validation loss: -0.6528 
+2026-12-13 08:35:29.562092: Average global foreground Dice: [np.float32(0.9566), np.float32(0.7435)] 
+2026-12-13 08:35:29.562200: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:35:29.994468: lr: 0.000903 
+2026-12-13 08:35:29.994694: This epoch took 120.891134 s
+ 
+2026-12-13 08:35:29.994754: 
+epoch:  16 
+2026-12-13 08:37:15.339500: train loss : -0.6622 
+2026-12-13 08:37:29.186752: validation loss: -0.6420 
+2026-12-13 08:37:29.187484: Average global foreground Dice: [np.float32(0.9585), np.float32(0.8141)] 
+2026-12-13 08:37:29.187587: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:37:29.624988: lr: 0.000897 
+2026-12-13 08:37:29.625248: This epoch took 119.630435 s
+ 
+2026-12-13 08:37:29.625306: 
+epoch:  17 
+2026-12-13 08:39:15.017006: train loss : -0.6688 
+2026-12-13 08:39:28.867192: validation loss: -0.6631 
+2026-12-13 08:39:28.867997: Average global foreground Dice: [np.float32(0.9549), np.float32(0.7979)] 
+2026-12-13 08:39:28.868135: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:39:29.299875: lr: 0.000891 
+2026-12-13 08:39:29.300386: This epoch took 119.675019 s
+ 
+2026-12-13 08:39:29.300488: 
+epoch:  18 
+2026-12-13 08:41:14.647760: train loss : -0.6358 
+2026-12-13 08:41:30.199961: validation loss: -0.5994 
+2026-12-13 08:41:30.200641: Average global foreground Dice: [np.float32(0.9379), np.float32(0.716)] 
+2026-12-13 08:41:30.200744: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:41:30.671213: lr: 0.000885 
+2026-12-13 08:41:30.671467: This epoch took 121.370917 s
+ 
+2026-12-13 08:41:30.671529: 
+epoch:  19 
+2026-12-13 08:43:15.939581: train loss : -0.6362 
+2026-12-13 08:43:30.968896: validation loss: -0.6426 
+2026-12-13 08:43:30.969612: Average global foreground Dice: [np.float32(0.9489), np.float32(0.7036)] 
+2026-12-13 08:43:30.969715: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:43:31.422696: lr: 0.000879 
+2026-12-13 08:43:31.423008: This epoch took 120.751418 s
+ 
+2026-12-13 08:43:31.423086: 
+epoch:  20 
+2026-12-13 08:45:16.766640: train loss : -0.6620 
+2026-12-13 08:45:29.613787: validation loss: -0.6037 
+2026-12-13 08:45:29.614389: Average global foreground Dice: [np.float32(0.9611), np.float32(0.7924)] 
+2026-12-13 08:45:29.614488: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:45:30.053310: lr: 0.000873 
+2026-12-13 08:45:30.053581: This epoch took 118.630427 s
+ 
+2026-12-13 08:45:30.053640: 
+epoch:  21 
+2026-12-13 08:47:15.286717: train loss : -0.6576 
+2026-12-13 08:47:30.786093: validation loss: -0.6998 
+2026-12-13 08:47:30.786754: Average global foreground Dice: [np.float32(0.9623), np.float32(0.7879)] 
+2026-12-13 08:47:30.786853: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:47:31.214574: lr: 0.000867 
+2026-12-13 08:47:31.214794: This epoch took 121.161094 s
+ 
+2026-12-13 08:47:31.214851: 
+epoch:  22 
+2026-12-13 08:49:16.408108: train loss : -0.6620 
+2026-12-13 08:49:35.588800: validation loss: -0.6224 
+2026-12-13 08:49:35.590289: Average global foreground Dice: [np.float32(0.9584), np.float32(0.6883)] 
+2026-12-13 08:49:35.590570: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:49:36.095751: lr: 0.000861 
+2026-12-13 08:49:36.096015: This epoch took 124.881104 s
+ 
+2026-12-13 08:49:36.096113: 
+epoch:  23 
+2026-12-13 08:51:21.399645: train loss : -0.6849 
+2026-12-13 08:51:35.595058: validation loss: -0.6394 
+2026-12-13 08:51:35.595565: Average global foreground Dice: [np.float32(0.9565), np.float32(0.7581)] 
+2026-12-13 08:51:35.595656: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:51:36.027794: lr: 0.000855 
+2026-12-13 08:51:36.027993: This epoch took 119.931789 s
+ 
+2026-12-13 08:51:36.028055: 
+epoch:  24 
+2026-12-13 08:53:21.402842: train loss : -0.6787 
+2026-12-13 08:53:36.574559: validation loss: -0.6162 
+2026-12-13 08:53:36.575196: Average global foreground Dice: [np.float32(0.9525), np.float32(0.701)] 
+2026-12-13 08:53:36.575303: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:53:37.282364: lr: 0.000849 
+2026-12-13 08:53:37.282628: This epoch took 121.254496 s
+ 
+2026-12-13 08:53:37.282685: 
+epoch:  25 
+2026-12-13 08:55:22.512060: train loss : -0.6677 
+2026-12-13 08:55:38.830918: validation loss: -0.6685 
+2026-12-13 08:55:38.831522: Average global foreground Dice: [np.float32(0.9542), np.float32(0.756)] 
+2026-12-13 08:55:38.831746: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:55:39.331102: lr: 0.000843 
+2026-12-13 08:55:39.331335: This epoch took 122.048590 s
+ 
+2026-12-13 08:55:39.331393: 
+epoch:  26 
+2026-12-13 08:57:24.462961: train loss : -0.6708 
+2026-12-13 08:57:37.928937: validation loss: -0.6487 
+2026-12-13 08:57:37.929513: Average global foreground Dice: [np.float32(0.948), np.float32(0.751)] 
+2026-12-13 08:57:37.929626: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:57:38.357898: lr: 0.000836 
+2026-12-13 08:57:38.358132: This epoch took 119.026678 s
+ 
+2026-12-13 08:57:38.358194: 
+epoch:  27 
+2026-12-13 08:59:23.528774: train loss : -0.6903 
+2026-12-13 08:59:38.741167: validation loss: -0.6341 
+2026-12-13 08:59:38.741730: Average global foreground Dice: [np.float32(0.953), np.float32(0.7098)] 
+2026-12-13 08:59:38.741836: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 08:59:39.188047: lr: 0.00083 
+2026-12-13 08:59:39.188367: This epoch took 120.830110 s
+ 
+2026-12-13 08:59:39.188424: 
+epoch:  28 
+2026-12-13 09:01:24.523189: train loss : -0.6637 
+2026-12-13 09:01:39.362916: validation loss: -0.6702 
+2026-12-13 09:01:39.363628: Average global foreground Dice: [np.float32(0.9648), np.float32(0.6951)] 
+2026-12-13 09:01:39.363743: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:01:39.801873: lr: 0.000824 
+2026-12-13 09:01:39.802161: This epoch took 120.613672 s
+ 
+2026-12-13 09:01:39.802219: 
+epoch:  29 
+2026-12-13 09:03:25.016203: train loss : -0.6797 
+2026-12-13 09:03:39.010083: validation loss: -0.6728 
+2026-12-13 09:03:39.010647: Average global foreground Dice: [np.float32(0.959), np.float32(0.793)] 
+2026-12-13 09:03:39.010741: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:03:39.446828: lr: 0.000818 
+2026-12-13 09:03:39.447085: This epoch took 119.644805 s
+ 
+2026-12-13 09:03:39.447153: 
+epoch:  30 
+2026-12-13 09:05:24.805841: train loss : -0.6749 
+2026-12-13 09:05:39.142123: validation loss: -0.6505 
+2026-12-13 09:05:39.142702: Average global foreground Dice: [np.float32(0.964), np.float32(0.7533)] 
+2026-12-13 09:05:39.142807: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:05:39.646369: lr: 0.000812 
+2026-12-13 09:05:39.646616: This epoch took 120.199401 s
+ 
+2026-12-13 09:05:39.646675: 
+epoch:  31 
+2026-12-13 09:07:25.370461: train loss : -0.7088 
+2026-12-13 09:07:41.089011: validation loss: -0.6676 
+2026-12-13 09:07:41.090527: Average global foreground Dice: [np.float32(0.9532), np.float32(0.7211)] 
+2026-12-13 09:07:41.090970: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:07:41.622129: lr: 0.000806 
+2026-12-13 09:07:41.622441: This epoch took 121.975704 s
+ 
+2026-12-13 09:07:41.622501: 
+epoch:  32 
+2026-12-13 09:09:27.015411: train loss : -0.6969 
+2026-12-13 09:09:41.184551: validation loss: -0.5973 
+2026-12-13 09:09:41.185513: Average global foreground Dice: [np.float32(0.9414), np.float32(0.8041)] 
+2026-12-13 09:09:41.185631: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:09:41.678942: lr: 0.0008 
+2026-12-13 09:09:41.680588: This epoch took 120.058024 s
+ 
+2026-12-13 09:09:41.680882: 
+epoch:  33 
+2026-12-13 09:11:27.097150: train loss : -0.7000 
+2026-12-13 09:11:42.000514: validation loss: -0.6700 
+2026-12-13 09:11:42.001488: Average global foreground Dice: [np.float32(0.958), np.float32(0.7497)] 
+2026-12-13 09:11:42.001600: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:11:42.500059: lr: 0.000793 
+2026-12-13 09:11:42.500379: This epoch took 120.819230 s
+ 
+2026-12-13 09:11:42.500443: 
+epoch:  34 
+2026-12-13 09:13:28.200697: train loss : -0.6850 
+2026-12-13 09:13:42.626011: validation loss: -0.6209 
+2026-12-13 09:13:42.626738: Average global foreground Dice: [np.float32(0.9533), np.float32(0.6774)] 
+2026-12-13 09:13:42.626847: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:13:43.172736: lr: 0.000787 
+2026-12-13 09:13:43.173080: This epoch took 120.672556 s
+ 
+2026-12-13 09:13:43.173146: 
+epoch:  35 
+2026-12-13 09:15:28.750023: train loss : -0.6748 
+2026-12-13 09:15:43.064550: validation loss: -0.6667 
+2026-12-13 09:15:43.066173: Average global foreground Dice: [np.float32(0.9568), np.float32(0.7916)] 
+2026-12-13 09:15:43.066373: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:15:43.529952: lr: 0.000781 
+2026-12-13 09:15:43.530349: This epoch took 120.357137 s
+ 
+2026-12-13 09:15:43.530416: 
+epoch:  36 
+2026-12-13 09:17:28.830794: train loss : -0.6867 
+2026-12-13 09:17:42.075102: validation loss: -0.6546 
+2026-12-13 09:17:42.076365: Average global foreground Dice: [np.float32(0.9569), np.float32(0.8085)] 
+2026-12-13 09:17:42.076541: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:17:42.530695: lr: 0.000775 
+2026-12-13 09:17:42.531136: This epoch took 119.000649 s
+ 
+2026-12-13 09:17:42.531206: 
+epoch:  37 
+2026-12-13 09:19:27.750591: train loss : -0.6879 
+2026-12-13 09:19:43.415015: validation loss: -0.7012 
+2026-12-13 09:19:43.415648: Average global foreground Dice: [np.float32(0.9583), np.float32(0.8358)] 
+2026-12-13 09:19:43.415748: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:19:43.861588: lr: 0.000769 
+2026-12-13 09:19:43.861874: This epoch took 121.330605 s
+ 
+2026-12-13 09:19:43.861933: 
+epoch:  38 
+2026-12-13 09:21:29.373501: train loss : -0.6931 
+2026-12-13 09:21:43.301113: validation loss: -0.6760 
+2026-12-13 09:21:43.302169: Average global foreground Dice: [np.float32(0.966), np.float32(0.7794)] 
+2026-12-13 09:21:43.302278: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:21:43.758043: lr: 0.000763 
+2026-12-13 09:21:43.758413: This epoch took 119.896416 s
+ 
+2026-12-13 09:21:43.758474: 
+epoch:  39 
+2026-12-13 09:23:29.501389: train loss : -0.7064 
+2026-12-13 09:23:42.065605: validation loss: -0.6934 
+2026-12-13 09:23:42.066865: Average global foreground Dice: [np.float32(0.9591), np.float32(0.8401)] 
+2026-12-13 09:23:42.067025: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:23:42.568088: lr: 0.000756 
+2026-12-13 09:23:42.616387: saving checkpoint... 
+2026-12-13 09:23:42.746788: done, saving took 0.18 seconds 
+2026-12-13 09:23:42.751766: This epoch took 118.993231 s
+ 
+2026-12-13 09:23:42.751872: 
+epoch:  40 
+2026-12-13 09:25:28.122611: train loss : -0.6973 
+2026-12-13 09:25:42.701442: validation loss: -0.7235 
+2026-12-13 09:25:42.702456: Average global foreground Dice: [np.float32(0.9532), np.float32(0.807)] 
+2026-12-13 09:25:42.702570: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:25:43.184975: lr: 0.00075 
+2026-12-13 09:25:43.211679: saving checkpoint... 
+2026-12-13 09:25:43.359022: done, saving took 0.17 seconds 
+2026-12-13 09:25:43.363438: This epoch took 120.611501 s
+ 
+2026-12-13 09:25:43.363526: 
+epoch:  41 
+2026-12-13 09:27:28.697947: train loss : -0.6985 
+2026-12-13 09:27:43.765154: validation loss: -0.6413 
+2026-12-13 09:27:43.765883: Average global foreground Dice: [np.float32(0.9643), np.float32(0.7207)] 
+2026-12-13 09:27:43.765992: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:27:44.184483: lr: 0.000744 
+2026-12-13 09:27:44.184697: This epoch took 120.821102 s
+ 
+2026-12-13 09:27:44.184756: 
+epoch:  42 
+2026-12-13 09:29:29.445250: train loss : -0.6893 
+2026-12-13 09:29:43.854217: validation loss: -0.6871 
+2026-12-13 09:29:43.855136: Average global foreground Dice: [np.float32(0.9639), np.float32(0.7345)] 
+2026-12-13 09:29:43.855243: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:29:44.293425: lr: 0.000738 
+2026-12-13 09:29:44.293720: This epoch took 120.108902 s
+ 
+2026-12-13 09:29:44.293779: 
+epoch:  43 
+2026-12-13 09:31:29.638773: train loss : -0.7030 
+2026-12-13 09:31:45.848020: validation loss: -0.7206 
+2026-12-13 09:31:45.848854: Average global foreground Dice: [np.float32(0.9621), np.float32(0.8701)] 
+2026-12-13 09:31:45.848956: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:31:46.283671: lr: 0.000732 
+2026-12-13 09:31:46.307407: saving checkpoint... 
+2026-12-13 09:31:46.458565: done, saving took 0.17 seconds 
+2026-12-13 09:31:46.463288: This epoch took 122.169438 s
+ 
+2026-12-13 09:31:46.463366: 
+epoch:  44 
+2026-12-13 09:33:31.943800: train loss : -0.6893 
+2026-12-13 09:33:45.841584: validation loss: -0.6815 
+2026-12-13 09:33:45.842314: Average global foreground Dice: [np.float32(0.9548), np.float32(0.8357)] 
+2026-12-13 09:33:45.842435: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:33:46.256423: lr: 0.000725 
+2026-12-13 09:33:46.307043: saving checkpoint... 
+2026-12-13 09:33:46.446375: done, saving took 0.19 seconds 
+2026-12-13 09:33:46.450541: This epoch took 119.987112 s
+ 
+2026-12-13 09:33:46.450644: 
+epoch:  45 
+2026-12-13 09:35:31.943291: train loss : -0.7254 
+2026-12-13 09:35:47.805320: validation loss: -0.6896 
+2026-12-13 09:35:47.806028: Average global foreground Dice: [np.float32(0.9579), np.float32(0.7765)] 
+2026-12-13 09:35:47.806147: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:35:48.230032: lr: 0.000719 
+2026-12-13 09:35:48.230479: This epoch took 121.779771 s
+ 
+2026-12-13 09:35:48.230540: 
+epoch:  46 
+2026-12-13 09:37:33.426365: train loss : -0.7072 
+2026-12-13 09:37:47.627004: validation loss: -0.6458 
+2026-12-13 09:37:47.627795: Average global foreground Dice: [np.float32(0.9552), np.float32(0.7371)] 
+2026-12-13 09:37:47.627899: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:37:48.054018: lr: 0.000713 
+2026-12-13 09:37:48.054282: This epoch took 119.823682 s
+ 
+2026-12-13 09:37:48.054340: 
+epoch:  47 
+2026-12-13 09:39:33.560765: train loss : -0.6806 
+2026-12-13 09:39:48.830080: validation loss: -0.7061 
+2026-12-13 09:39:48.830953: Average global foreground Dice: [np.float32(0.9601), np.float32(0.8226)] 
+2026-12-13 09:39:48.831058: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:39:49.370333: lr: 0.000707 
+2026-12-13 09:39:49.370594: This epoch took 121.316193 s
+ 
+2026-12-13 09:39:49.370656: 
+epoch:  48 
+2026-12-13 09:41:34.833776: train loss : -0.6893 
+2026-12-13 09:41:51.303269: validation loss: -0.5697 
+2026-12-13 09:41:51.303890: Average global foreground Dice: [np.float32(0.9525), np.float32(0.6112)] 
+2026-12-13 09:41:51.303997: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:41:51.757995: lr: 0.0007 
+2026-12-13 09:41:51.758277: This epoch took 122.387557 s
+ 
+2026-12-13 09:41:51.758337: 
+epoch:  49 
+2026-12-13 09:43:37.196139: train loss : -0.6981 
+2026-12-13 09:43:52.011074: validation loss: -0.6965 
+2026-12-13 09:43:52.011676: Average global foreground Dice: [np.float32(0.9627), np.float32(0.7768)] 
+2026-12-13 09:43:52.011771: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:43:52.457767: lr: 0.000694 
+2026-12-13 09:43:52.457972: saving scheduled checkpoint file... 
+2026-12-13 09:43:52.485012: saving checkpoint... 
+2026-12-13 09:43:52.616635: done, saving took 0.16 seconds 
+2026-12-13 09:43:52.620978: done 
+2026-12-13 09:43:52.621088: This epoch took 120.862691 s
+ 
+2026-12-13 09:43:52.621155: 
+epoch:  50 
+2026-12-13 09:45:38.114736: train loss : -0.7191 
+2026-12-13 09:45:53.934959: validation loss: -0.6773 
+2026-12-13 09:45:53.935810: Average global foreground Dice: [np.float32(0.959), np.float32(0.8233)] 
+2026-12-13 09:45:53.935919: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:45:54.510048: lr: 0.000688 
+2026-12-13 09:45:54.510300: This epoch took 121.889082 s
+ 
+2026-12-13 09:45:54.510359: 
+epoch:  51 
+2026-12-13 09:47:39.902557: train loss : -0.7324 
+2026-12-13 09:47:54.495926: validation loss: -0.6977 
+2026-12-13 09:47:54.496568: Average global foreground Dice: [np.float32(0.9588), np.float32(0.8148)] 
+2026-12-13 09:47:54.496668: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:47:54.921053: lr: 0.000682 
+2026-12-13 09:47:54.921369: This epoch took 120.410950 s
+ 
+2026-12-13 09:47:54.921427: 
+epoch:  52 
+2026-12-13 09:49:40.181772: train loss : -0.7139 
+2026-12-13 09:49:54.824932: validation loss: -0.7400 
+2026-12-13 09:49:54.825468: Average global foreground Dice: [np.float32(0.9624), np.float32(0.8367)] 
+2026-12-13 09:49:54.825560: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:49:55.252290: lr: 0.000675 
+2026-12-13 09:49:55.286883: saving checkpoint... 
+2026-12-13 09:49:55.431602: done, saving took 0.18 seconds 
+2026-12-13 09:49:55.436884: This epoch took 120.515400 s
+ 
+2026-12-13 09:49:55.436959: 
+epoch:  53 
+2026-12-13 09:51:40.826463: train loss : -0.7065 
+2026-12-13 09:51:54.481417: validation loss: -0.7002 
+2026-12-13 09:51:54.481994: Average global foreground Dice: [np.float32(0.9621), np.float32(0.7964)] 
+2026-12-13 09:51:54.482246: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:51:54.904914: lr: 0.000669 
+2026-12-13 09:51:54.928462: saving checkpoint... 
+2026-12-13 09:51:55.068245: done, saving took 0.16 seconds 
+2026-12-13 09:51:55.072330: This epoch took 119.635309 s
+ 
+2026-12-13 09:51:55.072413: 
+epoch:  54 
+2026-12-13 09:53:40.391236: train loss : -0.7055 
+2026-12-13 09:53:54.859652: validation loss: -0.6940 
+2026-12-13 09:53:54.860322: Average global foreground Dice: [np.float32(0.9626), np.float32(0.8262)] 
+2026-12-13 09:53:54.860430: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:53:55.287168: lr: 0.000663 
+2026-12-13 09:53:55.314268: saving checkpoint... 
+2026-12-13 09:53:55.469595: done, saving took 0.18 seconds 
+2026-12-13 09:53:55.474029: This epoch took 120.401552 s
+ 
+2026-12-13 09:53:55.474161: 
+epoch:  55 
+2026-12-13 09:55:40.665862: train loss : -0.7237 
+2026-12-13 09:55:54.835974: validation loss: -0.7075 
+2026-12-13 09:55:54.836643: Average global foreground Dice: [np.float32(0.9625), np.float32(0.8384)] 
+2026-12-13 09:55:54.836751: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:55:55.261172: lr: 0.000657 
+2026-12-13 09:55:55.284575: saving checkpoint... 
+2026-12-13 09:55:55.428233: done, saving took 0.17 seconds 
+2026-12-13 09:55:55.432666: This epoch took 119.958433 s
+ 
+2026-12-13 09:55:55.432757: 
+epoch:  56 
+2026-12-13 09:57:40.765000: train loss : -0.7139 
+2026-12-13 09:57:54.283287: validation loss: -0.7192 
+2026-12-13 09:57:54.283930: Average global foreground Dice: [np.float32(0.9606), np.float32(0.8211)] 
+2026-12-13 09:57:54.284032: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 09:57:54.711131: lr: 0.00065 
+2026-12-13 09:57:54.734161: saving checkpoint... 
+2026-12-13 09:57:54.879963: done, saving took 0.17 seconds 
+2026-12-13 09:57:54.884059: This epoch took 119.451238 s
+ 
+2026-12-13 09:57:54.884155: 
+epoch:  57 
+2026-12-13 09:59:40.656201: train loss : -0.7284 
+2026-12-13 10:00:01.704090: validation loss: -0.6806 
+2026-12-13 10:00:01.705008: Average global foreground Dice: [np.float32(0.9621), np.float32(0.7766)] 
+2026-12-13 10:00:01.705130: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:00:02.265494: lr: 0.000644 
+2026-12-13 10:00:02.265763: This epoch took 127.381539 s
+ 
+2026-12-13 10:00:02.265828: 
+epoch:  58 
+2026-12-13 10:01:47.930204: train loss : -0.7098 
+2026-12-13 10:02:02.634627: validation loss: -0.7147 
+2026-12-13 10:02:02.635451: Average global foreground Dice: [np.float32(0.9617), np.float32(0.7896)] 
+2026-12-13 10:02:02.635565: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:02:03.072817: lr: 0.000638 
+2026-12-13 10:02:03.073189: This epoch took 120.807291 s
+ 
+2026-12-13 10:02:03.073248: 
+epoch:  59 
+2026-12-13 10:03:48.492742: train loss : -0.7097 
+2026-12-13 10:04:04.181004: validation loss: -0.6681 
+2026-12-13 10:04:04.181741: Average global foreground Dice: [np.float32(0.9606), np.float32(0.7571)] 
+2026-12-13 10:04:04.181862: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:04:04.690568: lr: 0.000631 
+2026-12-13 10:04:04.690854: This epoch took 121.617546 s
+ 
+2026-12-13 10:04:04.690913: 
+epoch:  60 
+2026-12-13 10:05:50.286713: train loss : -0.6963 
+2026-12-13 10:06:06.335987: validation loss: -0.6955 
+2026-12-13 10:06:06.337634: Average global foreground Dice: [np.float32(0.9659), np.float32(0.8186)] 
+2026-12-13 10:06:06.337837: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:06:06.789704: lr: 0.000625 
+2026-12-13 10:06:06.790000: This epoch took 122.099024 s
+ 
+2026-12-13 10:06:06.790058: 
+epoch:  61 
+2026-12-13 10:07:52.387539: train loss : -0.7170 
+2026-12-13 10:08:06.473967: validation loss: -0.6546 
+2026-12-13 10:08:06.475393: Average global foreground Dice: [np.float32(0.9656), np.float32(0.7165)] 
+2026-12-13 10:08:06.475567: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:08:06.970052: lr: 0.000619 
+2026-12-13 10:08:06.970536: This epoch took 120.180391 s
+ 
+2026-12-13 10:08:06.970599: 
+epoch:  62 
+2026-12-13 10:09:52.634595: train loss : -0.7325 
+2026-12-13 10:10:05.626720: validation loss: -0.6734 
+2026-12-13 10:10:05.627676: Average global foreground Dice: [np.float32(0.9645), np.float32(0.7542)] 
+2026-12-13 10:10:05.627787: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:10:06.062270: lr: 0.000612 
+2026-12-13 10:10:06.062832: This epoch took 119.092167 s
+ 
+2026-12-13 10:10:06.062894: 
+epoch:  63 
+2026-12-13 10:11:51.642933: train loss : -0.7011 
+2026-12-13 10:12:06.566059: validation loss: -0.6955 
+2026-12-13 10:12:06.567124: Average global foreground Dice: [np.float32(0.9641), np.float32(0.8215)] 
+2026-12-13 10:12:06.567373: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:12:07.125697: lr: 0.000606 
+2026-12-13 10:12:07.126023: This epoch took 121.063064 s
+ 
+2026-12-13 10:12:07.126161: 
+epoch:  64 
+2026-12-13 10:13:52.763660: train loss : -0.7453 
+2026-12-13 10:14:06.811786: validation loss: -0.6920 
+2026-12-13 10:14:06.812583: Average global foreground Dice: [np.float32(0.9545), np.float32(0.8624)] 
+2026-12-13 10:14:06.812692: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:14:07.280451: lr: 0.0006 
+2026-12-13 10:14:07.280782: This epoch took 120.154549 s
+ 
+2026-12-13 10:14:07.280840: 
+epoch:  65 
+2026-12-13 10:15:52.698387: train loss : -0.7309 
+2026-12-13 10:16:08.983781: validation loss: -0.7239 
+2026-12-13 10:16:08.984489: Average global foreground Dice: [np.float32(0.9624), np.float32(0.834)] 
+2026-12-13 10:16:08.984592: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:16:09.515144: lr: 0.000593 
+2026-12-13 10:16:09.604324: saving checkpoint... 
+2026-12-13 10:16:09.764287: done, saving took 0.25 seconds 
+2026-12-13 10:16:09.771177: This epoch took 122.490275 s
+ 
+2026-12-13 10:16:09.771271: 
+epoch:  66 
+2026-12-13 10:17:55.548129: train loss : -0.7289 
+2026-12-13 10:18:09.656611: validation loss: -0.6966 
+2026-12-13 10:18:09.657433: Average global foreground Dice: [np.float32(0.9639), np.float32(0.836)] 
+2026-12-13 10:18:09.657544: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:18:10.102699: lr: 0.000587 
+2026-12-13 10:18:10.153234: saving checkpoint... 
+2026-12-13 10:18:10.301804: done, saving took 0.20 seconds 
+2026-12-13 10:18:10.306437: This epoch took 120.535101 s
+ 
+2026-12-13 10:18:10.306510: 
+epoch:  67 
+2026-12-13 10:19:56.039114: train loss : -0.7458 
+2026-12-13 10:20:08.299458: validation loss: -0.7259 
+2026-12-13 10:20:08.300661: Average global foreground Dice: [np.float32(0.9663), np.float32(0.8519)] 
+2026-12-13 10:20:08.300772: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:20:08.756857: lr: 0.000581 
+2026-12-13 10:20:08.809343: saving checkpoint... 
+2026-12-13 10:20:08.960191: done, saving took 0.20 seconds 
+2026-12-13 10:20:08.965008: This epoch took 118.658435 s
+ 
+2026-12-13 10:20:08.965107: 
+epoch:  68 
+2026-12-13 10:21:54.472107: train loss : -0.7483 
+2026-12-13 10:22:08.911277: validation loss: -0.6908 
+2026-12-13 10:22:08.912046: Average global foreground Dice: [np.float32(0.9603), np.float32(0.8143)] 
+2026-12-13 10:22:08.912172: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:22:09.369386: lr: 0.000574 
+2026-12-13 10:22:09.404420: saving checkpoint... 
+2026-12-13 10:22:09.587212: done, saving took 0.22 seconds 
+2026-12-13 10:22:09.591609: This epoch took 120.626434 s
+ 
+2026-12-13 10:22:09.591684: 
+epoch:  69 
+2026-12-13 10:23:55.262019: train loss : -0.7457 
+2026-12-13 10:24:10.785712: validation loss: -0.7060 
+2026-12-13 10:24:10.786584: Average global foreground Dice: [np.float32(0.9616), np.float32(0.7278)] 
+2026-12-13 10:24:10.786696: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:24:11.225880: lr: 0.000568 
+2026-12-13 10:24:11.226197: This epoch took 121.634446 s
+ 
+2026-12-13 10:24:11.226260: 
+epoch:  70 
+2026-12-13 10:25:56.821006: train loss : -0.7465 
+2026-12-13 10:26:12.021397: validation loss: -0.6243 
+2026-12-13 10:26:12.022228: Average global foreground Dice: [np.float32(0.946), np.float32(0.6133)] 
+2026-12-13 10:26:12.022346: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:26:12.468597: lr: 0.000562 
+2026-12-13 10:26:12.469000: This epoch took 121.242669 s
+ 
+2026-12-13 10:26:12.469059: 
+epoch:  71 
+2026-12-13 10:27:58.543577: train loss : -0.6980 
+2026-12-13 10:28:17.875304: validation loss: -0.6764 
+2026-12-13 10:28:17.876487: Average global foreground Dice: [np.float32(0.9596), np.float32(0.7832)] 
+2026-12-13 10:28:17.876622: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:28:18.387257: lr: 0.000555 
+2026-12-13 10:28:18.387524: This epoch took 125.918380 s
+ 
+2026-12-13 10:28:18.387582: 
+epoch:  72 
+2026-12-13 10:30:04.124153: train loss : -0.7049 
+2026-12-13 10:30:20.564006: validation loss: -0.6621 
+2026-12-13 10:30:20.565244: Average global foreground Dice: [np.float32(0.9657), np.float32(0.6904)] 
+2026-12-13 10:30:20.565583: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:30:21.123726: lr: 0.000549 
+2026-12-13 10:30:21.124039: This epoch took 122.736396 s
+ 
+2026-12-13 10:30:21.124123: 
+epoch:  73 
+2026-12-13 10:32:06.434783: train loss : -0.7152 
+2026-12-13 10:32:21.949023: validation loss: -0.7398 
+2026-12-13 10:32:21.950003: Average global foreground Dice: [np.float32(0.9648), np.float32(0.8579)] 
+2026-12-13 10:32:21.950146: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:32:22.508788: lr: 0.000542 
+2026-12-13 10:32:22.509052: This epoch took 121.384863 s
+ 
+2026-12-13 10:32:22.509129: 
+epoch:  74 
+2026-12-13 10:34:08.009581: train loss : -0.7389 
+2026-12-13 10:34:21.106255: validation loss: -0.6393 
+2026-12-13 10:34:21.107075: Average global foreground Dice: [np.float32(0.9531), np.float32(0.8036)] 
+2026-12-13 10:34:21.107177: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:34:21.542913: lr: 0.000536 
+2026-12-13 10:34:21.543187: This epoch took 119.033997 s
+ 
+2026-12-13 10:34:21.543252: 
+epoch:  75 
+2026-12-13 10:36:06.805234: train loss : -0.6976 
+2026-12-13 10:36:21.847614: validation loss: -0.7364 
+2026-12-13 10:36:21.848261: Average global foreground Dice: [np.float32(0.9613), np.float32(0.8396)] 
+2026-12-13 10:36:21.848374: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:36:22.317523: lr: 0.000529 
+2026-12-13 10:36:22.317732: This epoch took 120.774419 s
+ 
+2026-12-13 10:36:22.317789: 
+epoch:  76 
+2026-12-13 10:38:07.543784: train loss : -0.7320 
+2026-12-13 10:38:20.173623: validation loss: -0.7026 
+2026-12-13 10:38:20.174376: Average global foreground Dice: [np.float32(0.9598), np.float32(0.8084)] 
+2026-12-13 10:38:20.174515: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:38:20.634300: lr: 0.000523 
+2026-12-13 10:38:20.634586: This epoch took 118.316736 s
+ 
+2026-12-13 10:38:20.634643: 
+epoch:  77 
+2026-12-13 10:40:05.981591: train loss : -0.7333 
+2026-12-13 10:40:20.009631: validation loss: -0.7008 
+2026-12-13 10:40:20.010607: Average global foreground Dice: [np.float32(0.9647), np.float32(0.8119)] 
+2026-12-13 10:40:20.010727: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:40:20.507459: lr: 0.000517 
+2026-12-13 10:40:20.507782: This epoch took 119.873078 s
+ 
+2026-12-13 10:40:20.507845: 
+epoch:  78 
+2026-12-13 10:42:06.113127: train loss : -0.7347 
+2026-12-13 10:42:19.938976: validation loss: -0.7026 
+2026-12-13 10:42:19.940268: Average global foreground Dice: [np.float32(0.965), np.float32(0.8349)] 
+2026-12-13 10:42:19.940397: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:42:20.405531: lr: 0.00051 
+2026-12-13 10:42:20.405844: This epoch took 119.897930 s
+ 
+2026-12-13 10:42:20.405907: 
+epoch:  79 
+2026-12-13 10:44:06.043328: train loss : -0.7410 
+2026-12-13 10:44:20.985685: validation loss: -0.6996 
+2026-12-13 10:44:20.987444: Average global foreground Dice: [np.float32(0.9627), np.float32(0.8145)] 
+2026-12-13 10:44:20.987564: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:44:21.483336: lr: 0.000504 
+2026-12-13 10:44:21.483768: This epoch took 121.077784 s
+ 
+2026-12-13 10:44:21.483829: 
+epoch:  80 
+2026-12-13 10:46:07.651188: train loss : -0.7349 
+2026-12-13 10:46:25.490214: validation loss: -0.6742 
+2026-12-13 10:46:25.491449: Average global foreground Dice: [np.float32(0.9606), np.float32(0.783)] 
+2026-12-13 10:46:25.491558: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:46:25.985342: lr: 0.000497 
+2026-12-13 10:46:25.985593: This epoch took 124.501697 s
+ 
+2026-12-13 10:46:25.985657: 
+epoch:  81 
+2026-12-13 10:48:11.675519: train loss : -0.7303 
+2026-12-13 10:48:28.665008: validation loss: -0.6664 
+2026-12-13 10:48:28.666755: Average global foreground Dice: [np.float32(0.9631), np.float32(0.7376)] 
+2026-12-13 10:48:28.667020: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:48:29.173253: lr: 0.000491 
+2026-12-13 10:48:29.174112: This epoch took 123.188389 s
+ 
+2026-12-13 10:48:29.174525: 
+epoch:  82 
+2026-12-13 10:50:14.903255: train loss : -0.7417 
+2026-12-13 10:50:30.746460: validation loss: -0.7087 
+2026-12-13 10:50:30.747202: Average global foreground Dice: [np.float32(0.9634), np.float32(0.8225)] 
+2026-12-13 10:50:30.747417: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:50:31.190571: lr: 0.000484 
+2026-12-13 10:50:31.190798: This epoch took 122.016186 s
+ 
+2026-12-13 10:50:31.190858: 
+epoch:  83 
+2026-12-13 10:52:16.939731: train loss : -0.7438 
+2026-12-13 10:52:31.378797: validation loss: -0.7121 
+2026-12-13 10:52:31.380348: Average global foreground Dice: [np.float32(0.9634), np.float32(0.797)] 
+2026-12-13 10:52:31.380530: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:52:31.875639: lr: 0.000478 
+2026-12-13 10:52:31.875923: This epoch took 120.685005 s
+ 
+2026-12-13 10:52:31.875980: 
+epoch:  84 
+2026-12-13 10:54:17.169526: train loss : -0.7529 
+2026-12-13 10:54:32.166266: validation loss: -0.7227 
+2026-12-13 10:54:32.166885: Average global foreground Dice: [np.float32(0.9665), np.float32(0.8045)] 
+2026-12-13 10:54:32.166989: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:54:32.620426: lr: 0.000471 
+2026-12-13 10:54:32.620667: This epoch took 120.744627 s
+ 
+2026-12-13 10:54:32.620727: 
+epoch:  85 
+2026-12-13 10:56:18.039215: train loss : -0.7482 
+2026-12-13 10:56:33.644220: validation loss: -0.7364 
+2026-12-13 10:56:33.645083: Average global foreground Dice: [np.float32(0.9641), np.float32(0.7915)] 
+2026-12-13 10:56:33.645211: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:56:34.348556: lr: 0.000465 
+2026-12-13 10:56:34.348918: This epoch took 121.728129 s
+ 
+2026-12-13 10:56:34.348993: 
+epoch:  86 
+2026-12-13 10:58:20.354325: train loss : -0.7376 
+2026-12-13 10:58:37.519015: validation loss: -0.6943 
+2026-12-13 10:58:37.519837: Average global foreground Dice: [np.float32(0.9577), np.float32(0.8265)] 
+2026-12-13 10:58:37.520025: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 10:58:38.026788: lr: 0.000458 
+2026-12-13 10:58:38.027044: This epoch took 123.677976 s
+ 
+2026-12-13 10:58:38.027115: 
+epoch:  87 
+2026-12-13 11:00:23.961177: train loss : -0.7546 
+2026-12-13 11:00:37.483422: validation loss: -0.6186 
+2026-12-13 11:00:37.484179: Average global foreground Dice: [np.float32(0.9477), np.float32(0.6558)] 
+2026-12-13 11:00:37.484295: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:00:37.993838: lr: 0.000452 
+2026-12-13 11:00:37.994140: This epoch took 119.966959 s
+ 
+2026-12-13 11:00:37.994202: 
+epoch:  88 
+2026-12-13 11:02:23.724321: train loss : -0.7477 
+2026-12-13 11:02:39.982892: validation loss: -0.6908 
+2026-12-13 11:02:39.983648: Average global foreground Dice: [np.float32(0.9635), np.float32(0.7986)] 
+2026-12-13 11:02:39.983756: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:02:40.442090: lr: 0.000445 
+2026-12-13 11:02:40.442425: This epoch took 122.448159 s
+ 
+2026-12-13 11:02:40.442483: 
+epoch:  89 
+2026-12-13 11:04:25.897967: train loss : -0.7301 
+2026-12-13 11:04:40.655733: validation loss: -0.7307 
+2026-12-13 11:04:40.656806: Average global foreground Dice: [np.float32(0.9607), np.float32(0.8626)] 
+2026-12-13 11:04:40.656927: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:04:41.124799: lr: 0.000438 
+2026-12-13 11:04:41.125106: This epoch took 120.682556 s
+ 
+2026-12-13 11:04:41.125170: 
+epoch:  90 
+2026-12-13 11:06:26.501934: train loss : -0.7663 
+2026-12-13 11:06:41.633056: validation loss: -0.7391 
+2026-12-13 11:06:41.633629: Average global foreground Dice: [np.float32(0.9652), np.float32(0.8576)] 
+2026-12-13 11:06:41.633729: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:06:42.058295: lr: 0.000432 
+2026-12-13 11:06:42.058514: This epoch took 120.933282 s
+ 
+2026-12-13 11:06:42.058572: 
+epoch:  91 
+2026-12-13 11:08:27.365643: train loss : -0.7592 
+2026-12-13 11:08:40.061104: validation loss: -0.7014 
+2026-12-13 11:08:40.061701: Average global foreground Dice: [np.float32(0.9641), np.float32(0.7831)] 
+2026-12-13 11:08:40.061802: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:08:40.493827: lr: 0.000425 
+2026-12-13 11:08:40.494132: This epoch took 118.435497 s
+ 
+2026-12-13 11:08:40.494199: 
+epoch:  92 
+2026-12-13 11:10:25.825889: train loss : -0.7475 
+2026-12-13 11:10:41.083402: validation loss: -0.7168 
+2026-12-13 11:10:41.084077: Average global foreground Dice: [np.float32(0.9661), np.float32(0.7599)] 
+2026-12-13 11:10:41.084215: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:10:41.537211: lr: 0.000419 
+2026-12-13 11:10:41.537487: This epoch took 121.043223 s
+ 
+2026-12-13 11:10:41.537546: 
+epoch:  93 
+2026-12-13 11:12:26.776291: train loss : -0.7487 
+2026-12-13 11:12:40.232388: validation loss: -0.6820 
+2026-12-13 11:12:40.233061: Average global foreground Dice: [np.float32(0.9649), np.float32(0.7233)] 
+2026-12-13 11:12:40.233177: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:12:40.688267: lr: 0.000412 
+2026-12-13 11:12:40.688509: This epoch took 119.150903 s
+ 
+2026-12-13 11:12:40.688568: 
+epoch:  94 
+2026-12-13 11:14:25.969989: train loss : -0.7558 
+2026-12-13 11:14:40.835190: validation loss: -0.7786 
+2026-12-13 11:14:40.835908: Average global foreground Dice: [np.float32(0.9654), np.float32(0.8135)] 
+2026-12-13 11:14:40.836011: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:14:41.279746: lr: 0.000405 
+2026-12-13 11:14:41.280014: This epoch took 120.591386 s
+ 
+2026-12-13 11:14:41.280092: 
+epoch:  95 
+2026-12-13 11:16:26.720977: train loss : -0.7404 
+2026-12-13 11:16:41.578784: validation loss: -0.7332 
+2026-12-13 11:16:41.579552: Average global foreground Dice: [np.float32(0.9686), np.float32(0.8405)] 
+2026-12-13 11:16:41.579660: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:16:42.011810: lr: 0.000399 
+2026-12-13 11:16:42.012104: This epoch took 120.731929 s
+ 
+2026-12-13 11:16:42.012172: 
+epoch:  96 
+2026-12-13 11:18:27.371754: train loss : -0.7571 
+2026-12-13 11:18:40.362175: validation loss: -0.7223 
+2026-12-13 11:18:40.362904: Average global foreground Dice: [np.float32(0.9652), np.float32(0.7606)] 
+2026-12-13 11:18:40.363217: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:18:40.861609: lr: 0.000392 
+2026-12-13 11:18:40.861908: This epoch took 118.849671 s
+ 
+2026-12-13 11:18:40.861982: 
+epoch:  97 
+2026-12-13 11:20:26.056594: train loss : -0.7482 
+2026-12-13 11:20:44.751220: validation loss: -0.6981 
+2026-12-13 11:20:44.751837: Average global foreground Dice: [np.float32(0.9664), np.float32(0.7755)] 
+2026-12-13 11:20:44.751933: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:20:45.224970: lr: 0.000385 
+2026-12-13 11:20:45.225268: This epoch took 124.363212 s
+ 
+2026-12-13 11:20:45.225326: 
+epoch:  98 
+2026-12-13 11:23:01.013023: train loss : -0.7490 
+2026-12-13 11:23:22.584243: validation loss: -0.7524 
+2026-12-13 11:23:22.585025: Average global foreground Dice: [np.float32(0.9659), np.float32(0.8391)] 
+2026-12-13 11:23:22.585145: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:23:23.032834: lr: 0.000379 
+2026-12-13 11:23:23.033045: This epoch took 157.807658 s
+ 
+2026-12-13 11:23:23.033130: 
+epoch:  99 
+2026-12-13 11:25:23.041994: train loss : -0.7491 
+2026-12-13 11:25:37.125478: validation loss: -0.7230 
+2026-12-13 11:25:37.126514: Average global foreground Dice: [np.float32(0.963), np.float32(0.7976)] 
+2026-12-13 11:25:37.126625: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:25:37.565275: lr: 0.000372 
+2026-12-13 11:25:37.565556: saving scheduled checkpoint file... 
+2026-12-13 11:25:37.592120: saving checkpoint... 
+2026-12-13 11:25:37.732654: done, saving took 0.17 seconds 
+2026-12-13 11:25:37.738165: done 
+2026-12-13 11:25:37.738296: This epoch took 134.705101 s
+ 
+2026-12-13 11:25:37.738351: 
+epoch:  100 
+2026-12-13 11:27:23.071876: train loss : -0.7435 
+2026-12-13 11:27:39.558773: validation loss: -0.6990 
+2026-12-13 11:27:39.559415: Average global foreground Dice: [np.float32(0.9591), np.float32(0.7197)] 
+2026-12-13 11:27:39.559521: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:27:40.063604: lr: 0.000365 
+2026-12-13 11:27:40.063892: This epoch took 122.325482 s
+ 
+2026-12-13 11:27:40.063953: 
+epoch:  101 
+2026-12-13 11:29:25.469955: train loss : -0.7249 
+2026-12-13 11:29:42.207295: validation loss: -0.7296 
+2026-12-13 11:29:42.208591: Average global foreground Dice: [np.float32(0.9643), np.float32(0.7634)] 
+2026-12-13 11:29:42.208745: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:29:42.712001: lr: 0.000359 
+2026-12-13 11:29:42.712297: This epoch took 122.648280 s
+ 
+2026-12-13 11:29:42.712358: 
+epoch:  102 
+2026-12-13 11:31:28.675541: train loss : -0.7602 
+2026-12-13 11:31:44.622202: validation loss: -0.7062 
+2026-12-13 11:31:44.623229: Average global foreground Dice: [np.float32(0.9663), np.float32(0.7821)] 
+2026-12-13 11:31:44.623350: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:31:45.142914: lr: 0.000352 
+2026-12-13 11:31:45.143306: This epoch took 122.430882 s
+ 
+2026-12-13 11:31:45.143369: 
+epoch:  103 
+2026-12-13 11:33:31.072173: train loss : -0.7549 
+2026-12-13 11:33:48.070160: validation loss: -0.7145 
+2026-12-13 11:33:48.071816: Average global foreground Dice: [np.float32(0.9658), np.float32(0.7763)] 
+2026-12-13 11:33:48.072123: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:33:48.601312: lr: 0.000345 
+2026-12-13 11:33:48.601581: This epoch took 123.458146 s
+ 
+2026-12-13 11:33:48.601641: 
+epoch:  104 
+2026-12-13 11:35:34.317203: train loss : -0.7319 
+2026-12-13 11:35:49.330296: validation loss: -0.6881 
+2026-12-13 11:35:49.331154: Average global foreground Dice: [np.float32(0.9663), np.float32(0.8058)] 
+2026-12-13 11:35:49.331382: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:35:49.831854: lr: 0.000338 
+2026-12-13 11:35:49.832165: This epoch took 121.230461 s
+ 
+2026-12-13 11:35:49.832227: 
+epoch:  105 
+2026-12-13 11:37:35.275847: train loss : -0.7586 
+2026-12-13 11:37:49.822617: validation loss: -0.7138 
+2026-12-13 11:37:49.823351: Average global foreground Dice: [np.float32(0.9597), np.float32(0.7752)] 
+2026-12-13 11:37:49.823457: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:37:50.319157: lr: 0.000332 
+2026-12-13 11:37:50.319486: This epoch took 120.487192 s
+ 
+2026-12-13 11:37:50.319545: 
+epoch:  106 
+2026-12-13 11:39:36.125417: train loss : -0.7628 
+2026-12-13 11:39:49.132746: validation loss: -0.6935 
+2026-12-13 11:39:49.133777: Average global foreground Dice: [np.float32(0.9674), np.float32(0.8447)] 
+2026-12-13 11:39:49.133883: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:39:49.622513: lr: 0.000325 
+2026-12-13 11:39:49.623059: This epoch took 119.303452 s
+ 
+2026-12-13 11:39:49.623153: 
+epoch:  107 
+2026-12-13 11:41:35.403285: train loss : -0.7382 
+2026-12-13 11:41:52.048697: validation loss: -0.7281 
+2026-12-13 11:41:52.049538: Average global foreground Dice: [np.float32(0.9686), np.float32(0.8453)] 
+2026-12-13 11:41:52.049647: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:41:52.578168: lr: 0.000318 
+2026-12-13 11:41:52.578436: This epoch took 122.955218 s
+ 
+2026-12-13 11:41:52.578503: 
+epoch:  108 
+2026-12-13 11:43:38.384921: train loss : -0.7674 
+2026-12-13 11:43:52.509525: validation loss: -0.7070 
+2026-12-13 11:43:52.510187: Average global foreground Dice: [np.float32(0.9639), np.float32(0.8255)] 
+2026-12-13 11:43:52.510291: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:43:52.945707: lr: 0.000311 
+2026-12-13 11:43:52.945958: This epoch took 120.367394 s
+ 
+2026-12-13 11:43:52.946019: 
+epoch:  109 
+2026-12-13 11:45:38.341075: train loss : -0.7524 
+2026-12-13 11:45:52.008547: validation loss: -0.6866 
+2026-12-13 11:45:52.009376: Average global foreground Dice: [np.float32(0.9669), np.float32(0.7576)] 
+2026-12-13 11:45:52.009487: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:45:52.447693: lr: 0.000304 
+2026-12-13 11:45:52.447984: This epoch took 119.501887 s
+ 
+2026-12-13 11:45:52.448044: 
+epoch:  110 
+2026-12-13 11:47:38.070233: train loss : -0.7615 
+2026-12-13 11:47:51.903515: validation loss: -0.7051 
+2026-12-13 11:47:51.904258: Average global foreground Dice: [np.float32(0.9618), np.float32(0.7808)] 
+2026-12-13 11:47:51.904368: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:47:52.343853: lr: 0.000297 
+2026-12-13 11:47:52.344114: This epoch took 119.895994 s
+ 
+2026-12-13 11:47:52.344180: 
+epoch:  111 
+2026-12-13 11:49:37.671976: train loss : -0.7618 
+2026-12-13 11:49:53.507061: validation loss: -0.6895 
+2026-12-13 11:49:53.507686: Average global foreground Dice: [np.float32(0.9635), np.float32(0.8407)] 
+2026-12-13 11:49:53.507811: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:49:53.940813: lr: 0.000291 
+2026-12-13 11:49:53.941060: This epoch took 121.596817 s
+ 
+2026-12-13 11:49:53.941136: 
+epoch:  112 
+2026-12-13 11:51:39.381776: train loss : -0.7625 
+2026-12-13 11:51:53.910152: validation loss: -0.7349 
+2026-12-13 11:51:53.910801: Average global foreground Dice: [np.float32(0.9638), np.float32(0.78)] 
+2026-12-13 11:51:53.910893: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:51:54.345901: lr: 0.000284 
+2026-12-13 11:51:54.346203: This epoch took 120.405004 s
+ 
+2026-12-13 11:51:54.346267: 
+epoch:  113 
+2026-12-13 11:53:39.617834: train loss : -0.7476 
+2026-12-13 11:53:55.410572: validation loss: -0.7307 
+2026-12-13 11:53:55.411304: Average global foreground Dice: [np.float32(0.967), np.float32(0.7764)] 
+2026-12-13 11:53:55.411461: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:53:55.870892: lr: 0.000277 
+2026-12-13 11:53:55.871173: This epoch took 121.524838 s
+ 
+2026-12-13 11:53:55.871231: 
+epoch:  114 
+2026-12-13 11:55:41.107661: train loss : -0.7618 
+2026-12-13 11:55:57.881522: validation loss: -0.7396 
+2026-12-13 11:55:57.882178: Average global foreground Dice: [np.float32(0.9672), np.float32(0.8308)] 
+2026-12-13 11:55:57.882281: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:55:58.355559: lr: 0.00027 
+2026-12-13 11:55:58.355820: This epoch took 122.484526 s
+ 
+2026-12-13 11:55:58.355878: 
+epoch:  115 
+2026-12-13 11:57:43.979563: train loss : -0.7542 
+2026-12-13 11:57:59.494948: validation loss: -0.7101 
+2026-12-13 11:57:59.495689: Average global foreground Dice: [np.float32(0.9679), np.float32(0.8648)] 
+2026-12-13 11:57:59.495887: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 11:57:59.935214: lr: 0.000263 
+2026-12-13 11:57:59.987642: saving checkpoint... 
+2026-12-13 11:58:00.141577: done, saving took 0.21 seconds 
+2026-12-13 11:58:00.146866: This epoch took 121.790930 s
+ 
+2026-12-13 11:58:00.146944: 
+epoch:  116 
+2026-12-13 11:59:45.847248: train loss : -0.7640 
+2026-12-13 12:00:00.994688: validation loss: -0.7085 
+2026-12-13 12:00:00.995526: Average global foreground Dice: [np.float32(0.9644), np.float32(0.7681)] 
+2026-12-13 12:00:00.995633: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:00:01.518883: lr: 0.000256 
+2026-12-13 12:00:01.519171: This epoch took 121.372161 s
+ 
+2026-12-13 12:00:01.519230: 
+epoch:  117 
+2026-12-13 12:01:47.014907: train loss : -0.7527 
+2026-12-13 12:02:01.465728: validation loss: -0.7165 
+2026-12-13 12:02:01.467019: Average global foreground Dice: [np.float32(0.9655), np.float32(0.8285)] 
+2026-12-13 12:02:01.467257: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:02:01.982097: lr: 0.000249 
+2026-12-13 12:02:01.982461: This epoch took 120.463168 s
+ 
+2026-12-13 12:02:01.982524: 
+epoch:  118 
+2026-12-13 12:03:47.527318: train loss : -0.7567 
+2026-12-13 12:04:01.117976: validation loss: -0.7109 
+2026-12-13 12:04:01.119091: Average global foreground Dice: [np.float32(0.9658), np.float32(0.8009)] 
+2026-12-13 12:04:01.119225: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:04:01.597727: lr: 0.000242 
+2026-12-13 12:04:01.598103: This epoch took 119.615512 s
+ 
+2026-12-13 12:04:01.598171: 
+epoch:  119 
+2026-12-13 12:05:47.221750: train loss : -0.7606 
+2026-12-13 12:06:01.448248: validation loss: -0.6714 
+2026-12-13 12:06:01.449188: Average global foreground Dice: [np.float32(0.9644), np.float32(0.6816)] 
+2026-12-13 12:06:01.449291: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:06:01.961359: lr: 0.000235 
+2026-12-13 12:06:01.961749: This epoch took 120.363502 s
+ 
+2026-12-13 12:06:01.961811: 
+epoch:  120 
+2026-12-13 12:07:49.211394: train loss : -0.7677 
+2026-12-13 12:08:04.131341: validation loss: -0.7666 
+2026-12-13 12:08:04.132615: Average global foreground Dice: [np.float32(0.9664), np.float32(0.8526)] 
+2026-12-13 12:08:04.132729: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:08:04.603489: lr: 0.000228 
+2026-12-13 12:08:04.604174: This epoch took 122.642295 s
+ 
+2026-12-13 12:08:04.604310: 
+epoch:  121 
+2026-12-13 12:09:49.834228: train loss : -0.7697 
+2026-12-13 12:10:03.787809: validation loss: -0.6989 
+2026-12-13 12:10:03.788658: Average global foreground Dice: [np.float32(0.9682), np.float32(0.8174)] 
+2026-12-13 12:10:03.788768: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:10:04.255871: lr: 0.000221 
+2026-12-13 12:10:04.256212: This epoch took 119.651832 s
+ 
+2026-12-13 12:10:04.256271: 
+epoch:  122 
+2026-12-13 12:11:49.929330: train loss : -0.7632 
+2026-12-13 12:12:06.700605: validation loss: -0.6923 
+2026-12-13 12:12:06.701443: Average global foreground Dice: [np.float32(0.967), np.float32(0.7904)] 
+2026-12-13 12:12:06.701550: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:12:07.146897: lr: 0.000214 
+2026-12-13 12:12:07.147178: This epoch took 122.890842 s
+ 
+2026-12-13 12:12:07.147237: 
+epoch:  123 
+2026-12-13 12:13:55.019202: train loss : -0.7584 
+2026-12-13 12:14:09.799541: validation loss: -0.7021 
+2026-12-13 12:14:09.801340: Average global foreground Dice: [np.float32(0.9642), np.float32(0.7459)] 
+2026-12-13 12:14:09.801568: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:14:10.333076: lr: 0.000207 
+2026-12-13 12:14:10.333589: This epoch took 123.186284 s
+ 
+2026-12-13 12:14:10.333658: 
+epoch:  124 
+2026-12-13 12:15:56.296204: train loss : -0.7606 
+2026-12-13 12:16:11.299969: validation loss: -0.7162 
+2026-12-13 12:16:11.301166: Average global foreground Dice: [np.float32(0.9675), np.float32(0.8131)] 
+2026-12-13 12:16:11.301311: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:16:11.777047: lr: 0.000199 
+2026-12-13 12:16:11.777425: This epoch took 121.443701 s
+ 
+2026-12-13 12:16:11.777491: 
+epoch:  125 
+2026-12-13 12:17:57.506781: train loss : -0.7743 
+2026-12-13 12:18:11.865153: validation loss: -0.7093 
+2026-12-13 12:18:11.865922: Average global foreground Dice: [np.float32(0.9658), np.float32(0.8133)] 
+2026-12-13 12:18:11.866034: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:18:12.323594: lr: 0.000192 
+2026-12-13 12:18:12.323855: This epoch took 120.546301 s
+ 
+2026-12-13 12:18:12.323915: 
+epoch:  126 
+2026-12-13 12:19:57.900225: train loss : -0.7754 
+2026-12-13 12:20:11.489521: validation loss: -0.7480 
+2026-12-13 12:20:11.490225: Average global foreground Dice: [np.float32(0.966), np.float32(0.7805)] 
+2026-12-13 12:20:11.490328: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:20:11.945709: lr: 0.000185 
+2026-12-13 12:20:11.946129: This epoch took 119.622148 s
+ 
+2026-12-13 12:20:11.946195: 
+epoch:  127 
+2026-12-13 12:21:57.830168: train loss : -0.7608 
+2026-12-13 12:22:13.514776: validation loss: -0.7224 
+2026-12-13 12:22:13.515792: Average global foreground Dice: [np.float32(0.9673), np.float32(0.8213)] 
+2026-12-13 12:22:13.515971: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:22:13.993723: lr: 0.000178 
+2026-12-13 12:22:13.994008: This epoch took 122.047750 s
+ 
+2026-12-13 12:22:13.994076: 
+epoch:  128 
+2026-12-13 12:23:59.703163: train loss : -0.7495 
+2026-12-13 12:24:14.452736: validation loss: -0.7448 
+2026-12-13 12:24:14.453651: Average global foreground Dice: [np.float32(0.9721), np.float32(0.8078)] 
+2026-12-13 12:24:14.453761: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:24:14.907889: lr: 0.00017 
+2026-12-13 12:24:14.908198: This epoch took 120.914049 s
+ 
+2026-12-13 12:24:14.908257: 
+epoch:  129 
+2026-12-13 12:26:00.712056: train loss : -0.7805 
+2026-12-13 12:26:16.708959: validation loss: -0.7689 
+2026-12-13 12:26:16.710344: Average global foreground Dice: [np.float32(0.9651), np.float32(0.8615)] 
+2026-12-13 12:26:16.710474: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:26:17.168714: lr: 0.000163 
+2026-12-13 12:26:17.205611: saving checkpoint... 
+2026-12-13 12:26:17.339946: done, saving took 0.17 seconds 
+2026-12-13 12:26:17.346161: This epoch took 122.437829 s
+ 
+2026-12-13 12:26:17.346242: 
+epoch:  130 
+2026-12-13 12:28:03.074637: train loss : -0.7779 
+2026-12-13 12:28:18.130777: validation loss: -0.7156 
+2026-12-13 12:28:18.131459: Average global foreground Dice: [np.float32(0.9658), np.float32(0.8043)] 
+2026-12-13 12:28:18.131564: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:28:18.589656: lr: 0.000156 
+2026-12-13 12:28:18.589945: This epoch took 121.243634 s
+ 
+2026-12-13 12:28:18.590004: 
+epoch:  131 
+2026-12-13 12:30:04.547102: train loss : -0.7646 
+2026-12-13 12:30:21.540328: validation loss: -0.7517 
+2026-12-13 12:30:21.541444: Average global foreground Dice: [np.float32(0.9699), np.float32(0.8524)] 
+2026-12-13 12:30:21.548072: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:30:22.020115: lr: 0.000148 
+2026-12-13 12:30:22.052963: saving checkpoint... 
+2026-12-13 12:30:22.212878: done, saving took 0.19 seconds 
+2026-12-13 12:30:22.219156: This epoch took 123.629092 s
+ 
+2026-12-13 12:30:22.219250: 
+epoch:  132 
+2026-12-13 12:32:07.966477: train loss : -0.7664 
+2026-12-13 12:32:22.041667: validation loss: -0.6969 
+2026-12-13 12:32:22.043517: Average global foreground Dice: [np.float32(0.9649), np.float32(0.799)] 
+2026-12-13 12:32:22.043726: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:32:22.546565: lr: 0.000141 
+2026-12-13 12:32:22.546943: This epoch took 120.327625 s
+ 
+2026-12-13 12:32:22.547003: 
+epoch:  133 
+2026-12-13 12:34:08.518503: train loss : -0.7635 
+2026-12-13 12:34:22.979750: validation loss: -0.7370 
+2026-12-13 12:34:22.981111: Average global foreground Dice: [np.float32(0.9652), np.float32(0.8032)] 
+2026-12-13 12:34:22.981319: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:34:23.450388: lr: 0.000133 
+2026-12-13 12:34:23.450714: This epoch took 120.903649 s
+ 
+2026-12-13 12:34:23.450773: 
+epoch:  134 
+2026-12-13 12:36:08.921981: train loss : -0.7769 
+2026-12-13 12:36:23.836248: validation loss: -0.7692 
+2026-12-13 12:36:23.837687: Average global foreground Dice: [np.float32(0.9651), np.float32(0.8587)] 
+2026-12-13 12:36:23.837920: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:36:24.360863: lr: 0.000126 
+2026-12-13 12:36:24.420497: saving checkpoint... 
+2026-12-13 12:36:24.566253: done, saving took 0.21 seconds 
+2026-12-13 12:36:24.571426: This epoch took 121.120593 s
+ 
+2026-12-13 12:36:24.571503: 
+epoch:  135 
+2026-12-13 12:38:10.194966: train loss : -0.7787 
+2026-12-13 12:38:23.874531: validation loss: -0.7063 
+2026-12-13 12:38:23.875269: Average global foreground Dice: [np.float32(0.9681), np.float32(0.7959)] 
+2026-12-13 12:38:23.875378: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:38:24.351458: lr: 0.000118 
+2026-12-13 12:38:24.351708: This epoch took 119.780142 s
+ 
+2026-12-13 12:38:24.351768: 
+epoch:  136 
+2026-12-13 12:40:09.847728: train loss : -0.7746 
+2026-12-13 12:40:26.646732: validation loss: -0.7289 
+2026-12-13 12:40:26.647398: Average global foreground Dice: [np.float32(0.9668), np.float32(0.7957)] 
+2026-12-13 12:40:26.653064: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:40:27.165749: lr: 0.000111 
+2026-12-13 12:40:27.166118: This epoch took 122.814286 s
+ 
+2026-12-13 12:40:27.166180: 
+epoch:  137 
+2026-12-13 12:42:12.832053: train loss : -0.7848 
+2026-12-13 12:42:28.142680: validation loss: -0.7234 
+2026-12-13 12:42:28.143428: Average global foreground Dice: [np.float32(0.9679), np.float32(0.8371)] 
+2026-12-13 12:42:28.143533: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:42:28.604371: lr: 0.000103 
+2026-12-13 12:42:28.604647: This epoch took 121.438405 s
+ 
+2026-12-13 12:42:28.604705: 
+epoch:  138 
+2026-12-13 12:44:14.449996: train loss : -0.7664 
+2026-12-13 12:44:30.168017: validation loss: -0.7305 
+2026-12-13 12:44:30.169738: Average global foreground Dice: [np.float32(0.9664), np.float32(0.7733)] 
+2026-12-13 12:44:30.169992: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:44:30.666058: lr: 9.5e-05 
+2026-12-13 12:44:30.667181: This epoch took 122.062405 s
+ 
+2026-12-13 12:44:30.667382: 
+epoch:  139 
+2026-12-13 12:46:16.268132: train loss : -0.7769 
+2026-12-13 12:46:27.783579: validation loss: -0.7233 
+2026-12-13 12:46:27.785338: Average global foreground Dice: [np.float32(0.9676), np.float32(0.76)] 
+2026-12-13 12:46:27.785548: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:46:28.282176: lr: 8.7e-05 
+2026-12-13 12:46:28.282500: This epoch took 117.614982 s
+ 
+2026-12-13 12:46:28.282559: 
+epoch:  140 
+2026-12-13 12:48:14.239909: train loss : -0.7775 
+2026-12-13 12:48:31.388665: validation loss: -0.7521 
+2026-12-13 12:48:31.389607: Average global foreground Dice: [np.float32(0.964), np.float32(0.8409)] 
+2026-12-13 12:48:31.389715: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:48:31.847932: lr: 7.9e-05 
+2026-12-13 12:48:31.848234: This epoch took 123.565610 s
+ 
+2026-12-13 12:48:31.848293: 
+epoch:  141 
+2026-12-13 12:50:17.524482: train loss : -0.7564 
+2026-12-13 12:50:32.203245: validation loss: -0.7489 
+2026-12-13 12:50:32.204047: Average global foreground Dice: [np.float32(0.9689), np.float32(0.8396)] 
+2026-12-13 12:50:32.204173: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:50:32.657058: lr: 7.1e-05 
+2026-12-13 12:50:32.657432: This epoch took 120.809076 s
+ 
+2026-12-13 12:50:32.657492: 
+epoch:  142 
+2026-12-13 12:52:18.199190: train loss : -0.7772 
+2026-12-13 12:52:33.527968: validation loss: -0.7267 
+2026-12-13 12:52:33.528848: Average global foreground Dice: [np.float32(0.9679), np.float32(0.8075)] 
+2026-12-13 12:52:33.528954: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:52:34.036514: lr: 6.3e-05 
+2026-12-13 12:52:34.036985: This epoch took 121.379429 s
+ 
+2026-12-13 12:52:34.037047: 
+epoch:  143 
+2026-12-13 12:54:19.432788: train loss : -0.7752 
+2026-12-13 12:54:35.590751: validation loss: -0.7284 
+2026-12-13 12:54:35.591602: Average global foreground Dice: [np.float32(0.9642), np.float32(0.8407)] 
+2026-12-13 12:54:35.591709: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:54:36.055221: lr: 5.5e-05 
+2026-12-13 12:54:36.132713: saving checkpoint... 
+2026-12-13 12:54:36.334089: done, saving took 0.28 seconds 
+2026-12-13 12:54:36.339431: This epoch took 122.302237 s
+ 
+2026-12-13 12:54:36.339508: 
+epoch:  144 
+2026-12-13 12:56:21.720000: train loss : -0.7654 
+2026-12-13 12:56:36.666294: validation loss: -0.7036 
+2026-12-13 12:56:36.667056: Average global foreground Dice: [np.float32(0.9681), np.float32(0.8332)] 
+2026-12-13 12:56:36.667183: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:56:37.122669: lr: 4.7e-05 
+2026-12-13 12:56:37.162835: saving checkpoint... 
+2026-12-13 12:56:37.306881: done, saving took 0.18 seconds 
+2026-12-13 12:56:37.312363: This epoch took 120.972793 s
+ 
+2026-12-13 12:56:37.312449: 
+epoch:  145 
+2026-12-13 12:58:23.463157: train loss : -0.7821 
+2026-12-13 12:58:40.073871: validation loss: -0.7594 
+2026-12-13 12:58:40.074714: Average global foreground Dice: [np.float32(0.9666), np.float32(0.8361)] 
+2026-12-13 12:58:40.074818: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 12:58:40.575752: lr: 3.8e-05 
+2026-12-13 12:58:40.633604: saving checkpoint... 
+2026-12-13 12:58:40.794607: done, saving took 0.22 seconds 
+2026-12-13 12:58:40.799121: This epoch took 123.486605 s
+ 
+2026-12-13 12:58:40.799207: 
+epoch:  146 
+2026-12-13 13:00:26.911591: train loss : -0.7605 
+2026-12-13 13:00:41.565047: validation loss: -0.7480 
+2026-12-13 13:00:41.565707: Average global foreground Dice: [np.float32(0.9659), np.float32(0.7981)] 
+2026-12-13 13:00:41.565800: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 13:00:42.016883: lr: 3e-05 
+2026-12-13 13:00:42.017176: This epoch took 121.217901 s
+ 
+2026-12-13 13:00:42.017235: 
+epoch:  147 
+2026-12-13 13:02:27.249243: train loss : -0.7830 
+2026-12-13 13:02:43.772685: validation loss: -0.7260 
+2026-12-13 13:02:43.773484: Average global foreground Dice: [np.float32(0.9675), np.float32(0.7681)] 
+2026-12-13 13:02:43.773596: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 13:02:44.263054: lr: 2.1e-05 
+2026-12-13 13:02:44.263411: This epoch took 122.246111 s
+ 
+2026-12-13 13:02:44.263472: 
+epoch:  148 
+2026-12-13 13:04:29.710541: train loss : -0.7824 
+2026-12-13 13:04:46.618095: validation loss: -0.7275 
+2026-12-13 13:04:46.619899: Average global foreground Dice: [np.float32(0.9658), np.float32(0.8278)] 
+2026-12-13 13:04:46.620497: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 13:04:47.124394: lr: 1.1e-05 
+2026-12-13 13:04:47.124724: This epoch took 122.861186 s
+ 
+2026-12-13 13:04:47.124784: 
+epoch:  149 
+2026-12-13 13:06:32.478551: train loss : -0.7701 
+2026-12-13 13:06:49.567131: validation loss: -0.6892 
+2026-12-13 13:06:49.568063: Average global foreground Dice: [np.float32(0.9666), np.float32(0.7594)] 
+2026-12-13 13:06:49.568186: (interpret this as an estimate for the Dice of the different classes. This is not exact.) 
+2026-12-13 13:06:50.061874: lr: 0.0 
+2026-12-13 13:06:50.062140: saving scheduled checkpoint file... 
+2026-12-13 13:06:50.116834: saving checkpoint... 
+2026-12-13 13:06:50.275467: done, saving took 0.21 seconds 
+2026-12-13 13:06:50.280792: done 
+2026-12-13 13:06:50.280942: This epoch took 123.156096 s
+ 
+2026-12-13 13:06:50.293427: saving checkpoint... 
+2026-12-13 13:06:50.422261: done, saving took 0.14 seconds 
+2026-12-13 13:55:56.934599: finished prediction 
+2026-12-13 13:55:56.935044: evaluation of raw predictions 
+2026-12-13 13:56:36.731866: determining postprocessing 

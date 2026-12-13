@@ -79,6 +79,7 @@ online estimate here.
 | `nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3_training_log.txt` | 5-5-5-5, UpKern from chain 2's base | chain 2 RTX 4090 host |
 | `nnUNetTrainerV2_MedNeXt_B_k3_150ep_s4_training_log.txt` | MedNeXt-B kernel 3, seed 4, the base of chain 3 | chain 3 RTX 4090 host |
 | `nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s4_training_log.txt` | kernel 3 continued from chain 3's base | chain 3 RTX 4090 host |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s4_training_log.txt` | 3-5-5-7, UpKern from chain 3's base | chain 3 RTX 4090 host |
 
 Each run is regenerated with `scripts/setup_vast.sh train <Trainer>`, where the
 trainer is the file of the same name in `src/trainers/`. The UpKern and
