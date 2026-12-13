@@ -80,7 +80,8 @@
 \newcommand{\DesignEffect}{0.002}
 \newcommand{\DesignEffectAmos}{0.0024}
 \newcommand{\DesignEffectBtcv}{0.0022}
-\newcommand{\DesignEffectPoints}{0.2}
+\newcommand{\DesignEffectTwiceAmos}{0.0020}
+\newcommand{\DesignEffectTwiceBtcv}{0.0023}
 \newcommand{\FailFpCase}{41}
 \newcommand{\FailFpHigh}{28{,}491}
 \newcommand{\FailFpLow}{25{,}281}
@@ -117,6 +118,7 @@
 \newcommand{\FamAUniTumour}{\ensuremath{+0.0245}}
 \newcommand{\FamAUniTwo}{\ensuremath{-0.00008}}
 \newcommand{\FamAUniUpper}{\ensuremath{+0.00092}}
+\newcommand{\FamBContLower}{\ensuremath{-0.00092}}
 \newcommand{\FamBContMean}{\ensuremath{-0.00030}}
 \newcommand{\FamBContNoOne}{\ensuremath{-0.00028}}
 \newcommand{\FamBContOne}{\ensuremath{-0.00033}}
@@ -125,6 +127,7 @@
 \newcommand{\FamBContThree}{\ensuremath{-0.00065}}
 \newcommand{\FamBContTumour}{\ensuremath{-0.0245}}
 \newcommand{\FamBContTwo}{\ensuremath{+0.00008}}
+\newcommand{\FamBDeepLower}{\ensuremath{-0.00002}}
 \newcommand{\FamBDeepMean}{\ensuremath{+0.00001}}
 \newcommand{\FamBDeepNoOne}{\ensuremath{+0.00001}}
 \newcommand{\FamBDeepOne}{\ensuremath{0.00000}}
@@ -166,9 +169,6 @@
 \newcommand{\PosBaseSd}{0.00029}
 \newcommand{\PosP}{0.0013}
 \newcommand{\PosT}{28.1}
-\newcommand{\ReachChangeDeep}{20.1}
-\newcommand{\ReachChangeKthree}{2.4}
-\newcommand{\ReachChangeUni}{14.0}
 \newcommand{\ReachInitDeep}{95.4}
 \newcommand{\ReachInitKthree}{69.0}
 \newcommand{\ReachInitMid}{87.2}
@@ -181,6 +181,13 @@
 \newcommand{\ReachInitSdMirSeven}{1.1}
 \newcommand{\ReachInitSdUni}{1.3}
 \newcommand{\ReachInitUni}{84.8}
+\newcommand{\ReachLeadDeepHigh}{\ensuremath{+4.6}}
+\newcommand{\ReachLeadDeepLow}{\ensuremath{+2.7}}
+\newcommand{\ReachLeadDeepMean}{3.9}
+\newcommand{\ReachLeadDeepP}{0.02}
+\newcommand{\ReachLeadDeepT}{6.3}
+\newcommand{\ReachLeadUniHigh}{\ensuremath{+2.8}}
+\newcommand{\ReachLeadUniLow}{\ensuremath{-3.2}}
 \newcommand{\ReachPatches}{20}
 \newcommand{\ReachReordered}{0}
 \newcommand{\ReachRowDeep}{95.4 / 75.3}
@@ -214,8 +221,10 @@
 \newcommand{\TumourContSd}{0.0285}
 \newcommand{\TumourDeepMean}{0.7310}
 \newcommand{\TumourDeepSd}{0.0156}
-\newcommand{\TumourDiffHigh}{\ensuremath{+0.0596}}
-\newcommand{\TumourDiffLow}{\ensuremath{-0.0071}}
+\newcommand{\TumourDiffDeepHigh}{\ensuremath{+0.0409}}
+\newcommand{\TumourDiffDeepLow}{\ensuremath{-0.0071}}
+\newcommand{\TumourDiffUniHigh}{\ensuremath{+0.0596}}
+\newcommand{\TumourDiffUniLow}{\ensuremath{+0.0056}}
 \newcommand{\TumourMidOne}{0.7311}
 \newcommand{\TumourNnunet}{0.6869}
 \newcommand{\TumourScratchOne}{0.7200}
@@ -224,25 +233,26 @@
 \newcommand{\UpOverBaseHigh}{\ensuremath{+0.00126}}
 \newcommand{\UpOverBaseLow}{\ensuremath{+0.00062}}
 \newcommand{\UpkernPairMaxCase}{0.0042}
+\newcommand{\UpkernPairSdHigh}{0.0013}
+\newcommand{\UpkernPairSdLow}{0.0012}
 \newcommand{\ValCases}{27}
 \newcommand{\ValCasesTumour}{24}
-\newcommand{\VolHosts}{2}
-\newcommand{\VolRatioBaseHigh}{1.00}
-\newcommand{\VolRatioBaseLow}{1.00}
-\newcommand{\VolRatioContHigh}{1.00}
-\newcommand{\VolRatioContLow}{0.96}
-\newcommand{\VolRatioDeepHigh}{1.10}
-\newcommand{\VolRatioDeepLow}{1.06}
-\newcommand{\VolRatioUniHigh}{1.35}
-\newcommand{\VolRatioUniLow}{1.30}
-\newcommand{\VolTimeBaseHigh}{2771}
-\newcommand{\VolTimeBaseLow}{2581}
-\newcommand{\VolTimeContHigh}{2666}
-\newcommand{\VolTimeContLow}{2588}
-\newcommand{\VolTimeDeepHigh}{2947}
-\newcommand{\VolTimeDeepLow}{2827}
-\newcommand{\VolTimeUniHigh}{3608}
-\newcommand{\VolTimeUniLow}{3485}
+\newcommand{\VolRatioBaseThree}{1.00}
+\newcommand{\VolRatioBaseTwo}{1.00}
+\newcommand{\VolRatioContThree}{0.96}
+\newcommand{\VolRatioContTwo}{1.00}
+\newcommand{\VolRatioDeepThree}{1.06}
+\newcommand{\VolRatioDeepTwo}{1.10}
+\newcommand{\VolRatioUniThree}{1.30}
+\newcommand{\VolRatioUniTwo}{1.35}
+\newcommand{\VolTimeBaseThree}{2771}
+\newcommand{\VolTimeBaseTwo}{2581}
+\newcommand{\VolTimeContThree}{2666}
+\newcommand{\VolTimeContTwo}{2588}
+\newcommand{\VolTimeDeepThree}{2947}
+\newcommand{\VolTimeDeepTwo}{2827}
+\newcommand{\VolTimeUniThree}{3608}
+\newcommand{\VolTimeUniTwo}{3485}
 \newcommand{\WcAuditFailures}{7}
 \newcommand{\WcAuditVariations}{8}
 \newcommand{\WcConvFlopShare}{99.6}
@@ -303,6 +313,7 @@
 \newcommand{\WcHostOneCudnnTflops}{23.8}
 \newcommand{\WcHostOneKernelRatio}{1.56}
 \newcommand{\WcHostOneKernelTflops}{37.0}
+\newcommand{\WcHostOneKernelTflopsAuthors}{37.1}
 \newcommand{\WcHostOneTransformMs}{0.561}
 \newcommand{\WcHostOneWindowedMs}{2.044}
 \newcommand{\WcHostTwoChargedRatio}{0.65}
@@ -323,6 +334,7 @@
 \newcommand{\WcNetMemoryRatio}{3.9}
 \newcommand{\WcNetSlowdown}{2.34}
 \newcommand{\WcPaperClaimRatio}{1.4}
+\newcommand{\WcTransformGbps}{721}
 \newcommand{\WordDeepImproves}{not resolved (Holm, one-sided, $\alpha$ = 0.05, n = 3)}
 \newcommand{\WordDeepRetains}{3-5-5-7 and kernel 3 are both within 0.001 liver Dice of uniform enlargement; the test does not separate them}
 \newcommand{\WordExcludeDeep}{a gain of 0.002 is excluded (one-sided 95\%, unadjusted, n = 3)}

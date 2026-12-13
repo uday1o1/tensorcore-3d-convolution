@@ -57,7 +57,7 @@ def main():
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     fig.legend(loc="upper center", ncol=3, frameon=False, handlelength=1.4,
-               columnspacing=1.2, bbox_to_anchor=(0.55, 1.0))
+               columnspacing=1.2, bbox_to_anchor=(0.5, 1.0))
     fig.tight_layout(rect=(0, 0, 1, 0.86), pad=0.2)
     fig.savefig(HERE / "accounting.pdf",
                 metadata={"CreationDate": None, "ModDate": None, "Creator": None, "Producer": None})

@@ -32,7 +32,7 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `erf_real.log` | `../effective_receptive_field_real_initialized.json`, reach of the initialized networks on 20 real CT patches | `python bench/bench_effective_receptive_field.py --real --controls` |
 | `erf_real_chain1.log` | `../effective_receptive_field_real_trained_chain1.json`, reach of chain 1's six checkpoints on the same patches | `python bench/bench_effective_receptive_field.py --real --checkpoint <checkpoints> --tag chain1` |
 | `erf_real_chains23.log` | `../effective_receptive_field_real_trained_chains23.json`, reach of the eight checkpoints of chains 2 and 3 on the same patches, on the chain 3 RTX 4090 host | `python bench/bench_effective_receptive_field.py --checkpoint <checkpoints> --tag chains23` (`--checkpoint` implies `--real`) |
-| `commands_chain2_host.log`, `commands_chain3_host.log` | every command run on the chain 2 and chain 3 RTX 4090 hosts, with its start time (UTC), in order: setup, measurements, training runs and the README inference test; line 17 of the chain 2 log measured chain 2's four checkpoints alone, and the chain 3 host's run on all eight replaces it | the logged commands |
+| `commands_chain2_host.log`, `commands_chain3_host.log` | the setup, training, measurement and test commands run on the chain 2 and chain 3 RTX 4090 hosts, with start times (UTC), in order; line 17 of the chain 2 log measured chain 2's four checkpoints alone, and the chain 3 host's run on all eight replaces it | the logged commands |
 | `verify_correctness.log` | correctness of every implementation, second RTX 3090 host | `python bench/verify_correctness.py` |
 | `setup_bench.log` | provisioning of the second RTX 3090 host, with its smoke test | `scripts/setup_vast.sh launch setup-bench` |
 
@@ -47,11 +47,13 @@ since the held-out comparison times both algorithms directly.
 The `rtx3090` and `rtx4090` sweeps timed cuDNN first: on every trial in the
 crossover and held-out sweeps, and as a block of all cuDNN trials before all
 windowed ones in the training sweep. The scripts in `bench/` alternate the
-order. The versions behind these logs are
-`git show 504759c^:bench/bench_crossover.py` and
-`git show 504759c^:bench/bench_training_crossover.py`, and
+order. The `rtx4090` logs come from
+`git show 504759c^:bench/bench_crossover.py`,
+`git show 504759c^:bench/bench_training_crossover.py` and
 `git show 81839ef:bench/bench_dispatch.py`, which also has the fixed RTX 3090
-preflight and declares HOLDS on any margin.
+preflight and declares HOLDS on any margin; the `rtx3090` logs come from
+older versions of the same scripts, which time in the same order and write no
+device fields.
 
 ## Training
 
@@ -92,11 +94,11 @@ continued runs need their chain's kernel 3 run's final checkpoint
 
 ## Hosts
 
-PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host.
+PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host listed below.
 
 - RTX 3090, driver 595.71.05 (`measurements/host_rtx3090_main_versions.log`):
-  the windowed convolution measurement logs in `measurements/` and the
-  `rtx3090` sweeps.
+  the windowed convolution measurement logs in `measurements/`. The `rtx3090`
+  sweeps ran on an RTX 3090 whose logs record no host details.
 - RTX 4090, sm_89, 128 SMs: the `rtx4090` sweeps.
 - Second RTX 4090, driver 580.95.05, AMD EPYC 7742, 400 W power limit
   (`../host2/host.txt`, `../validation/training_host_rtx4090.txt`): the two
@@ -104,12 +106,13 @@ PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host.
 - RTX 3090 training host, driver 580.126.09, AMD Ryzen 9 5950X, 320 W power
   limit (`../validation/training_host_rtx3090.txt`).
 - Second RTX 3090, driver 595.71.05, Intel Xeon E5-2673 v4, 320 W power limit
-  (`host_rtx3090_second.txt`): the cuDNN conv9 sweep, the early-placement
-  controls and the 128-cubed cost.
+  (`host_rtx3090_second.txt`): the conv9 reproduction, the alternated conv9
+  runs and the cuDNN conv9 sweep, the correctness run and its provisioning, the
+  early-placement controls and the 128-cubed cost.
 - Chain 2 RTX 4090 host, driver 620.73.04, AMD EPYC 7642, 450 W power limit
   (`host_rtx4090_chain2.txt`): chain 2's training runs, the five cost
-  benchmark repeats, the reach measurements on CT patches and the README
-  inference test.
+  benchmark repeats, the reach on CT patches of the initialized networks and
+  of chain 1's checkpoints, and the README inference test.
 - Chain 3 RTX 4090 host, driver 595.99.02, AMD EPYC 7702, 450 W power limit
   (`host_rtx4090_chain3.txt`): chain 3's training runs and the reach of the
   trained networks of chains 2 and 3.

@@ -28,7 +28,7 @@ COLOR = {"3-3-3-3": "#000000", "3-3-5-5": "#E69F00", "3-5-5-7": "#0072B2",
 
 
 # Labels drawn left of their point, clear of the neighbouring trained error bars.
-LEFT_LABEL = {"3-3-3-3", "5-5-3-3", "7-5-5-3"}
+LEFT_LABEL = {"3-3-3-3", "3-3-5-5", "5-5-3-3", "7-5-5-3"}
 
 
 def main():
@@ -55,7 +55,7 @@ def main():
     ax.set_ylabel("Reach, 90% gradient mass (voxels)")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.plot([], [], "o", mfc="white", mec="0.2", ms=4, label="initialized")
+    ax.plot([], [], "o", mfc="white", mec="0.2", ms=4, label="random init.")
     ax.plot([], [], "o", color="0.2", ms=4, label="trained")
     ax.legend(frameon=False, loc="upper right", handletextpad=0.2)
     fig.tight_layout(pad=0.2)

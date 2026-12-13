@@ -19,8 +19,8 @@
   {chain $s$ for seeds $s \in \{1, 3, 4\}$. Contrasts within a chain:\\
    A: 3-5-5-7 or 5-5-5-5 minus continued kernel 3\\
    B: 3-5-5-7 or continued kernel 3 minus 5-5-5-5};
-\node[lab, anchor=north west] (sl) at ($(contr.south west)+(0,-2mm)$) {single runs (chain 1 only):};
-\node[single, anchor=north west, text width=15mm] (s1) at ($(sl.south west)+(0,-1mm)$) {UpKern\\3-3-5-5};
+\node[lab, anchor=north west] (sl) at ($(contr.south west)+(0,-2mm)$) {single runs:};
+\node[single, anchor=north west, text width=17mm] (s1) at ($(sl.south west)+(0,-1mm)$) {3-3-5-5, UpKern from chain 1};
 \node[single, anchor=north west, text width=20mm] (s2) at ($(s1.north east)+(2mm,0)$) {3-5-5-7 from scratch, 150 epochs};
 \node[single, anchor=north west, text width=15mm] (s3) at ($(s2.north east)+(2mm,0)$) {nnU-Net\\150 epochs};
 \end{tikzpicture}

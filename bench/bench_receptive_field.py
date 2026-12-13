@@ -12,7 +12,7 @@ This measures the cost side of that question for MedNeXt, whose large kernel
 convolution is depthwise, using only standard PyTorch and cuDNN operations. The
 accuracy side needs training and is produced by the companion runs.
 
-COST PREDICTION, recorded before any accuracy measurement, derived from
+COST PREDICTION, recorded before any placement was trained, derived from
 cuDNN's depthwise times in results/crossover_map_rtx3090.json:
 
   Approximating a four level encoder as (30ch, 64), (60ch, 32), (120ch, 16),

@@ -47,7 +47,7 @@ Usage:
   python bench_effective_receptive_field.py --checkpoint A.model [B.model ...] [--data-dir D] [--tag T]
 
 --data-dir defaults to $nnUNet_preprocessed/Task003_Liver/nnUNetData_plans_v2.1_trgSp_1x1x1_stage1,
-the 1 mm stage the networks are trained on (stage 0 is the 2.09 mm low-resolution stage).
+the 1 mm stage the networks are trained on (stage 0 is nnU-Net's low-resolution stage).
 """
 import argparse
 import json
@@ -319,8 +319,7 @@ def main():
     a = next((r for r in rows if r["placement"] == "3-5-5-7"), None)
     b = next((r for r in rows if r["placement"] == "5-5-5-5"), None)
     if a and b:
-        print(f"\ndominance claim, 3-5-5-7 against 5-5-5-5 (training step cost "
-              f"1.32x and 2.00x, results/receptive_field_cost.json):")
+        print("\ndominance claim, 3-5-5-7 against 5-5-5-5:")
         clipped = any(r["support"] >= PATCH for r in rows)
         for key in ("theoretical", "support", "mass90", "mass50"):
             if key == "support" and clipped:

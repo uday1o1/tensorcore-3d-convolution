@@ -96,8 +96,8 @@ class DispatchingConv3d(nn.Module):
                  padding=0, dilation=1, groups=1, bias=True, policy="rule"):
         super().__init__()
         # nn.Conv3d normalizes these to tuples; the windowed path wants scalars.
-        # Comparing a tuple to an int is silently False, which would disable the
-        # windowed path on every layer.
+        # An equality test of a tuple against an int is silently False
+        # ((1, 1, 1) == 1), which would disable the windowed path on every layer.
         kernel_size = kernel_size[0] if isinstance(kernel_size, (tuple, list)) else kernel_size
         stride = stride[0] if isinstance(stride, (tuple, list)) else stride
         padding = padding[0] if isinstance(padding, (tuple, list)) else padding

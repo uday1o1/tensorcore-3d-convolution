@@ -1,8 +1,8 @@
-"""How much of a measured architectural difference is just the seed?
+"""How much of a measured architectural difference is just random state?
 
 Takes two or more training runs of one identical configuration, differing only
 in random state (seed and augmentation stream), and reports every pairwise comparison between them. The spread
-shows how far the seed alone moves the result in this training setup, and a
+shows how far random state alone moves the result in this training setup, and a
 case-level test on the pair shows how a test across validation cases can call
 identical configurations different.
 
@@ -44,7 +44,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from benchenv import results_dir
 
-# MedNeXt's reported gain for uniform kernel 5 over kernel 3, on a 0-1 scale.
+# MedNeXt's reported gains for uniform kernel 5 over kernel 3 (0.0022 on BTCV,
+# 0.0024 on AMOS22), averaged and rounded down, on a 0-1 scale.
 TARGET_EFFECT = 0.002
 ALPHA = 0.05
 
@@ -160,7 +161,7 @@ def main(argv):
     print(f"{len(runs)} runs of one identical configuration, "
           f"{len(pairs)} pairwise comparisons")
     print(f"effect being chased {TARGET_EFFECT:.4f} "
-          f"(0.2 Dice points, MedNeXt's kernel 5 gain over kernel 3)\n")
+          f"(0.2 Dice points, MedNeXt's kernel 5 gains over kernel 3 averaged and rounded down)\n")
 
     report = {}
     for cls in classes:

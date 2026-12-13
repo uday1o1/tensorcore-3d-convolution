@@ -24,13 +24,15 @@ of chains in which both runs of a contrast completed.
              (family size fixed at 2; a contrast with n = 1 is not tested and
              enters Holm with p = 1). Reported with the minimum resolvable
              effect and an exclusion check: the one-sided 95% upper bound of
-             mean d against the design effect, 0.002, MedNeXt's reported gain
-             for uniform kernel 5 over kernel 3 (analyze_variance_pilot.py).
+             mean d against the target effect, 0.002: MedNeXt's reported gains
+             for uniform kernel 5 over kernel 3 on BTCV and AMOS22 (0.0022 and
+             0.0024), averaged and rounded down (analyze_variance_pilot.py).
   Family B   is Q in {3-5-5-7, continued kernel 3} within 0.001 liver Dice
              of 5-5-5-5? e_c = Dice(Q) - Dice(5-5-5-5). One-sided t-test of
              mean e <= -0.001, Holm over the two at 0.05. Continued kernel 3
-             is the reference, so the test cannot favour the deep placement by
-             construction.
+             is tested alongside 3-5-5-7 as a check: the retention wording for
+             3-5-5-7 requires that kernel 3 fails, so the test cannot favour
+             the deep placement by construction.
   Positive   the kernel 3 bases against the single nnU-Net run: pooled t-test
   control    with one run in the second group (prediction-interval form),
              t = (mean - x) / (s * sqrt(1 + 1/n)), n - 1 degrees of freedom,
@@ -255,6 +257,11 @@ def family_b(liver, runs):
         out[arm] = {"per_chain": per_chain, "liver": describe(e),
                     "p": p_greater(e, -MARGIN),
                     "tumor": describe([v["tumor"] for v in per_chain.values()])}
+        n = len(e)
+        # Descriptive: the one-sided 95% lower bound of the mean difference,
+        # the quantity the margin is compared with.
+        out[arm]["lower95_one_sided"] = (st.mean(e) - student_t.ppf(1 - ALPHA, n - 1)
+                                         * st.stdev(e) / math.sqrt(n)) if n >= 2 else None
     adj = holm({a: out[a]["p"] for a in FAMILY_B})
     for a in FAMILY_B:
         out[a]["p_holm"] = adj[a]
@@ -520,7 +527,8 @@ def main():
     print(f"\nFamily B, minus 5-5-5-5 (liver Dice), margin {MARGIN}")
     for arm in FAMILY_B:
         r = fb[arm]
-        extra = f"  p {fmt_p(r['p'])}  Holm {fmt_p(r['p_holm'])}" if r["p"] is not None else ""
+        extra = (f"  p {fmt_p(r['p'])}  Holm {fmt_p(r['p_holm'])}  "
+                 f"lower95 {r['lower95_one_sided']:+.4f}") if r["p"] is not None else ""
         print(show(arm, r) + extra)
     b = pc["bases"]
     print(f"\nPositive control: kernel 3 bases n={b['n']} mean {b['mean']:.4f}, "

@@ -1,12 +1,15 @@
-"""Checks the result numbers quoted outside the paper against the data.
+"""Checks the result numbers listed in CLAIMED, quoted outside the paper, against the data.
 
-README.md, src/README.md and a few code comments quote numbers from results/.
+README.md, src/README.md and code comments quote numbers from results/; CLAIMED
+lists the ones checked here.
 Each entry in CLAIMED names the file that quotes a number, the text as printed
 there, and where the value comes from: a macro of paper/make_numbers.py, which
 computes every number the paper prints from results/, or a value recomputed
 here from the committed JSON. An entry passes when the file still contains the
-text and the value, printed the same way, equals it, so a number that drifts
-from the data, or prose that drifts from the table below, shows as MISMATCH.
+text and the text agrees with the value: a macro's value must appear in it as a
+whole number, and a recomputed value, printed the same way, must equal it, so a
+number that drifts from the data, or prose that drifts from the table below,
+shows as MISMATCH.
 
 No GPU or dataset needed:  python bench/verify_reported_numbers.py
 """
@@ -14,6 +17,7 @@ import json
 import math
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +41,16 @@ CLAIMED = [
     ("README.md", "gain +0.00031 and\n  +0.00030 liver Dice", "trained gains"),
     ("README.md", "Holm-adjusted p = 0.26 for both", "trained Holm p"),
     ("README.md", "A gain of 0.002, the size", "macro DesignEffect"),
-    ("README.md", "within 0.001 liver Dice of 5-5-5-5", "macro Margin"),
+    ("README.md", "at margin 0.001 against 5-5-5-5", "macro Margin"),
+    ("README.md", "(1.13 on a second host", "macro WcHostOneChargedRatio"),
+    ("README.md", "large kernels (26 of 60 dense", "dense wins of 60"),
+    ("README.md", "11 of the 12 at 240 channels", "wide wins"),
+    ("README.md", "3-5-5-7 reaches 3.9 voxels further", "macro ReachLeadDeepMean"),
+    ("README.md", "(+2.7 to +4.6 in each chain)", "trained reach lead range"),
+    ("README.md", "(0.0022 and 0.0024,", "MedNeXt gains"),
+    ("README.md", "peaks at 20.13 GB", "macro CostMemKthree"),
+    ("README.md", "takes 5.2 to 5.5 hours for kernel 3, 5.8 to 5.9 for\n3-5-5-7 and 8.3 to 8.5 for 5-5-5-5", "run hours"),
+    ("README.md", "one chain is about\n25 GPU-hours", "chain hours"),
     # src/README.md, windowed convolution against cuDNN on the RTX 3090
     ("src/README.md", "in all 12 grid shapes", "kernel 3 losses of 12"),
     ("src/README.md", "in 7 of 8 held-out shapes, the eighth at 1.009", "held-out kernel 3"),
@@ -56,7 +69,6 @@ CLAIMED = [
     ("bench/compare_devices.py", "averaging 1.030 against cuDNN on backward while averaging "
                                  "0.940 on forward", "training geo ratios"),
     ("bench/bench_dispatch.py", "beats always-cuDNN by 0.01 percent", "held-out rule margin, RTX 4090"),
-    ("bench/bench_effective_receptive_field.py", "1.32x and 2.00x", "single-run step ratios"),
     ("bench/bench_effective_receptive_field.py", "151 to 371 voxels", "theoretical receptive fields"),
     ("bench/analyze_training_study.py", "gave p = 0.049", "pilot tumour p"),
 ]
@@ -80,6 +92,29 @@ def geo_gap(rows, pick):
     return math.exp(sum(
         math.log((r["win_ms"] if pick(r) else r["cudnn_ms"])
                  / min(r["cudnn_ms"], r["win_ms"])) for r in rows) / len(rows))
+
+
+def run_hours():
+    """Wall time of each chain 2 and 3 run, first to last log line of every
+    training session, from the training logs the setup script copies."""
+    stamp = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+): ")
+    arms = {"k3": "k3_150ep_s{}", "continued": "place_3_3_3_3_continued_150ep_from_s{}",
+            "3-5-5-7": "place_3_5_5_7_150ep_from_s{}", "5-5-5-5": "place_5_5_5_5_150ep_from_s{}"}
+    out = {}
+    for arm, name in arms.items():
+        for seed in (3, 4):
+            log = ROOT / "results" / "logs" / f"nnUNetTrainerV2_MedNeXt_B_{name.format(seed)}_training_log.txt"
+            total, first, last = 0.0, None, None
+            for line in [*log.read_text(errors="replace").splitlines(), "=== session end"]:
+                if line.startswith("=== session "):
+                    if first:
+                        total += (last - first).total_seconds()
+                    first = last = None
+                elif m := stamp.match(line):
+                    last = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S.%f")
+                    first = first or last
+            out.setdefault(arm, []).append(total / 3600)
+    return out
 
 
 def computed():
@@ -118,6 +153,18 @@ def computed():
                           f"parity ({lost[0]:.3f}),\nthe largest margin "
                           f"{max(r['ratio'] for r in wide):.2f}x" if len(lost) == 1 else "")
     out["best dense ratio"] = f"is {max(r['ratio'] for r in dense):.2f}x"
+    out["dense wins of 60"] = f"large kernels ({wins(dense)} of {len(dense)} dense"
+    out["wide wins"] = f"{wins(wide)} of the {len(wide)} at 240 channels"
+    bare = lambda k: re.sub(r"\\ensuremath\{(.*)\}", r"\1", macros[k])
+    out["trained reach lead range"] = (f"({bare('ReachLeadDeepLow')} to "
+                                       f"{bare('ReachLeadDeepHigh')} in each chain)")
+    out["MedNeXt gains"] = f"({macros['DesignEffectBtcv']} and {macros['DesignEffectAmos']},"
+    hours = run_hours()
+    span = lambda xs: f"{min(xs):.1f} to {max(xs):.1f}"
+    out["run hours"] = (f"takes {span(hours['k3'] + hours['continued'])} hours for kernel 3, "
+                        f"{span(hours['3-5-5-7'])} for\n3-5-5-7 and {span(hours['5-5-5-5'])} for 5-5-5-5")
+    chains = [sum(hours[k][i] for k in hours) for i in range(2)]
+    out["chain hours"] = f"one chain is about\n{round(sum(chains) / 2)} GPU-hours"
     cell = lambda rows: next(r["ratio"] for r in rows if (r["C"], r["sp"], r["k"]) == (60, 64, 9))
     out["example layer"] = (f"# {cell(dense):.2f}x cuDNN on the RTX 3090, "
                             f"{cell(grid4):.2f}x on the RTX 4090")
@@ -138,9 +185,6 @@ def computed():
     margin = 100 * (geo_gap(held4, lambda r: False) / geo_gap(held4, lambda r: r["rule_says_windowed"]) - 1)
     out["held-out rule margin, RTX 4090"] = f"beats always-cuDNN by {margin:.2f} percent"
 
-    cost = {r["placement"]: r for r in load("receptive_field_cost.json")}
-    step = lambda p: cost[p]["train_ms"] / cost["3-3-3-3"]["train_ms"]
-    out["single-run step ratios"] = f"{step('3-5-5-7'):.2f}x and {step('5-5-5-5'):.2f}x"
     rf = [r["theoretical"] for r in load("effective_receptive_field.json")]
     out["theoretical receptive fields"] = f"{min(rf)} to {max(rf)} voxels"
 

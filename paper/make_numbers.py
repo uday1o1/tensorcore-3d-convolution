@@ -266,6 +266,8 @@ def _kernel_level(out):
     log = block(MEAS / "cudnn_conv9_events_best_of_50.log")
     assert fixed(ratio, 2) == one(r"ratio vs cuDNN best-of-50: (\S+)x", log)
     put(out, "WcHostOneKernelTflops", fixed(kernel, 1))
+    put(out, "WcHostOneKernelTflopsAuthors", f"{float(one(r'batch: 256\n(\S+)', block(MEAS / 'im2win_conv9_authors_harness_50it.log'))) / 1000:.1f}")
+    put(out, "WcTransformGbps", one(r"^GPU transform: \S+ ms at (\S+) GB/s$", (LOGS / "reproduce_im2win.log").read_text()))
     put(out, "WcHostOneCudnnTflops", fixed(cudnn, 1))
     put(out, "WcHostOneKernelRatio", fixed(ratio, 2))
 
@@ -615,7 +617,7 @@ CITED = {
     "amos_k3": "89.14", "amos_upkern": "89.38", "amos_twice": "89.18",
     # Im2win on Tensor Cores (Fu et al., IJCNN 2026): overall TFLOPS over cuDNN.
     "im2win_overall": "1.4",
-    # Im2win on GPU (Lu et al., ICPADS 2023): best per-layer TFLOPS over the
+    # Im2win on GPU (Lu et al., Euro-Par 2023): best per-layer TFLOPS over the
     # best cuDNN algorithm.
     "im2win_gpu_best": "1.8",
 }
@@ -642,7 +644,11 @@ def cited(out):
     put(out, "Margin", f"{design['margin']:.3f}")
     put(out, "DesignEffectBtcv", f"{gain_btcv:.4f}")
     put(out, "DesignEffectAmos", f"{gain_amos:.4f}")
-    put(out, "DesignEffectPoints", f"{(gain_btcv + gain_amos) / 2 * 100:.1f}")
+    twice_btcv = (float(CITED["btcv_upkern"]) - float(CITED["btcv_twice"])) / 100
+    twice_amos = (float(CITED["amos_upkern"]) - float(CITED["amos_twice"])) / 100
+    assert math.floor((twice_btcv + twice_amos) / 2 * 1000) / 1000 == effect  # "the same value"
+    put(out, "DesignEffectTwiceBtcv", f"{twice_btcv:.4f}")
+    put(out, "DesignEffectTwiceAmos", f"{twice_amos:.4f}")
     put(out, "CitedBtcvKthree", CITED["btcv_k3"])
     put(out, "CitedBtcvUpkern", CITED["btcv_upkern"])
     put(out, "CitedBtcvTwice", CITED["btcv_twice"])
@@ -676,6 +682,12 @@ def cost_rows():
         for r in json.loads(f.read_text()):
             rows.setdefault(r["placement"], []).append(r)
     return rows
+
+
+def t_sf(t, df):
+    """Student's t survival function; closed form, defined here for df = 2 only."""
+    assert df == 2, df
+    return 0.5 * (1 - t / math.sqrt(t * t + 2))
 
 
 def _mean_sd(xs):
@@ -821,15 +833,27 @@ def reach(out):
                  if init[a]["mass90"]["mean"] > init[b]["mass90"]["mean"]
                  and stats[b][0] - stats[a][0] > max(stats[a][1], stats[b][1])]
         put(out, "ReachReordered", len(swaps))
-        # Change from initialized to trained reach, from the printed (rounded)
-        # values so the text's arithmetic matches Table I.
         r1 = lambda x: round(x, 1)
-        for p, name in (("3-5-5-7", "Deep"), ("5-5-5-5", "Uni"), ("3-3-3-3", "Kthree")):
-            put(out, f"ReachChange{name}",
-                f"{abs(r1(stats[p][0]) - r1(init[p]['mass90']['mean'])):.1f}")
-        assert stats["3-5-5-7"][0] < init["3-5-5-7"]["mass90"]["mean"]
-        assert stats["5-5-5-5"][0] < init["5-5-5-5"]["mass90"]["mean"]
-        assert stats["3-3-3-3"][0] > init["3-3-3-3"]["mass90"]["mean"]
+        # Within each chain: trained reach of an UpKern arm minus continued
+        # kernel 3's (each network's mean over the same patches), against the
+        # gap between the same placements at random initialization.
+        trained = {r["network"]: r for name in ("trained_chain1", "trained_chains23")
+                   for r in reach_rows(name)}
+        net = lambda n: sum(q["mass90"] for q in trained[n]["patches"]) / len(trained[n]["patches"])
+        chains = study()["design"]["chains"].values()
+        for p, name in (("3-5-5-7", "Deep"), ("5-5-5-5", "Uni")):
+            lead = [net(c[p]) - net(c["continued"]) for c in chains]
+            put(out, f"ReachLead{name}Low", signed(min(lead), 1))
+            put(out, f"ReachLead{name}High", signed(max(lead), 1))
+            if p == "3-5-5-7":
+                put(out, "ReachLeadDeepMean", f"{sum(lead) / len(lead):.1f}")
+                assert min(lead) > 0  # the text: further in every chain
+                m, sd = _mean_sd(lead)
+                tval = m / (sd / math.sqrt(len(lead)))
+                put(out, "ReachLeadDeepT", f"{tval:.1f}")
+                put(out, "ReachLeadDeepP", f"{2 * t_sf(abs(tval), len(lead) - 1):.2f}")
+            else:
+                assert min(lead) < 0 < max(lead)  # the text: changes sign between chains
         # "within one SD of each other": the largest gap between trained
         # placements is below the smallest SD over patches.
         means = [r1(stats[p][0]) for p in placed]
@@ -875,7 +899,7 @@ SINGLES = {"nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep": "MidOne",
 
 def signed(x, digits=5):
     """A difference with its sign; one that rounds to zero prints unsigned.
-    Liver contrasts are of order 1e-5 to 1e-3, so they print at five decimals,
+    Liver contrasts range from about 1e-6 to 1e-3 in magnitude, so they print at five decimals,
     the resolution of the per-run means they are taken from."""
     text = f"{x:+.{digits}f}"
     return rf"\ensuremath{{{text if float(text) != 0 else f'{0:.{digits}f}'}}}"
@@ -935,6 +959,9 @@ def trained(out):
             late = [r["per_chain"][c]["liver"] for c in ("2", "3") if c in r["per_chain"]]
             put(out, f"{fam}{a}NoOne", signed(sum(late) / 2) if complete and len(late) == 2
                 else PENDING)
+            if fam == "FamB":
+                put(out, f"{fam}{a}Lower", signed(r["lower95_one_sided"]) if ok else PENDING)
+                assert not ok or r["lower95_one_sided"] > -d["design"]["margin"]
             if fam == "FamA":
                 put(out, f"{fam}{a}Mre", f"{r['minimum_resolvable_effect']:.5f}" if ok else PENDING)
                 put(out, f"{fam}{a}Upper", signed(r["upper95_one_sided"]) if ok else PENDING)
@@ -952,11 +979,16 @@ def trained(out):
     put(out, "SingleScratchMinusBase", signed(single["3-5-5-7 scratch minus kernel 3 base (chain 1)"]))
     put(out, "SingleMidMinusCont", signed(single["3-3-5-5 minus continued (chain 1)"]))
 
-    # Tumour differences against the control, over both UpKern arms and all chains.
-    tum = [v["tumor"] for arm in ("3-5-5-7", "5-5-5-5")
-           for v in d["family_a"][arm]["per_chain"].values()]
-    put(out, "TumourDiffLow", signed(min(tum), 4) if complete else PENDING)
-    put(out, "TumourDiffHigh", signed(max(tum), 4) if complete else PENDING)
+    # Tumour differences against the control, per UpKern arm over the chains.
+    for arm, a in (("3-5-5-7", "Deep"), ("5-5-5-5", "Uni")):
+        tum = [v["tumor"] for v in d["family_a"][arm]["per_chain"].values()]
+        put(out, f"TumourDiff{a}Low", signed(min(tum), 4) if complete else PENDING)
+        put(out, f"TumourDiff{a}High", signed(max(tum), 4) if complete else PENDING)
+    if complete:
+        # The text: 5-5-5-5 has the highest tumour Dice of the three arms in every chain.
+        tr = {r["trainer"]: r["dice_tumor"] for r in d["rows"]}
+        for c in chains.values():
+            assert tr[c["5-5-5-5"]] > max(tr[c["3-5-5-7"]], tr[c["continued"]]), c
     liv = [abs(v["liver"]) for arm in ("3-5-5-7", "5-5-5-5")
            for v in d["family_a"][arm]["per_chain"].values()]
     put(out, "LiverDiffMax", f"{max(liv):.5f}" if complete else PENDING)
@@ -998,15 +1030,18 @@ def upkern_pair(out):
     chains = d["design"]["chains"]
     runs = {r["trainer"] for r in d["rows"]}
     complete = all(t in runs for c in chains.values() for k, t in c.items() if k in ARMS)
-    gaps, identical = [], 0
+    gaps, sds, identical = [], [], 0
     for c in chains.values():
         if c["3-5-5-7"] in runs and c["5-5-5-5"] in runs:
             a, b = case_scores(c["3-5-5-7"]), case_scores(c["5-5-5-5"])
             assert a.keys() == b.keys()
             diffs = [a[k]["1"][0] - b[k]["1"][0] for k in a]
             gaps.append(max(abs(x) for x in diffs))
+            sds.append(_mean_sd(diffs)[1])
             identical += sum(x == 0 for x in diffs)
     put(out, "UpkernPairMaxCase", f"{max(gaps):.4f}" if complete else PENDING)
+    put(out, "UpkernPairSdLow", f"{min(sds):.4f}" if complete else PENDING)
+    put(out, "UpkernPairSdHigh", f"{max(sds):.4f}" if complete else PENDING)
     assert not complete or identical == 0, "the text says no case scores the same in both"
 
 
@@ -1155,18 +1190,17 @@ def volume(out):
     run per arm on each, so the times are the two per-host values and each arm
     is compared with kernel 3 on the same host."""
     vol = study()["whole_volume_seconds"]
-    hosts = sorted({h for by in vol.values() for h in by})
-    done = len(hosts) == 2 and all(sorted(vol.get(arm, {})) == hosts for arm in ARMS)
-    if done:
-        assert all(vol[arm][h]["n"] == 1 for arm in ARMS for h in hosts), vol
-    put(out, "VolHosts", str(len(hosts)) if done else PENDING)
+    chains = study()["design"]["chains"]
+    # Each chain's host, read from its base run's host record.
+    hosts = {cn: (RESULTS / "validation" / f"{chains[c]['base']}_host.txt").read_text().strip()
+             for c, cn in (("2", "Two"), ("3", "Three"))}
+    assert len(set(hosts.values())) == 2
+    assert all(set(vol[arm]) == set(hosts.values()) and vol[arm][h]["n"] == 1
+               for arm in ARMS for h in hosts.values()), vol
     for arm, name in ARMS.items():
-        t = sorted(vol[arm][h]["mean"] for h in hosts) if done else None
-        r = sorted(vol[arm][h]["mean"] / vol["base"][h]["mean"] for h in hosts) if done else None
-        put(out, f"VolTime{name}Low", f"{t[0]:.0f}" if done else PENDING)
-        put(out, f"VolTime{name}High", f"{t[1]:.0f}" if done else PENDING)
-        put(out, f"VolRatio{name}Low", f"{r[0]:.2f}" if done else PENDING)
-        put(out, f"VolRatio{name}High", f"{r[1]:.2f}" if done else PENDING)
+        for cn, h in hosts.items():
+            put(out, f"VolTime{name}{cn}", f"{vol[arm][h]['mean']:.0f}")
+            put(out, f"VolRatio{name}{cn}", f"{vol[arm][h]['mean'] / vol['base'][h]['mean']:.2f}")
 
 
 def kernel_placement(out):

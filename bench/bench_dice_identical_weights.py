@@ -15,7 +15,8 @@ precisely what is missing rather than failing on an obscure path error.
 
 Prerequisites:
   - the MedNeXt fork installed (provides nnunet_mednext)
-  - a preprocessed task directory, normally $nnUNet_preprocessed/<task>
+  - preprocessed cases, normally $nnUNet_preprocessed/Task003_Liver/nnUNetData_plans_v2.1_trgSp_1x1x1_stage1,
+    and splits_final.pkl in $nnUNet_preprocessed/Task003_Liver
   - a trained checkpoint, normally under $RESULTS_FOLDER
 
 Usage:

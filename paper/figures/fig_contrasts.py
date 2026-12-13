@@ -4,9 +4,9 @@ x: training step time as a multiple of kernel 3's, as in Table I. y: liver Dice
 of an UpKern arm minus continued kernel 3 in the same chain (family A of
 results/training_study.json). Small markers are the chains; the large marker
 is the mean over chains with its two-sided 95% t interval. 3-3-5-5 is a single
-run from chain 1, drawn as an open marker. The dashed line is the design
-effect, the gain MedNeXt reports for uniform kernel 5 over kernel 3 on BTCV and
-AMOS22.
+run from chain 1, drawn as an open marker. The dashed line is the target
+effect, the gains MedNeXt reports for uniform kernel 5 over kernel 3 on BTCV and
+AMOS22, averaged and rounded down.
 """
 import sys
 from pathlib import Path
@@ -35,7 +35,7 @@ def main():
     fig, ax = plt.subplots(figsize=(3.5, 2.2))
     ax.axhline(0, color="0.3", lw=0.6)
     ax.axhline(d["design"]["design_effect"], color="0.3", lw=0.6, ls="--")
-    ax.annotate("design effect", (1.0, d["design"]["design_effect"]), xytext=(0, 2),
+    ax.annotate("target effect", (1.0, d["design"]["design_effect"]), xytext=(0, 2),
                 textcoords="offset points", fontsize=7, color="0.3", va="bottom")
     ax.annotate("continued kernel 3", (1.6, 0), xytext=(0, 2), ha="center",
                 textcoords="offset points", fontsize=7, color="0.3", va="bottom")
