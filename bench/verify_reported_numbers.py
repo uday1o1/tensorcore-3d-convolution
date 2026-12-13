@@ -4,8 +4,8 @@ README.md, src/README.md and code comments quote numbers from results/; CLAIMED
 lists the ones checked here.
 Each entry in CLAIMED names the file that quotes a number, the text as printed
 there, and where the value comes from: a macro of paper/make_numbers.py, which
-computes every number the paper prints from results/, or a value recomputed
-here from the committed JSON. An entry passes when the file still contains the
+computes every result number the paper prints from results/, or a value
+recomputed here from the committed JSON and logs. An entry passes when the file still contains the
 text and the text agrees with the value: a macro's value must appear in it as a
 whole number, and a recomputed value, printed the same way, must equal it, so a
 number that drifts from the data, or prose that drifts from the table below,
@@ -29,6 +29,7 @@ CLAIMED = [
     # README.md, what the project finds
     ("README.md", "reports 1.4 times", "macro WcPaperClaimRatio"),
     ("README.md", "all 29 configurations", "macro WcGenericConfigs"),
+    ("README.md", "(10 2D layers,\n  and 10 3D layers of which 9", "generic layer counts"),
     ("README.md", "at 2.34 times", "macro WcNetSlowdown"),
     ("README.md", "and 3.9 times its memory", "macro WcNetMemoryRatio"),
     ("README.md", "runs at 0.65 times", "charged ratio, reference host"),
@@ -42,14 +43,14 @@ CLAIMED = [
     ("README.md", "Holm-adjusted p = 0.26 for both", "trained Holm p"),
     ("README.md", "A gain of 0.002, the size", "macro DesignEffect"),
     ("README.md", "at margin 0.001 against 5-5-5-5", "macro Margin"),
-    ("README.md", "(1.13 on a second host", "macro WcHostOneChargedRatio"),
+    ("README.md", "(1.13 on the other RTX 3090, Host 1", "macro WcHostOneChargedRatio"),
     ("README.md", "large kernels (26 of 60 dense", "dense wins of 60"),
     ("README.md", "11 of the 12 at 240 channels", "wide wins"),
     ("README.md", "3-5-5-7 reaches 3.9 voxels further", "macro ReachLeadDeepMean"),
     ("README.md", "(+2.7 to +4.6 in each chain)", "trained reach lead range"),
     ("README.md", "(0.0022 and 0.0024,", "MedNeXt gains"),
-    ("README.md", "peaks at 20.13 GB", "macro CostMemKthree"),
-    ("README.md", "takes 5.2 to 5.5 hours for kernel 3, 5.8 to 5.9 for\n3-5-5-7 and 8.3 to 8.5 for 5-5-5-5", "run hours"),
+    ("README.md", "peaks at\n20.13 GB of allocated GPU memory", "macro CostMemKthree"),
+    ("README.md", "spans 5.2 to 5.5 hours for kernel 3, 5.8 to 5.9 for\n3-5-5-7 and 8.3 to 8.5 for 5-5-5-5", "run hours"),
     ("README.md", "one chain is about\n25 GPU-hours", "chain hours"),
     # src/README.md, windowed convolution against cuDNN on the RTX 3090
     ("src/README.md", "in all 12 grid shapes", "kernel 3 losses of 12"),
@@ -154,6 +155,9 @@ def computed():
                           f"{max(r['ratio'] for r in wide):.2f}x" if len(lost) == 1 else "")
     out["best dense ratio"] = f"is {max(r['ratio'] for r in dense):.2f}x"
     out["dense wins of 60"] = f"large kernels ({wins(dense)} of {len(dense)} dense"
+    out["generic layer counts"] = (f"({macros['WcGenericTwoDLayers']} 2D layers,\n  and "
+                                   f"{macros['WcGenericThreeDLayers']} 3D layers of which "
+                                   f"{macros['WcGenericThreeDBoth']}")
     out["wide wins"] = f"{wins(wide)} of the {len(wide)} at 240 channels"
     bare = lambda k: re.sub(r"\\ensuremath\{(.*)\}", r"\1", macros[k])
     out["trained reach lead range"] = (f"({bare('ReachLeadDeepLow')} to "
@@ -161,7 +165,7 @@ def computed():
     out["MedNeXt gains"] = f"({macros['DesignEffectBtcv']} and {macros['DesignEffectAmos']},"
     hours = run_hours()
     span = lambda xs: f"{min(xs):.1f} to {max(xs):.1f}"
-    out["run hours"] = (f"takes {span(hours['k3'] + hours['continued'])} hours for kernel 3, "
+    out["run hours"] = (f"spans {span(hours['k3'] + hours['continued'])} hours for kernel 3, "
                         f"{span(hours['3-5-5-7'])} for\n3-5-5-7 and {span(hours['5-5-5-5'])} for 5-5-5-5")
     chains = [sum(hours[k][i] for k in hours) for i in range(2)]
     out["chain hours"] = f"one chain is about\n{round(sum(chains) / 2)} GPU-hours"

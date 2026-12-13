@@ -10,18 +10,20 @@ convolution algorithm changes the price.
 Large 3D kernels are expensive: the work of a depthwise convolution grows with
 the cube of the kernel size. This project asks where in a segmentation network
 that cost is worth paying, and whether larger kernels buy accuracy once
-training length is controlled. The paper gives the spread of every repeated
-measurement, and From paper to code below maps its figures and tables to the
-code and data behind them. In short:
+training length is controlled. The paper gives the spread over chains,
+benchmark repeats and CT patches behind its trained, cost and reach results,
+and From paper to code below maps its figures and tables to the code and data
+behind them. In short:
 
 - **A faster algorithm does not lower the price.** Windowed convolution
   (Im2win) reports 1.4 times cuDNN's overall Tensor Core throughput over twelve
   benchmark layers. With its window transform charged, the released kernel
   runs at 0.65 times cuDNN's speed on one of those layers on our reference
-  host (1.13 on a second host, where cuDNN's own speed was unstable). A
+  host (1.13 on the other RTX 3090, Host 1 in the paper's Fig. 2, where cuDNN's
+  own speed was unstable). A
   shape-generic implementation, verified against cuDNN, loses to it in
-  all 29 configurations of nnU-Net's 2D and 3D encoder layers (the 3D layers in
-  both window layouts), and
+  all 29 configurations of nnU-Net's 2D and 3D encoder layers (10 2D layers,
+  and 10 3D layers of which 9 were also timed in the second window layout), and
   inside nnU-Net's 3D U-Net it gives nearly identical segmentations at 2.34 times
   cuDNN's latency and 3.9 times its memory. It wins mainly for dense
   convolution with large kernels (26 of 60 dense configurations on an RTX 3090,
@@ -33,7 +35,7 @@ code and data behind them. In short:
   placements 5-5-3-3 and 7-5-5-3, which move the large kernels to the shallow
   levels, take 1.90 and 3.12 times as long and add no reach at random
   initialization. Trained, 3-5-5-7 reaches 3.9 voxels further than kernel 3
-  (+2.7 to +4.6 in each chain).
+  trained as long (+2.7 to +4.6 in each chain).
 - **Larger kernels buy no liver Dice gain that three chains resolve.** Trained on MSD
   Liver over three paired chains, 3-5-5-7 and 5-5-5-5 gain +0.00031 and
   +0.00030 liver Dice over kernel 3 trained for the same extra 150 epochs,
@@ -82,7 +84,7 @@ run on any machine:
 
 ```bash
 pip install numpy==2.5.3 scipy==1.18.1 matplotlib==3.10.6
-python bench/verify_reported_numbers.py     # the numbers quoted in the READMEs and code comments, rechecked against results/
+python bench/verify_reported_numbers.py     # the numbers in its CLAIMED list (from README.md, src/README.md and code comments), rechecked against results/
 python bench/test_training_study_stats.py   # the trained comparison's tests against scipy's
 python bench/analyze_training_study.py      # rewrites results/training_study.json from the summaries
 paper/build.sh                              # numbers, figures and PDF from results/, then its checks
@@ -119,18 +121,20 @@ trains the four in order and copies each run's per-case validation summary to
 `scripts/setup_vast.sh train <trainer>`, which runs the same steps in the
 foreground; `results/logs/commands_chain2_host.log` and
 `commands_chain3_host.log` record, with start times, the setup, training,
-measurement and test commands run on the two hosts. The arms of chains 2 and 3 load their chain's base from its nnU-Net
+measurement and test steps on the two hosts, some as one-line notes (the exact
+benchmark commands are in `results/logs/README.md`). The arms of chains 2 and 3 load their chain's base from its nnU-Net
 output folder on the same machine, and refuse to start without it or from any
 other file. Chain 1's arms load the seed 1 base from `MEDNEXT_UPKERN_SOURCE`,
 which `setup_vast.sh` sets. Chains 2 and 3 each trained on one RTX 4090, so
 every comparison within them is on one host; chain 1's base and 3-5-5-7 arm
 trained on an RTX 3090 and its other arms on an RTX 4090 (see Hardware).
 
-On an RTX 4090 a run takes 5.2 to 5.5 hours for kernel 3, 5.8 to 5.9 for
+On an RTX 4090 a run's training log spans 5.2 to 5.5 hours for kernel 3, 5.8 to 5.9 for
 3-5-5-7 and 8.3 to 8.5 for 5-5-5-5, validation included, so one chain is about
-25 GPU-hours (the chain 2 and 3 training logs). Training peaks at 20.13 GB of
-GPU memory for kernel 3 at the training patch and batch (the paper's Table I),
-and `setup_vast.sh` asks for 100 GB of free disk. nnU-Net's data augmentation
+25 GPU-hours (the chain 2 and 3 training logs). The benchmarked training step
+of kernel 3 at the training patch and batch, without deep supervision, peaks at
+20.13 GB of allocated GPU memory (the paper's Table I), and `setup_vast.sh`
+asks for 100 GB of free disk. nnU-Net's data augmentation
 is not seeded, so a retrained run matches its committed summary only within
 the run-to-run spread.
 
@@ -142,7 +146,7 @@ mirroring and no post-processing, and its per-case summary is committed as
 and reach files, `bench/analyze_training_study.py` writes
 `results/training_study.json`: Dice per arm, the paired differences within
 each chain, and the tests and wording fixed in `analysis_plan.md`. Reach is
-measured by `bench/bench_effective_receptive_field.py`: `--real` for the
+measured by `bench/bench_effective_receptive_field.py`: `--real --controls` for the
 initialized networks on CT patches, `--real --checkpoint <files>` for trained
 ones.
 
@@ -255,7 +259,7 @@ logs behind the benchmark results the paper uses are in
 | `bench/bench_dispatch_network.py` | the dispatcher on whole networks | GPU, MedNeXt |
 | `bench/bench_dice_identical_weights.py` | `results/dice_identical_weights.json`, Dice of the two convolution paths on identical weights | GPU, MedNeXt, preprocessed MSD Liver, a trained checkpoint |
 | `bench/bench_receptive_field.py` | parameters, FLOPs, training step time, peak memory and inference per placement; `--controls --patch 128 --tag repeat_r<i>`, run five times, gives the paper's cost table, and `--count-only --controls --patch 128` its FLOPs | GPU, MedNeXt (`--count-only` needs no GPU) |
-| `bench/bench_effective_receptive_field.py` | reach per placement: `--real` on CT patches for initialized networks, `--real --checkpoint <files>` for trained ones | GPU, MedNeXt, preprocessed MSD Liver for `--real` |
+| `bench/bench_effective_receptive_field.py` | reach per placement: `--real --controls` on CT patches for initialized networks, `--real --checkpoint <files>` for trained ones | GPU, MedNeXt, preprocessed MSD Liver for `--real` |
 | `bench/analyze_variance_pilot.py` | `results/variance_pilot.json`, the seed pair; the committed file is its output on the two pilot runs' validation summaries, which are not in the repository (it keeps their means, spreads and tests) | two or more validation summaries |
 | `bench/analyze_training_study.py` | `results/training_study.json` | nothing, reads `results/` |
 
@@ -275,22 +279,23 @@ regenerates them, the figures and the PDF.
 | Paper | Produced by | Data |
 |---|---|---|
 | Fig. 1, training design | `paper/figures/design.tex` | |
-| Fig. 2 and the conv9 text of Section IV-A, Im2win's conv9 layer on two hosts | `paper/figures/fig_accounting.py` | `results/logs/measurements/`, `results/logs/reproduce_im2win.log`, `results/logs/conv9_same_host.log`, `results/logs/cudnn_conv9.log`, `results/cudnn_conv9_runs_rtx3090.json` |
-| Fig. 3, crossover map | `bench/bench_crossover.py` (the logged run used `504759c^:bench/bench_crossover.py`, which timed cuDNN first), `paper/figures/fig_crossover.py` | `results/crossover_map_rtx3090.json`, `results/logs/crossover7.log` |
-| Table I, cost and reach | `bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r<i>` (5 times) and `--count-only`, `bench/bench_effective_receptive_field.py --real` and `--real --checkpoint <files>` | `results/receptive_field_cost_repeat_r1.json` to `_r5.json`, `results/placement_flops.json`, `results/effective_receptive_field_real_*.json` |
+| Fig. 2 and the conv9 text of Section IV-A, Im2win's conv9 layer on two hosts | `paper/figures/fig_accounting.py`, `bench/bench_reproduce_im2win.py`, `bench/bench_cudnn_conv9.py` | `results/logs/measurements/`, `results/logs/reproduce_im2win.log`, `results/logs/conv9_same_host.log`, `results/logs/cudnn_conv9.log`, `results/cudnn_conv9_runs_rtx3090.json` |
+| Fig. 3, crossover map | `bench/bench_crossover.py` (the logged run used an older version, `git show e76fbbf:bench/bench_crossover.py`, which timed cuDNN first and wrote `results/crossover_map.json`), `paper/figures/fig_crossover.py` | `results/crossover_map_rtx3090.json`, `results/logs/crossover7.log` |
+| Table I, cost and reach | `bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r<i>` (5 times) and `--count-only --controls --patch 128`, `bench/bench_effective_receptive_field.py --real --controls` and `--real --checkpoint <files>` | `results/receptive_field_cost_repeat_r1.json` to `_r5.json`, `results/placement_flops.json`, `results/effective_receptive_field_real_*.json` |
 | Fig. 4, cost against reach | `paper/figures/fig_cost_reach.py` | as Table I |
 | Table II, validation Dice | nnU-Net validation, `bench/analyze_training_study.py` | `results/validation/`, `results/training_study.json` |
 | Table III, paired differences | `bench/analyze_training_study.py` | `results/training_study.json` |
 | Table IV, tested statements | `bench/analyze_training_study.py` | `results/training_study.json`, `analysis_plan.md` |
 | Fig. 5, liver Dice gain against cost | `paper/figures/fig_contrasts.py` | `results/training_study.json`, and the step times of Table I |
 | Fig. 6, learning curves | `paper/figures/fig_curves.py` | the training logs in `results/logs/` |
-| Section IV-A text | `bench/bench_training_crossover.py`, `bench/bench_dice_identical_weights.py`, `bench/compare_devices.py` | the `training_crossover_*`, `crossover_map_rtx4090` and `dice_identical_weights` files in `results/`, with their logs |
+| Section IV-A text | `bench/bench_training_crossover.py`, `bench/bench_dice_identical_weights.py`, `bench/compare_devices.py`, `bench/bench_end_to_end.py` | the `training_crossover_*`, `crossover_map_rtx4090` and `dice_identical_weights` files in `results/`, with their logs, and `results/logs/measurements/` (generality audit, nnU-Net layer shapes, whole-network substitution) |
 | Section V, per-layer dispatch | `bench/bench_dispatch.py`, `bench/bench_dispatch_network.py` | the `dispatch_heldout_*` files in `results/`, `results/logs/dispatch.log`, `disp4090.log`, `netdispatch.log`, `netdispatch79.log` |
 | Seed pair (Section V) | `bench/analyze_variance_pilot.py` | `results/variance_pilot.json`, `results/logs/pilot_s1.log`, `pilot_s2.log` |
 
 ## Hardware
 
-PyTorch 2.11.0+cu128 with cuDNN 9.19.0 on every host below.
+PyTorch 2.11.0+cu128 with cuDNN 9.19.0 on every host below except the `rtx3090`
+sweep host, whose logs record no versions.
 `results/logs/README.md` gives the host of every log that records one.
 
 | Host | Used for |

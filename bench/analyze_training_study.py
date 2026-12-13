@@ -10,8 +10,8 @@ own kernel 3 base (seeds 1, 3 and 4), and from that base's final checkpoint:
               enlarged, the control for UpKern's extra training
   3-5-5-7     large kernels in the deep stages, UpKern initialized
   5-5-5-5     uniform enlargement (MedNeXt's kernel 5), UpKern initialized
-Chain 1 also has single runs of 3-3-5-5, 3-5-5-7 trained from scratch and
-nnU-Net. Within a chain every contrast is paired on the same starting weights;
+Chain 1 also has single runs of 3-3-5-5 and of 3-5-5-7 trained from scratch,
+and the study has one nnU-Net run, filed under chain 1 in RUNS below. Within a chain every contrast is paired on the same starting weights;
 the spread of a contrast across chains is how much it varies between
 independent trainings, and the tests below use only that spread.
 
@@ -258,8 +258,8 @@ def family_b(liver, runs):
                     "p": p_greater(e, -MARGIN),
                     "tumor": describe([v["tumor"] for v in per_chain.values()])}
         n = len(e)
-        # Descriptive: the one-sided 95% lower bound of the mean difference,
-        # the quantity the margin is compared with.
+        # Descriptive: the unadjusted one-sided 95% lower bound of the mean
+        # difference; it lies above -MARGIN exactly when the unadjusted test rejects.
         out[arm]["lower95_one_sided"] = (st.mean(e) - student_t.ppf(1 - ALPHA, n - 1)
                                          * st.stdev(e) / math.sqrt(n)) if n >= 2 else None
     adj = holm({a: out[a]["p"] for a in FAMILY_B})
@@ -459,7 +459,7 @@ def legacy_cost_table():
     erf = {r["placement"]: r for r in json.load(open(RESULTS / "effective_receptive_field.json"))}
     base = cost["3-3-3-3"]["train_ms"]
     return {p: {"train_cost": cost[p]["train_ms"] / base,
-                "rf_theoretical": erf[p]["theoretical"], "rf_mass90": erf[p]["mass90"]}
+                "rf_theoretical": erf[p]["theoretical"], "rf_mass90_noise_input": erf[p]["mass90"]}
             for p in cost if p in erf}
 
 

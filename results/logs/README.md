@@ -32,7 +32,7 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `erf_real.log` | `../effective_receptive_field_real_initialized.json`, reach of the initialized networks on 20 real CT patches | `python bench/bench_effective_receptive_field.py --real --controls` |
 | `erf_real_chain1.log` | `../effective_receptive_field_real_trained_chain1.json`, reach of chain 1's six checkpoints on the same patches | `python bench/bench_effective_receptive_field.py --real --checkpoint <checkpoints> --tag chain1` |
 | `erf_real_chains23.log` | `../effective_receptive_field_real_trained_chains23.json`, reach of the eight checkpoints of chains 2 and 3 on the same patches, on the chain 3 RTX 4090 host | `python bench/bench_effective_receptive_field.py --checkpoint <checkpoints> --tag chains23` (`--checkpoint` implies `--real`) |
-| `commands_chain2_host.log`, `commands_chain3_host.log` | the setup, training, measurement and test commands run on the chain 2 and chain 3 RTX 4090 hosts, with start times (UTC), in order; line 17 of the chain 2 log measured chain 2's four checkpoints alone, and the chain 3 host's run on all eight replaces it | the logged commands |
+| `commands_chain2_host.log`, `commands_chain3_host.log` | the setup, training, measurement and test steps on the chain 2 and chain 3 RTX 4090 hosts, with start times (UTC), in order, some as one-line notes; line 17 of the chain 2 log measured chain 2's four checkpoints alone, and the chain 3 host's run on all eight replaces it | the logged commands |
 | `verify_correctness.log` | correctness of every implementation, second RTX 3090 host | `python bench/verify_correctness.py` |
 | `setup_bench.log` | provisioning of the second RTX 3090 host, with its smoke test | `scripts/setup_vast.sh launch setup-bench` |
 
@@ -94,7 +94,8 @@ continued runs need their chain's kernel 3 run's final checkpoint
 
 ## Hosts
 
-PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host listed below.
+PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host listed below
+except the one behind the `rtx3090` sweeps, whose logs record no versions.
 
 - RTX 3090, driver 595.71.05 (`measurements/host_rtx3090_main_versions.log`):
   the windowed convolution measurement logs in `measurements/`. The `rtx3090`

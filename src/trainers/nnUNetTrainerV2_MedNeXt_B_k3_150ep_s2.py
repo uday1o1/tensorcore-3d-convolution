@@ -6,7 +6,7 @@ stream) moves Dice in this training setup,
 which is why placements are compared over replicated training chains rather
 than single runs (bench/analyze_training_study.py).
 
-The scale that this seed-to-seed spread must resolve comes from MedNeXt's own paper: uniform
+The scale that this run-to-run spread must resolve comes from MedNeXt's own paper: uniform
 kernel 5 with UpKern initialization improves Dice by roughly 0.2 points over
 kernel 3 (84.01 to 84.23 on BTCV, 89.14 to 89.38 on AMOS22). If two identically
 configured runs differ by more than that, one run per configuration cannot

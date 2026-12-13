@@ -405,6 +405,11 @@ def _generic(out):
     assert all(r[1] < 1 or r[0] > 1 for _, r in rows)
     put(out, "WcGenericWins", len({key for key, r in rows if r[0] > 1}))
     put(out, "WcGenericConfigs", len({key for key, _ in rows}))
+    layers = lambda dim, mat: len({key for key, _ in rows if key[:2] == (dim, mat)})
+    assert layers("2D", "k") + layers("3D", "k2") + layers("3D", "k") == len({key for key, _ in rows})
+    put(out, "WcGenericThreeDLayers", layers("3D", "k2"))
+    put(out, "WcGenericThreeDBoth", layers("3D", "k"))
+    put(out, "WcGenericTwoDLayers", layers("2D", "k"))
 
 
 def _crossover(out):
@@ -835,25 +840,27 @@ def reach(out):
         put(out, "ReachReordered", len(swaps))
         r1 = lambda x: round(x, 1)
         # Within each chain: trained reach of an UpKern arm minus continued
-        # kernel 3's (each network's mean over the same patches), against the
-        # gap between the same placements at random initialization.
+        # kernel 3's (each network's mean over the same patches).
         trained = {r["network"]: r for name in ("trained_chain1", "trained_chains23")
                    for r in reach_rows(name)}
         net = lambda n: sum(q["mass90"] for q in trained[n]["patches"]) / len(trained[n]["patches"])
         chains = study()["design"]["chains"].values()
         for p, name in (("3-5-5-7", "Deep"), ("5-5-5-5", "Uni")):
             lead = [net(c[p]) - net(c["continued"]) for c in chains]
-            put(out, f"ReachLead{name}Low", signed(min(lead), 1))
-            put(out, f"ReachLead{name}High", signed(max(lead), 1))
+            # Leads are multiples of 0.05, so halves occur; round them away
+            # from zero explicitly rather than through float error.
+            half_up = lambda x: math.copysign(math.floor(abs(x) * 10 + 0.5 + 1e-9), x) / 10
+            put(out, f"ReachLead{name}Low", signed(half_up(min(lead)), 1))
+            put(out, f"ReachLead{name}High", signed(half_up(max(lead)), 1))
             if p == "3-5-5-7":
                 put(out, "ReachLeadDeepMean", f"{sum(lead) / len(lead):.1f}")
                 assert min(lead) > 0  # the text: further in every chain
-                m, sd = _mean_sd(lead)
-                tval = m / (sd / math.sqrt(len(lead)))
-                put(out, "ReachLeadDeepT", f"{tval:.1f}")
-                put(out, "ReachLeadDeepP", f"{2 * t_sf(abs(tval), len(lead) - 1):.2f}")
             else:
                 assert min(lead) < 0 < max(lead)  # the text: changes sign between chains
+            m, sd = _mean_sd(lead)
+            tval = m / (sd / math.sqrt(len(lead)))
+            put(out, f"ReachLead{name}T", f"{tval:.1f}")
+            put(out, f"ReachLead{name}P", f"{2 * t_sf(abs(tval), len(lead) - 1):.2f}")
         # "within one SD of each other": the largest gap between trained
         # placements is below the smallest SD over patches.
         means = [r1(stats[p][0]) for p in placed]

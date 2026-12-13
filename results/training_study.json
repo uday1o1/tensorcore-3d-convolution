@@ -41,7 +41,7 @@
    "n_cases": 27,
    "train_cost": 1.0,
    "rf_theoretical": 151,
-   "rf_mass90": 59,
+   "rf_mass90_noise_input": 59,
    "dice_liver": 0.9641722377294789,
    "nnunet_mean_liver": 0.964172237729479,
    "false_detections_liver": {
@@ -64,7 +64,7 @@
    "n_cases": 27,
    "train_cost": 1.0,
    "rf_theoretical": 151,
-   "rf_mass90": 59,
+   "rf_mass90_noise_input": 59,
    "dice_liver": 0.9649598865208069,
    "nnunet_mean_liver": 0.9649598865208069,
    "false_detections_liver": {
@@ -97,7 +97,7 @@
    "n_cases": 27,
    "train_cost": 1.315198159785229,
    "rf_theoretical": 371,
-   "rf_mass90": 73,
+   "rf_mass90_noise_input": 73,
    "dice_liver": 0.9652892477220452,
    "nnunet_mean_liver": 0.9652892477220453,
    "false_detections_liver": {
@@ -130,7 +130,7 @@
    "n_cases": 27,
    "train_cost": 1.9990802898973918,
    "rf_theoretical": 301,
-   "rf_mass90": 67,
+   "rf_mass90_noise_input": 67,
    "dice_liver": 0.9652901621160574,
    "nnunet_mean_liver": 0.9652901621160574,
    "false_detections_liver": {
@@ -163,7 +163,7 @@
    "n_cases": 27,
    "train_cost": 1.0,
    "rf_theoretical": 151,
-   "rf_mass90": 59,
+   "rf_mass90_noise_input": 59,
    "dice_liver": 0.9644636690720714,
    "nnunet_mean_liver": 0.9644636690720714,
    "false_detections_liver": {
@@ -186,7 +186,7 @@
    "n_cases": 27,
    "train_cost": 1.0,
    "rf_theoretical": 151,
-   "rf_mass90": 59,
+   "rf_mass90_noise_input": 59,
    "dice_liver": 0.9651600436925292,
    "nnunet_mean_liver": 0.9651600436925292,
    "false_detections_liver": {
@@ -219,7 +219,7 @@
    "n_cases": 27,
    "train_cost": 1.315198159785229,
    "rf_theoretical": 371,
-   "rf_mass90": 73,
+   "rf_mass90_noise_input": 73,
    "dice_liver": 0.9651101456969425,
    "nnunet_mean_liver": 0.9651101456969426,
    "false_detections_liver": {
@@ -252,7 +252,7 @@
    "n_cases": 27,
    "train_cost": 1.9990802898973918,
    "rf_theoretical": 301,
-   "rf_mass90": 67,
+   "rf_mass90_noise_input": 67,
    "dice_liver": 0.9650792308494149,
    "nnunet_mean_liver": 0.9650792308494148,
    "false_detections_liver": {
@@ -285,7 +285,7 @@
    "n_cases": 27,
    "train_cost": 1.0,
    "rf_theoretical": 151,
-   "rf_mass90": 59,
+   "rf_mass90_noise_input": 59,
    "dice_liver": 0.9638756939932515,
    "nnunet_mean_liver": 0.9638756939932515,
    "false_detections_liver": {
@@ -308,7 +308,7 @@
    "n_cases": 27,
    "train_cost": 1.0,
    "rf_theoretical": 151,
-   "rf_mass90": 59,
+   "rf_mass90_noise_input": 59,
    "dice_liver": 0.9644895776835742,
    "nnunet_mean_liver": 0.9644895776835745,
    "false_detections_liver": {
@@ -341,7 +341,7 @@
    "n_cases": 27,
    "train_cost": 1.315198159785229,
    "rf_theoretical": 371,
-   "rf_mass90": 73,
+   "rf_mass90_noise_input": 73,
    "dice_liver": 0.965135359401612,
    "nnunet_mean_liver": 0.965135359401612,
    "false_detections_liver": {
@@ -374,7 +374,7 @@
    "n_cases": 27,
    "train_cost": 1.9990802898973918,
    "rf_theoretical": 301,
-   "rf_mass90": 67,
+   "rf_mass90_noise_input": 67,
    "dice_liver": 0.9651388231184248,
    "nnunet_mean_liver": 0.9651388231184249,
    "false_detections_liver": {
@@ -407,7 +407,7 @@
    "n_cases": 27,
    "train_cost": 1.0815951706280746,
    "rf_theoretical": 271,
-   "rf_mass90": 70,
+   "rf_mass90_noise_input": 70,
    "dice_liver": 0.9652091858229894,
    "nnunet_mean_liver": 0.9652091858229894,
    "false_detections_liver": {
@@ -440,7 +440,7 @@
    "n_cases": 27,
    "train_cost": 1.315198159785229,
    "rf_theoretical": 371,
-   "rf_mass90": 73,
+   "rf_mass90_noise_input": 73,
    "dice_liver": 0.9643831936290157,
    "nnunet_mean_liver": 0.9643831936290157,
    "false_detections_liver": {
