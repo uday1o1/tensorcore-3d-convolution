@@ -211,6 +211,39 @@
    }
   },
   {
+   "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3",
+   "placement": "3-5-5-7",
+   "init": "UpKern",
+   "chain": 2,
+   "seed": 3,
+   "n_cases": 27,
+   "train_cost": 1.315198159785229,
+   "rf_theoretical": 371,
+   "rf_mass90": 73,
+   "dice_liver": 0.9651101456969425,
+   "nnunet_mean_liver": 0.9651101456969426,
+   "false_detections_liver": {
+    "cases": 0,
+    "voxels": 0
+   },
+   "liver": {
+    "n": 27,
+    "delta": 0.0006464766248712111,
+    "p": 0.0678653375990872
+   },
+   "dice_tumor": 0.7357361199067088,
+   "nnunet_mean_tumor": 0.6791410337600389,
+   "false_detections_tumor": {
+    "cases": 2,
+    "voxels": 27765
+   },
+   "tumor": {
+    "n": 24,
+    "delta": 0.031979402920110665,
+    "p": 0.1373547103361863
+   }
+  },
+  {
    "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep",
    "placement": "3-3-5-5",
    "init": "UpKern",
@@ -317,31 +350,47 @@
       "liver": 0.6829616948348547,
       "tumor": 0.4237107971667933
      }
+    },
+    "2": {
+     "liver": -4.98979955866341e-05,
+     "tumor": 0.040862889254036805,
+     "wilcoxon_p": {
+      "liver": 0.3740434083783506,
+      "tumor": 0.048674875673468954
+     }
     }
    },
    "liver": {
-    "n": 1,
+    "n": 2,
     "values": [
-     0.0003293612012382763
+     0.0003293612012382763,
+     -4.98979955866341e-05
     ],
-    "mean": 0.0003293612012382763,
-    "sd": null,
-    "ci95": null
+    "mean": 0.0001397316028258211,
+    "sd": 0.00026817674990225766,
+    "ci95": [
+     -0.002269740898690233,
+     0.002549204104341875
+    ]
    },
-   "p": null,
+   "p": 0.2978597835849228,
    "tumor": {
-    "n": 1,
+    "n": 2,
     "values": [
-     -0.0071437312093857175
+     -0.0071437312093857175,
+     0.040862889254036805
     ],
-    "mean": -0.0071437312093857175,
-    "sd": null,
-    "ci95": null
+    "mean": 0.016859579022325544,
+    "sd": 0.03394580687153494,
+    "ci95": [
+     -0.288131395133893,
+     0.3218505531785441
+    ]
    },
-   "minimum_resolvable_effect": null,
-   "upper95_one_sided": null,
-   "excludes_design_effect": null,
-   "p_holm": 1.0,
+   "minimum_resolvable_effect": 0.002409472501516054,
+   "upper95_one_sided": 0.0013370057670535525,
+   "excludes_design_effect": "True",
+   "p_holm": 0.5957195671698456,
    "resolved": false
   },
   "5-5-5-5": {
@@ -476,13 +525,17 @@
  "training_strategy": {
   "scratch_minus_base_chain1": 0.00021095589953679106,
   "upkern_minus_continued": {
-   "n": 1,
+   "n": 2,
    "values": [
-    0.0003293612012382763
+    0.0003293612012382763,
+    -4.98979955866341e-05
    ],
-   "mean": 0.0003293612012382763,
-   "sd": null,
-   "ci95": null
+   "mean": 0.0001397316028258211,
+   "sd": 0.00026817674990225766,
+   "ci95": [
+    -0.002269740898690233,
+    0.002549204104341875
+   ]
   }
  },
  "kernel3_yardstick": {
@@ -503,9 +556,11 @@
  },
  "host_sensitivity": {
   "3-5-5-7, chains 2 and 3 only": {
-   "n": 0,
-   "values": [],
-   "mean": null,
+   "n": 1,
+   "values": [
+    -4.98979955866341e-05
+   ],
+   "mean": -4.98979955866341e-05,
    "sd": null,
    "ci95": null
   }
@@ -521,7 +576,7 @@
    "statement": "3-5-5-7 improves on kernel 3",
    "condition": "3-5-5-7 resolved in family A",
    "met": false,
-   "wording": "not tested (one run)"
+   "wording": "not resolved (Holm, one-sided, \u03b1 = 0.05, n = 2)"
   },
   {
    "statement": "Kernel 3 is within 0.001 liver Dice of uniform enlargement",
@@ -550,8 +605,8 @@
   {
    "statement": "A gain as large as the design effect (0.002) is excluded for 3-5-5-7",
    "condition": "one-sided 95% upper bound below 0.002",
-   "met": false,
-   "wording": "not tested (one run)"
+   "met": true,
+   "wording": "a gain of 0.002 is excluded (one-sided 95%, unadjusted, n = 2)"
   },
   {
    "statement": "A gain as large as the design effect (0.002) is excluded for 5-5-5-5",
@@ -968,6 +1023,17 @@
      2587.999193
     ],
     "mean": 2587.999193,
+    "sd": null,
+    "ci95": null
+   }
+  },
+  "3-5-5-7": {
+   "NVIDIA GeForce RTX 4090, GPU-99ad11d5-b87b-e343-b712-6f014195bc1a": {
+    "n": 1,
+    "values": [
+     2826.794364
+    ],
+    "mean": 2826.794364,
     "sd": null,
     "ci95": null
    }

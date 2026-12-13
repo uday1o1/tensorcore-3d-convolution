@@ -26,7 +26,7 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `rf_controls.log` | `../receptive_field_cost_controls.json` | `python bench/bench_receptive_field.py --controls --tag controls` |
 | `rf_p128.log` | `../receptive_field_cost_p128.json` | `python bench/bench_receptive_field.py --controls --patch 128 --tag p128` |
 | `erf_controls.log` | `../effective_receptive_field_controls.json` | `python bench/bench_effective_receptive_field.py --controls` |
-| `cost_repeats_and_reach_regression.log` | `../receptive_field_cost_repeat_r1.json` to `_r5.json`, five invocations on the RTX 4090 training host; then the reach script at `c414eae` and the current one on the noise input, with identical values | `for i in 1 2 3 4 5; do python bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r$i; done` |
+| `cost_repeats_and_reach_regression.log` | `../receptive_field_cost_repeat_r1.json` to `_r5.json`, five invocations on the chain 2 RTX 4090 host; then the reach script at `c414eae` and the current one on the noise input, with identical values | `for i in 1 2 3 4 5; do python bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r$i; done` |
 | `erf_real.log` | `../effective_receptive_field_real_initialized.json`, reach of the initialized networks on 20 real CT patches | `python bench/bench_effective_receptive_field.py --real --controls` |
 | `erf_real_chain1.log` | `../effective_receptive_field_real_trained_chain1.json`, reach of chain 1's six checkpoints on the same patches | `python bench/bench_effective_receptive_field.py --real --checkpoint <checkpoints> --tag chain1` |
 | `verify_correctness.log` | correctness of every implementation, second RTX 3090 host | `python bench/verify_correctness.py` |
@@ -64,6 +64,9 @@ online estimate here.
 | `train_place_3_3_3_3_continued.log` | kernel 3 continued from the kernel 3 run, the UpKern control | RTX 4090, `../validation/training_host_rtx4090.txt` |
 | `train_place_3_5_5_7_scratch.log` | 3-5-5-7, from scratch | RTX 4090, `../validation/training_host_rtx4090.txt` |
 | `train_nnunet.log` | nnU-Net, same plans and fold | RTX 4090, `../validation/training_host_rtx4090.txt` |
+| `nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3_training_log.txt` | MedNeXt-B kernel 3, seed 3, the base of chain 2 | chain 2 RTX 4090 host |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3_training_log.txt` | kernel 3 continued from chain 2's base | chain 2 RTX 4090 host |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3_training_log.txt` | 3-5-5-7, UpKern from chain 2's base | chain 2 RTX 4090 host |
 
 Each run is regenerated with `scripts/setup_vast.sh train <Trainer>`, where the
 trainer is the file of the same name in `src/trainers/`. The UpKern and
@@ -78,9 +81,12 @@ PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host.
 - RTX 4090, sm_89, 128 SMs: the `rtx4090` sweeps.
 - Second RTX 4090, driver 580.95.05, AMD EPYC 7742, 400 W power limit
   (`../host2/host.txt`, `../validation/training_host_rtx4090.txt`): the two
-  `host2` crossover sessions and the RTX 4090 training runs.
+  `host2` crossover sessions and chain 1's RTX 4090 training runs.
 - RTX 3090 training host, driver 580.126.09, AMD Ryzen 9 5950X, 320 W power
   limit (`../validation/training_host_rtx3090.txt`).
 - Second RTX 3090, driver 595.71.05, Intel Xeon E5-2673 v4, 320 W power limit
   (`host_rtx3090_second.txt`): the cuDNN conv9 sweep, the early-placement
   controls and the 128-cubed cost.
+- Chain 2 RTX 4090 host, driver 620.73.04, AMD EPYC 7642, 450 W power limit
+  (`host_rtx4090_chain2.txt`): chain 2's training runs, the five cost
+  benchmark repeats and the reach measurements on CT patches.
