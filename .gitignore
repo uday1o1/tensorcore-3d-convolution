@@ -7,3 +7,10 @@ __pycache__/
 *.model
 *.npz
 *.npy
+
+# downloaded checkpoints, data and predictions (README, Download checkpoints and Inference)
+/checkpoints/
+/predictions/
+/nnUNet_raw_data_base/
+/Task03_Liver/
+/Task03_Liver.tar

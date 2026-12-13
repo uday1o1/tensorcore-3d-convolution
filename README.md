@@ -285,6 +285,95 @@ measurement reached 42.4; on the second, all 25 fresh processes ran at 41.2 to
 timings will differ on other hardware, and so can the crossover: 13 of the 54
 settled configurations change winner between the RTX 3090 and RTX 4090 hosts.
 
+## Download checkpoints
+
+Every trained model is attached to the
+[v1.0 release](https://github.com/uday1o1/tensorcore-3d-convolution/releases/tag/v1.0)
+as two files named after the trainer class in `src/trainers/` that produced
+it: `<trainer>.model`, the weights, and `<trainer>.model.pkl`, the plans and
+trainer settings nnU-Net restores them with. `SHA256SUMS` on the release lists
+the sha256 of every file. Each is the final checkpoint of a 150-epoch run on
+fold 0 of MSD Liver.
+
+| Trainer | Model | Chain | Training GPU |
+|---|---|---|---|
+| `nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1` | kernel 3, seed 1 | 1 | RTX 3090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep` | kernel 3, continued from the chain's kernel 3 model | 1 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep` | 3-5-5-7, UpKern from the chain's kernel 3 model | 1 | RTX 3090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep` | 5-5-5-5, UpKern from the chain's kernel 3 model | 1 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep` | 3-3-5-5, UpKern from the chain's kernel 3 model | 1 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_scratch_150ep` | 3-5-5-7, from scratch | 1 | RTX 4090 |
+| `nnUNetTrainerV2_150ep` | nnU-Net's 3D U-Net | | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3` | kernel 3, seed 3 | 2 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3` | kernel 3, continued | 2 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3` | 3-5-5-7, UpKern | 2 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3` | 5-5-5-5, UpKern | 2 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_k3_150ep_s4` | kernel 3, seed 4 | 3 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s4` | kernel 3, continued | 3 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s4` | 3-5-5-7, UpKern | 3 | RTX 4090 |
+| `nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s4` | 5-5-5-5, UpKern | 3 | RTX 4090 |
+
+From the repository root, this downloads three of them and checks them:
+
+```bash
+mkdir -p checkpoints
+base=https://github.com/uday1o1/tensorcore-3d-convolution/releases/download/v1.0
+curl -fL -o checkpoints/SHA256SUMS $base/SHA256SUMS
+for t in nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3 \
+         nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3 \
+         nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep; do
+  for f in $t.model $t.model.pkl; do curl -fL -o checkpoints/$f $base/$f; done
+done
+(cd checkpoints && sha256sum -c --ignore-missing SHA256SUMS)
+```
+
+## Inference
+
+`scripts/predict.py` segments CT volumes with one checkpoint through nnU-Net's
+own prediction code, with the settings every training run used for its
+validation: mirroring, sliding-window step 0.5, mixed precision and no
+post-processing. Given the labels, it scores the predictions with nnU-Net's
+evaluator, the code that wrote `results/validation/`, and with `--compare` it
+checks every case against a committed summary and exits 1 if any class differs
+by more than `--tolerance` (default 1e-3). It needs a CUDA GPU, the packages in
+`requirements.txt` with the MedNeXt fork it names, and the two files of the
+checkpoint. UpKern and continued checkpoints load on their own,
+without the kernel 3 model they started from.
+
+The images are MSD Task03 Liver (CC-BY-SA 4.0) in nnU-Net's raw format. If
+`scripts/setup_vast.sh` prepared the data, `source $WORK/env.sh` points
+`nnUNet_raw_data_base` at them; otherwise this downloads the archive (about
+29 GB) and converts it:
+
+```bash
+export nnUNet_raw_data_base=$PWD/nnUNet_raw_data_base
+mkdir -p $nnUNet_raw_data_base
+curl -fLO https://msd-for-monai.s3-us-west-2.amazonaws.com/Task03_Liver.tar
+tar -xf Task03_Liver.tar
+mednextv1_convert_decathlon_task -i $PWD/Task03_Liver
+```
+
+Then this predicts the first three validation cases with each downloaded
+checkpoint and compares them with the reported scores:
+
+```bash
+RAW=$nnUNet_raw_data_base/nnUNet_raw_data/Task003_Liver
+export RESULTS_FOLDER=$PWD/predictions   # a new, empty folder
+mkdir -p $RESULTS_FOLDER
+for t in nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3 \
+         nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3 \
+         nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep; do
+  python scripts/predict.py --checkpoint checkpoints/$t.model \
+      --input $RAW/imagesTr --output $RESULTS_FOLDER \
+      --cases liver_101 liver_11 liver_112 \
+      --labels $RAW/labelsTr --compare results/validation/${t}_summary.json
+done
+```
+
+Without `--cases` it predicts every image in `--input`; without `--labels` it
+writes the segmentations, one `.nii.gz` per case in `$RESULTS_FOLDER/<trainer>/`,
+and stops.
+
 ## Foundation
 
 This project reimplements the windowed method of `TensorConv/im2win`, the open-source release accompanying its most recent paper, and evaluates it inside `MIC-DKFZ/MedNeXt` and `MIC-DKFZ/nnUNet`, both open-source segmentation frameworks; nnU-Net is under active development, while MedNeXt's repository is stable but has not been updated since late 2024. Full citations and links are in `literature-survey.md`.
