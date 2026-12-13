@@ -59,7 +59,8 @@ unevenly across a U-Net: a shallow stage processes the full-resolution volume,
 while a deep stage has been downsampled several times. The same receptive field
 can therefore be bought at very different prices depending on where the large
 kernels sit, and the gains at stake are small: MedNeXt's uniform kernel 5 gains
-about \DesignEffectPoints{} Dice points over kernel 3 \cite{roy2023mednext}.
+about \DesignEffectPoints{} Dice points over kernel 3 on BTCV and AMOS22
+\cite{roy2023mednext}.
 
 This paper asks one question: \emph{where in a 3D segmentation network is a
 large kernel's cost worth paying, and does it buy accuracy once training length
@@ -120,8 +121,8 @@ trained from scratch do no better than kernel 3 and introduced UpKern. MedNeXt-v
 \cite{roy2025mednextv2} scales the family further. nnU-Net Revisited
 \cite{isensee2024revisited} found that, under rigorous validation, CNN U-Nets
 such as MedNeXt and nnU-Net's residual encoder variants performed best on
-all six of its datasets, and the Transformer models it tested did not match the
-original nnU-Net. We use MedNeXt as the large-kernel family the question is
+all six of its datasets, and the Transformer models it tested fell short of the
+original nnU-Net on five of the six. We use MedNeXt as the large-kernel family the question is
 about and nnU-Net as the field's standard baseline. MedNeXt enlarges all
 stages together; we vary the kernel per stage and compare every enlarged network
 with kernel 3 trained for the same total number of epochs, the control MedNeXt
@@ -130,9 +131,9 @@ used on BTCV and AMOS22.
 \textbf{Convolution algorithms.} cuDNN \cite{chetlur2014cudnn} computes
 convolution mainly as implicit GEMM, without materializing an intermediate
 buffer. im2col \cite{chellapilla2006im2col} materializes every receptive field
-as a matrix row and calls a dense GEMM. Im2win
-\cite{lu2022im2win,lu2023im2wingpu,fu2024im2win,fu2026im2win} materializes only
-the overlap along one spatial axis and reports large gains over cuDNN on GPUs.
+as a matrix row and calls a dense GEMM. Im2win \cite{lu2022im2win,fu2024im2win}
+materializes only the overlap along one spatial axis, and its GPU versions
+report large gains over cuDNN \cite{lu2023im2wingpu,fu2026im2win}.
 
 \textbf{Evaluation.} Bouthillier et al.\ found that the variance from data
 sampling, weight initialization, data order and other sources is comparable to
@@ -149,8 +150,9 @@ bound with every unresolved difference.
 All networks are trained on the Liver task (Task03) of the Medical Segmentation
 Decathlon \cite{antonelli2022msd}, which derives from the LiTS benchmark
 \cite{bilic2023lits}: \TrainVolumes{} labelled CT volumes with liver and tumour
-labels. We use nnU-Net v1 as forked by MedNeXt \cite{roy2023mednext}, resample
-to 1~mm isotropic spacing, and train on 128$^3$ patches with batch size 2 and
+labels. We use nnU-Net v1 as forked by MedNeXt \cite{roy2023mednext}, on
+PyTorch 2.11 \cite{paszke2019pytorch} with cuDNN 9.19, resample to 1~mm
+isotropic spacing, and train on 128$^3$ patches with batch size 2 and
 mixed precision. All models are evaluated on fold 0 of nnU-Net's five-fold
 split, whose \ValCases{} validation cases include \ValCasesTumour{} with tumour.
 Every model trains for 150 epochs, against nnU-Net's default of 1000; this is
