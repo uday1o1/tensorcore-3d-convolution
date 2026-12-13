@@ -43,13 +43,18 @@ Reports per configuration: parameters, FLOPs, measured latency, measured peak
 training memory, and the theoretical receptive field in voxels.
 
 Usage:  python bench_receptive_field.py [--patch 128] [--controls] [--tag NAME]
+        python bench_receptive_field.py --count-only --controls --patch 128
 
 The committed results/receptive_field_cost.json keeps the placement, its
 kernels, the cost fields, the retuned-layer count and the GPU name, and no
-receptive field values; the receptive field values the write-up quotes come
-from results/effective_receptive_field.json.
+receptive field values. The five repeated runs at patch 128
+(results/receptive_field_cost_repeat_r*.json) carry the receptive field the
+paper quotes; their gflops field charges transposed convolutions once per
+output voxel, so the paper takes FLOPs from results/placement_flops.json,
+written by --count-only with the charge described in count_flops_params.
 """
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -62,8 +67,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from benchenv import results_dir, device_meta
 from kernel_placement import set_stage_kernels, receptive_field
 
-# The deep-stage placements under study, plus the uniform-5 upper bound they
-# are compared against.
+# The all-kernel-3 baseline, the deep-stage placements under study, and the
+# uniform-5 upper bound they are compared against.
 PLACEMENTS = {
     "3-3-3-3": [3, 3, 3, 3],
     "3-3-5-5": [3, 3, 5, 5],
@@ -84,26 +89,29 @@ BATCH = 2
 
 
 def count_flops_params(model, x):
-    """FLOPs for conv layers via shape bookkeeping, plus parameter count.
+    """Convolution FLOPs of one forward pass, from layer shapes, plus the
+    parameter count. A multiply-add counts as two operations; normalization
+    and activations are not counted.
 
     Counted by hooks rather than estimated, so grouped and depthwise
     convolutions are charged per group: a depthwise layer reduces over one
     input channel, not over all of them, and a FLOP model that misses this
-    overstates it by the channel count. Transposed convolutions are charged at
-    output resolution, which overstates them by the upsampling factor.
+    overstates it by the channel count. A convolution does its work once per
+    output voxel; a transposed convolution scatters each input voxel through
+    its kernel, so it is charged once per input voxel.
     """
     flops = [0]
 
     def hook(mod, inp, out):
         if isinstance(mod, (nn.Conv3d, nn.ConvTranspose3d)):
-            cin_per_group = mod.in_channels // mod.groups
-            k = 1
-            for d in mod.kernel_size:
-                k *= d
-            spatial = 1
-            for d in out.shape[2:]:
-                spatial *= d
-            flops[0] += 2 * out.shape[1] * cin_per_group * k * spatial * out.shape[0]
+            k = math.prod(mod.kernel_size)
+            if isinstance(mod, nn.ConvTranspose3d):
+                fan = mod.in_channels * (mod.out_channels // mod.groups)
+                spatial = math.prod(inp[0].shape[2:])
+            else:
+                fan = mod.out_channels * (mod.in_channels // mod.groups)
+                spatial = math.prod(out.shape[2:])
+            flops[0] += 2 * fan * k * spatial * out.shape[0]
 
     handles = [m.register_forward_hook(hook) for m in model.modules()]
     with torch.no_grad():
@@ -137,18 +145,36 @@ def measure(model, x, train=False, reps=10, warmup=3):
     return (time.time() - t0) / reps, torch.cuda.max_memory_allocated() / 1e9
 
 
-def build(kernels):
+def build(kernels, device="cuda"):
     """MedNeXt-B with per-stage depthwise kernel sizes."""
     from nnunet_mednext.network_architecture.mednextv1.create_mednext_v1 import (
         create_mednextv1_base)
     model = create_mednextv1_base(num_input_channels=1, num_classes=3,
-                                  kernel_size=3, ds=False).cuda()
+                                  kernel_size=3, ds=False)
     changed = set_stage_kernels(model, kernels)
     uniform = len(set(kernels)) == 1 and kernels[0] == 3
     if changed == 0 and not uniform:
         raise RuntimeError(f"no kernels changed for {kernels}, "
                            "every configuration would measure the same network")
-    return model.eval(), changed
+    return model.to(device).eval(), changed
+
+
+def count_only(placements, patch):
+    """Parameters and FLOPs of every placement on the meta device, which
+    tracks shapes without allocating or computing: no GPU needed."""
+    x = torch.empty(BATCH, 1, patch, patch, patch, device="meta")
+    rows = []
+    print(f"MedNeXt-B, patch {patch}^3, batch {BATCH}, counted on the meta device\n")
+    print(f"{'placement':<12}{'params M':>10}{'GFLOPs':>10}")
+    for name, kernels in placements.items():
+        model, changed = build(kernels, "meta")
+        fl, pr = count_flops_params(model, x)
+        rows.append({"placement": name, "kernels": kernels, "params_m": pr / 1e6,
+                     "gflops": fl / 1e9, "layers_retuned": changed,
+                     "patch": patch, "batch": BATCH})
+        print(f"{name:<12}{pr/1e6:>10.2f}{fl/1e9:>10.1f}")
+    json.dump(rows, open(results_dir() / "placement_flops.json", "w"), indent=1)
+    return 0
 
 
 def main():
@@ -161,12 +187,17 @@ def main():
     ap.add_argument("--tag", default="",
                     help="output receptive_field_cost_<tag>.json instead of "
                          "receptive_field_cost.json")
+    ap.add_argument("--count-only", action="store_true",
+                    help="count parameters and FLOPs only, without a GPU, into "
+                         "placement_flops.json")
     args = ap.parse_args()
+    placements = {**PLACEMENTS, **(CONTROLS if args.controls else {})}
+    if args.count_only:
+        return count_only(placements, args.patch)
     if not torch.cuda.is_available():
         print("needs a CUDA device")
         return 1
     patch = args.patch
-    placements = {**PLACEMENTS, **(CONTROLS if args.controls else {})}
     x = torch.randn(BATCH, 1, patch, patch, patch, device="cuda")
     rows = []
     print(f"MedNeXt-B, patch {patch}^3, batch {BATCH}, "
