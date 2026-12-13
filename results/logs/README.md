@@ -28,6 +28,7 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `erf_controls.log` | `../effective_receptive_field_controls.json` | `python bench/bench_effective_receptive_field.py --controls` |
 | `cost_repeats_and_reach_regression.log` | `../receptive_field_cost_repeat_r1.json` to `_r5.json`, five invocations on the chain 2 RTX 4090 host; then the reach script at `c414eae` and the current one on the noise input, with identical values | `for i in 1 2 3 4 5; do python bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r$i; done`, then `git show c414eae:bench/bench_effective_receptive_field.py > bench/erf_c414eae.py && python bench/erf_c414eae.py` and `python bench/bench_effective_receptive_field.py` (both rewrite `effective_receptive_field.json`; set `BENCH_RESULTS_DIR` to keep the committed one) |
 | `placement_flops.log` | `../placement_flops.json`, parameters and FLOPs of the six placements at patch 128, batch 2, counted from layer shapes on the meta device | `python bench/bench_receptive_field.py --count-only --controls --patch 128` |
+| `readme_inference_test.log` | `../readme_inference_test/`, the per-case summaries of a fresh clone that follows the README's "Download checkpoints" section and the second block of its "Inference" section (the data was already prepared) on the chain 2 RTX 4090 host, with no kernel 3 base checkpoint anywhere on the disk; each checkpoint's per-class Dice is compared with its committed summary at tolerance 0.001 | the two README sections, at the commit in the log's first line |
 | `erf_real.log` | `../effective_receptive_field_real_initialized.json`, reach of the initialized networks on 20 real CT patches | `python bench/bench_effective_receptive_field.py --real --controls` |
 | `erf_real_chain1.log` | `../effective_receptive_field_real_trained_chain1.json`, reach of chain 1's six checkpoints on the same patches | `python bench/bench_effective_receptive_field.py --real --checkpoint <checkpoints> --tag chain1` |
 | `verify_correctness.log` | correctness of every implementation, second RTX 3090 host | `python bench/verify_correctness.py` |
@@ -102,6 +103,7 @@ PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host.
   controls and the 128-cubed cost.
 - Chain 2 RTX 4090 host, driver 620.73.04, AMD EPYC 7642, 450 W power limit
   (`host_rtx4090_chain2.txt`): chain 2's training runs, the five cost
-  benchmark repeats and the reach measurements on CT patches.
+  benchmark repeats, the reach measurements on CT patches and the README
+  inference test.
 - Chain 3 RTX 4090 host, driver 595.99.02, AMD EPYC 7702, 450 W power limit
   (`host_rtx4090_chain3.txt`): chain 3's training runs.

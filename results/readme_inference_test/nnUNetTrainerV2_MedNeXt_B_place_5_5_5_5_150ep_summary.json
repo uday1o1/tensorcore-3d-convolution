@@ -1,0 +1,146 @@
+{
+    "author": "Fabian",
+    "description": "",
+    "id": "4cd725478ea7",
+    "name": "",
+    "results": {
+        "all": [
+            {
+                "1": {
+                    "Accuracy": 0.9980513655074693,
+                    "Dice": 0.973433584952267,
+                    "False Discovery Rate": 0.03898015269654598,
+                    "False Negative Rate": 0.013827777778634864,
+                    "False Omission Rate": 0.000519893134250989,
+                    "False Positive Rate": 0.0015024446670739433,
+                    "Jaccard": 0.948242189383338,
+                    "Negative Predictive Value": 0.9994801068657491,
+                    "Precision": 0.961019847303454,
+                    "Recall": 0.9861722222213651,
+                    "Total Positives Reference": 6481591,
+                    "Total Positives Test": 6651231,
+                    "True Negative Rate": 0.9984975553329261
+                },
+                "2": {
+                    "Accuracy": 0.999581154059526,
+                    "Dice": 0.9004018880504047,
+                    "False Discovery Rate": 0.09487139092193209,
+                    "False Negative Rate": 0.10427572211109315,
+                    "False Omission Rate": 0.0002208654739696002,
+                    "False Positive Rate": 0.00019886277915814876,
+                    "Jaccard": 0.8188463387355092,
+                    "Negative Predictive Value": 0.9997791345260304,
+                    "Precision": 0.9051286090780679,
+                    "Recall": 0.8957242778889069,
+                    "Total Positives Reference": 378439,
+                    "Total Positives Test": 374507,
+                    "True Negative Rate": 0.9998011372208419
+                },
+                "reference": "/workspace/readme_test/tensorcore-3d-convolution/predictions/.model/labels/liver_101.nii.gz",
+                "test": "/workspace/readme_test/tensorcore-3d-convolution/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_101.nii.gz"
+            },
+            {
+                "1": {
+                    "Accuracy": 0.9981106524815375,
+                    "Dice": 0.9655049652159137,
+                    "False Discovery Rate": 0.06032988295517461,
+                    "False Negative Rate": 0.007199443297967734,
+                    "False Omission Rate": 0.00019729332892066078,
+                    "False Positive Rate": 0.00174405493807539,
+                    "Jaccard": 0.9333103908202208,
+                    "Negative Predictive Value": 0.9998027066710793,
+                    "Precision": 0.9396701170448254,
+                    "Recall": 0.9928005567020323,
+                    "Total Positives Reference": 3253446,
+                    "Total Positives Test": 3437401,
+                    "True Negative Rate": 0.9982559450619246
+                },
+                "2": {
+                    "Accuracy": 0.9999705056775793,
+                    "Dice": 0.8063840077381912,
+                    "False Discovery Rate": 0.06910669975186101,
+                    "False Negative Rate": 0.2887477486017632,
+                    "False Omission Rate": 2.4936340290304845e-05,
+                    "False Positive Rate": 4.560021197086428e-06,
+                    "Jaccard": 0.6755807671528903,
+                    "Negative Predictive Value": 0.9999750636597097,
+                    "Precision": 0.930893300248139,
+                    "Recall": 0.7112522513982368,
+                    "Total Positives Reference": 10549,
+                    "Total Positives Test": 8060,
+                    "True Negative Rate": 0.9999954399788029
+                },
+                "reference": "/workspace/readme_test/tensorcore-3d-convolution/predictions/.model/labels/liver_11.nii.gz",
+                "test": "/workspace/readme_test/tensorcore-3d-convolution/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_11.nii.gz"
+            },
+            {
+                "1": {
+                    "Accuracy": 0.9993127195558916,
+                    "Dice": 0.9830831638690738,
+                    "False Discovery Rate": 0.022492175402269332,
+                    "False Negative Rate": 0.011277532729440543,
+                    "False Omission Rate": 0.00023253002729421208,
+                    "False Positive Rate": 0.00046897300722903434,
+                    "Jaccard": 0.966729165001752,
+                    "Negative Predictive Value": 0.9997674699727058,
+                    "Precision": 0.9775078245977307,
+                    "Recall": 0.9887224672705595,
+                    "Total Positives Reference": 3976313,
+                    "Total Positives Test": 4021932,
+                    "True Negative Rate": 0.999531026992771
+                },
+                "2": {
+                    "Accuracy": 0.9999933204701674,
+                    "Dice": 0.5977363107984093,
+                    "False Discovery Rate": 0.532088122605364,
+                    "False Negative Rate": 0.17273497036409824,
+                    "False Omission Rate": 1.0362270250690137e-06,
+                    "False Positive Rate": 5.6433476515183045e-06,
+                    "Jaccard": 0.4262652705061082,
+                    "Negative Predictive Value": 0.9999989637729749,
+                    "Precision": 0.467911877394636,
+                    "Recall": 0.8272650296359018,
+                    "Total Positives Reference": 1181,
+                    "Total Positives Test": 2088,
+                    "True Negative Rate": 0.9999943566523485
+                },
+                "reference": "/workspace/readme_test/tensorcore-3d-convolution/predictions/.model/labels/liver_112.nii.gz",
+                "test": "/workspace/readme_test/tensorcore-3d-convolution/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_112.nii.gz"
+            }
+        ],
+        "mean": {
+            "1": {
+                "Accuracy": 0.9984915791816328,
+                "Dice": 0.9740072380124181,
+                "False Discovery Rate": 0.04060073701799664,
+                "False Negative Rate": 0.010768251268681047,
+                "False Omission Rate": 0.00031657216348862064,
+                "False Positive Rate": 0.0012384908707927893,
+                "Jaccard": 0.9494272484017703,
+                "Negative Predictive Value": 0.9996834278365113,
+                "Precision": 0.9593992629820033,
+                "Recall": 0.9892317487313189,
+                "Total Positives Reference": 4570450.0,
+                "Total Positives Test": 4703521.333333333,
+                "True Negative Rate": 0.9987615091292072
+            },
+            "2": {
+                "Accuracy": 0.9998483267357576,
+                "Dice": 0.768174068862335,
+                "False Discovery Rate": 0.23202207109305237,
+                "False Negative Rate": 0.18858614702565155,
+                "False Omission Rate": 8.227934709499136e-05,
+                "False Positive Rate": 6.968871600225117e-05,
+                "Jaccard": 0.6402307921315025,
+                "Negative Predictive Value": 0.999917720652905,
+                "Precision": 0.7679779289069476,
+                "Recall": 0.8114138529743484,
+                "Total Positives Reference": 130056.33333333333,
+                "Total Positives Test": 128218.33333333333,
+                "True Negative Rate": 0.9999303112839978
+            }
+        }
+    },
+    "task": "",
+    "timestamp": "2026-12-13 12:16:48.529166"
+}
