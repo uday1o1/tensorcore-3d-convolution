@@ -946,6 +946,27 @@ WORDING = {
 FIXED_ROWS = {"3-3-5-5", "Training strategy (UpKern against scratch at equal budget)"}
 
 
+def upkern_pair(out):
+    """The two UpKern arms of a chain share a base and differ only in where the
+    large kernels sit. Their mean liver Dice can coincide to 1e-5, so the text
+    shows that the runs differ case by case: the largest per-case difference in
+    liver Dice, and that no case scores identically."""
+    d = study()
+    chains = d["design"]["chains"]
+    runs = {r["trainer"] for r in d["rows"]}
+    complete = all(t in runs for c in chains.values() for k, t in c.items() if k in ARMS)
+    gaps, identical = [], 0
+    for c in chains.values():
+        if c["3-5-5-7"] in runs and c["5-5-5-5"] in runs:
+            a, b = case_scores(c["3-5-5-7"]), case_scores(c["5-5-5-5"])
+            assert a.keys() == b.keys()
+            diffs = [a[k]["1"][0] - b[k]["1"][0] for k in a]
+            gaps.append(max(abs(x) for x in diffs))
+            identical += sum(x == 0 for x in diffs)
+    put(out, "UpkernPairMaxCase", f"{max(gaps):.4f}" if complete else PENDING)
+    put(out, "UpkernPairIdentical", identical if complete else PENDING)
+
+
 def wording(out):
     """The outcome of each tested statement. An interim verdict on fewer than
     all chains is pending, so the table never prints one."""
@@ -1110,6 +1131,7 @@ def part_two(out):
     dataset(out)
     pilot(out)
     trained(out)
+    upkern_pair(out)
     wording(out)
     failures(out)
     curves(out)
