@@ -1,3 +1,4 @@
+=== session training_log_2026_12_12_10_59_43.txt ===
 Starting... 
 2026-12-12 10:59:43.157051: chain base: reseeded to 3 
 2026-12-12 10:59:43.157731: run: trainer=nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3 seed=3 

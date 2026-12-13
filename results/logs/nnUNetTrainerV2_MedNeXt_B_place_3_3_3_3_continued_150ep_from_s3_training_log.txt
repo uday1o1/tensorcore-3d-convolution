@@ -1,3 +1,4 @@
+=== session training_log_2026_12_12_16_16_11.txt ===
 Starting... 
 2026-12-12 16:16:11.151452: Using splits from existing split file: /workspace/nnUNet_preprocessed/Task003_Liver/splits_final.pkl 
 2026-12-12 16:16:11.151989: The split file contains 5 splits. 
