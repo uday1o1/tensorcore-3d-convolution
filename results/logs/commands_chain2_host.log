@@ -1,0 +1,19 @@
+2026-12-12 08:28:41 git pull; bench_receptive_field x5; erf regression
+2026-12-12 08:35:27 setup stopped; finishing the download with accel_download.sh (96 connections)
+2026-12-12 08:57:00 setup_vast.sh launch setup (resume after download)
+2026-12-12 09:02:19 scripts/predict.py bypass test on nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep, cases liver_101 liver_11 liver_112
+2026-12-12 10:41:07 python bench/bench_effective_receptive_field.py --real --controls
+2026-12-12 10:42:23 python bench/bench_effective_receptive_field.py --real --checkpoint <6 chain 1 checkpoints> --tag chain1
+2026-12-12 10:43:31 python /workspace/ops/trainer_check.py /workspace/chain1_checkpoints/nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1.model
+2026-12-12 10:47:03 /workspace/tensorcore-3d-convolution/scripts/setup_vast.sh train nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3   # attempt 1, train
+2026-12-12 10:59:31 stopped chain to set OMP_NUM_THREADS=1 for training (CPU quota throttling); removed the 3-epoch k3_s3 run folder
+2026-12-12 10:59:39 /workspace/tensorcore-3d-convolution/scripts/setup_vast.sh train nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3   # attempt 1, train
+2026-12-12 11:07:34 box repo fast-forwarded to b88fea1 (setup_vast.sh replaced by rename first)
+2026-12-12 16:16:07 /workspace/tensorcore-3d-convolution/scripts/setup_vast.sh train nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3   # attempt 1, train
+2026-12-12 19:16:23 hold_after_chain2.sh started: HOLD once the 5-5-5-5 chain 2 run folder exists
+2026-12-12 21:34:11 /workspace/tensorcore-3d-convolution/scripts/setup_vast.sh train nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3   # attempt 1, train
+2026-12-13 03:24:27 /workspace/tensorcore-3d-convolution/scripts/setup_vast.sh train nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3   # attempt 1, train
+2026-12-13 03:24:56 HOLD set after the last chain 2 run started: chain 3 trains on a second box
+2026-12-13 11:48:31 cd /workspace/tensorcore-3d-convolution && python bench/bench_effective_receptive_field.py --checkpoint /workspace/RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3__nnUNetPlansv2.1_trgSp_1x1x1/fold_0/model_final_checkpoint.model /workspace/RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3__nnUNetPlansv2.1_trgSp_1x1x1/fold_0/model_final_checkpoint.model /workspace/RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3__nnUNetPlansv2.1_trgSp_1x1x1/fold_0/model_final_checkpoint.model /workspace/RESULTS_FOLDER/nnUNet/3d_fullres/Task003_Liver/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3__nnUNetPlansv2.1_trgSp_1x1x1/fold_0/model_final_checkpoint.model --tag chains23
+2026-12-13 11:54:29 deleted the kernel 3 base checkpoints (chain 2 run folder, chain 1 copy) before the README inference test
+2026-12-13 11:54:54 bash /workspace/ops/readme_test.sh 0e893ad1f4203638301c787c601f64daab45d44d 126671190 <3 base sha256>

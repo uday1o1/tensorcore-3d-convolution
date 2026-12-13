@@ -31,6 +31,8 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `readme_inference_test.log` | `../readme_inference_test/`, the per-case summaries of a fresh clone that follows the README's "Download checkpoints" section and the second block of its "Inference" section (the data was already prepared) on the chain 2 RTX 4090 host, with no kernel 3 base checkpoint anywhere on the disk; each checkpoint's per-class Dice is compared with its committed summary at tolerance 0.001 | the two README sections, at the commit in the log's first line |
 | `erf_real.log` | `../effective_receptive_field_real_initialized.json`, reach of the initialized networks on 20 real CT patches | `python bench/bench_effective_receptive_field.py --real --controls` |
 | `erf_real_chain1.log` | `../effective_receptive_field_real_trained_chain1.json`, reach of chain 1's six checkpoints on the same patches | `python bench/bench_effective_receptive_field.py --real --checkpoint <checkpoints> --tag chain1` |
+| `erf_real_chains23.log` | `../effective_receptive_field_real_trained_chains23.json`, reach of the eight checkpoints of chains 2 and 3 on the same patches, on the chain 3 RTX 4090 host | `python bench/bench_effective_receptive_field.py --checkpoint <checkpoints> --tag chains23` (`--checkpoint` implies `--real`) |
+| `commands_chain2_host.log`, `commands_chain3_host.log` | every command run on the chain 2 and chain 3 RTX 4090 hosts, with its start time (UTC), in order: setup, measurements, training runs and the README inference test; line 17 of the chain 2 log measured chain 2's four checkpoints alone, and the chain 3 host's run on all eight replaces it | the logged commands |
 | `verify_correctness.log` | correctness of every implementation, second RTX 3090 host | `python bench/verify_correctness.py` |
 | `setup_bench.log` | provisioning of the second RTX 3090 host, with its smoke test | `scripts/setup_vast.sh launch setup-bench` |
 
@@ -80,6 +82,7 @@ online estimate here.
 | `nnUNetTrainerV2_MedNeXt_B_k3_150ep_s4_training_log.txt` | MedNeXt-B kernel 3, seed 4, the base of chain 3 | chain 3 RTX 4090 host |
 | `nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s4_training_log.txt` | kernel 3 continued from chain 3's base | chain 3 RTX 4090 host |
 | `nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s4_training_log.txt` | 3-5-5-7, UpKern from chain 3's base | chain 3 RTX 4090 host |
+| `nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s4_training_log.txt` | 5-5-5-5, UpKern from chain 3's base | chain 3 RTX 4090 host |
 
 Each run is regenerated with `scripts/setup_vast.sh train <Trainer>`, where the
 trainer is the file of the same name in `src/trainers/`. The UpKern and

@@ -1,0 +1,13 @@
+MedNeXt-B, 20 real patches at 128^3 from /workspace/nnUNet_preprocessed/Task003_Liver/nnUNetData_plans_v2.1_trgSp_1x1x1_stage1, NVIDIA GeForce RTX 4090
+
+network                                                               mass90        mass50
+nnUNetTrainerV2_MedNeXt_B_k3_150ep_s3                             72.9 ± 8.1    19.0 ± 3.4
+nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3    72.1 ± 6.8    19.9 ± 3.0
+nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3             74.8 ± 8.2    21.6 ± 3.4
+nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3             74.9 ± 8.4    21.4 ± 3.6
+nnUNetTrainerV2_MedNeXt_B_k3_150ep_s4                             70.5 ± 7.3    18.8 ± 1.8
+nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s4    70.5 ± 7.7    19.6 ± 2.7
+nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s4             75.1 ± 9.0    21.3 ± 3.4
+nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s4             69.0 ± 8.2    20.0 ± 2.7
+
+wrote /workspace/bench_results/effective_receptive_field_real_trained_chains23.json

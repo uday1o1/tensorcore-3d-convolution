@@ -366,6 +366,39 @@
    }
   },
   {
+   "trainer": "nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s4",
+   "placement": "5-5-5-5",
+   "init": "UpKern",
+   "chain": 3,
+   "seed": 4,
+   "n_cases": 27,
+   "train_cost": 1.9990802898973918,
+   "rf_theoretical": 301,
+   "rf_mass90": 67,
+   "dice_liver": 0.9651388231184248,
+   "nnunet_mean_liver": 0.9651388231184249,
+   "false_detections_liver": {
+    "cases": 0,
+    "voxels": 0
+   },
+   "liver": {
+    "n": 27,
+    "delta": 0.001263129125173391,
+    "p": 0.017384420352066332
+   },
+   "dice_tumor": 0.7212624017015883,
+   "nnunet_mean_tumor": 0.6657806784937738,
+   "false_detections_tumor": {
+    "cases": 2,
+    "voxels": 27311
+   },
+   "tumor": {
+    "n": 24,
+    "delta": -0.007809753546603885,
+    "p": 0.19854279368666194
+   }
+  },
+  {
    "trainer": "nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep",
    "placement": "3-3-5-5",
    "init": "UpKern",
@@ -542,39 +575,49 @@
       "liver": 0.3740434083783506,
       "tumor": 0.0039052650736519645
      }
+    },
+    "3": {
+     "liver": 0.000649245434850565,
+     "tumor": 0.008076997907174421,
+     "wilcoxon_p": {
+      "liver": 0.220471643606293,
+      "tumor": 0.07186063822585176
+     }
     }
    },
    "liver": {
-    "n": 2,
+    "n": 3,
     "values": [
      0.00033027559525056205,
-     -8.081284311423076e-05
+     -8.081284311423076e-05,
+     0.000649245434850565
     ],
-    "mean": 0.00012473137606816564,
-    "sd": 0.00029068342243513307,
+    "mean": 0.00029956939566229873,
+    "sd": 0.00036599648266902297,
     "ci95": [
-     -0.002486955555253436,
-     0.0027364183073897673
+     -0.0006096162692925304,
+     0.0012087550606171278
     ]
    },
-   "p": 0.32638426871275816,
+   "p": 0.1460129024726668,
    "tumor": {
-    "n": 2,
+    "n": 3,
     "values": [
      0.005639782474991306,
-     0.059643033157147585
+     0.059643033157147585,
+     0.008076997907174421
     ],
-    "mean": 0.032641407816069445,
-    "sd": 0.03818606476346975,
+    "mean": 0.024453271179771103,
+    "sd": 0.030499582223106378,
     "ci95": [
-     -0.3104467719841025,
-     0.37572958761624137
+     -0.051311891212338506,
+     0.1002184335718807
     ]
    },
-   "minimum_resolvable_effect": 0.0026116869313216017,
-   "upper95_one_sided": 0.0014224865012895957,
+   "minimum_resolvable_effect": 0.0009091856649548291,
+   "upper95_one_sided": 0.0009165861986245791,
    "excludes_design_effect": "True",
-   "p_holm": 0.32638426871275816,
+   "p_holm": 0.26484648610324185,
    "resolved": false
   }
  },
@@ -596,36 +639,46 @@
       "liver": 0.8475855521355773,
       "tumor": 0.5677091661973526
      }
+    },
+    "3": {
+     "liver": -3.463716812812656e-06,
+     "tumor": -0.007781944275031982,
+     "wilcoxon_p": {
+      "liver": 0.7731171162909529,
+      "tumor": 0.4750505240539531
+     }
     }
    },
    "liver": {
-    "n": 2,
+    "n": 3,
     "values": [
      -9.143940122857686e-07,
-     3.0914847527596656e-05
+     3.0914847527596656e-05,
+     -3.463716812812656e-06
     ],
-    "mean": 1.5000226757655444e-05,
-    "sd": 2.250667253287541e-05,
+    "mean": 8.845578900832743e-06,
+    "sd": 1.915500521992936e-05,
     "ci95": [
-     -0.00018721420304789214,
-     0.00021721465656320303
+     -3.8738091934178526e-05,
+     5.642924973584401e-05
     ]
    },
-   "p": 0.004990507314511175,
+   "p": 6.007387326285781e-05,
    "tumor": {
-    "n": 2,
+    "n": 3,
     "values": [
      -0.012783513684377024,
-     -0.01878014390311078
+     -0.01878014390311078,
+     -0.007781944275031982
     ],
-    "mean": -0.0157818287937439,
-    "sd": 0.004240257891934809,
+    "mean": -0.013115200620839929,
+    "sd": 0.005506597037430037,
     "ci95": [
-     -0.053879034437697246,
-     0.022315376850209442
+     -0.02679434598476301,
+     0.0005639447430831526
     ]
    },
-   "p_holm": 0.00998101462902235,
+   "p_holm": 0.00012014774652571562,
    "passes": true
   },
   "continued": {
@@ -645,37 +698,47 @@
       "liver": 0.3740434083783506,
       "tumor": 0.0039052650736519645
      }
+    },
+    "3": {
+     "liver": -0.000649245434850565,
+     "tumor": -0.008076997907174421,
+     "wilcoxon_p": {
+      "liver": 0.220471643606293,
+      "tumor": 0.07186063822585176
+     }
     }
    },
    "liver": {
-    "n": 2,
+    "n": 3,
     "values": [
      -0.00033027559525056205,
-     8.081284311423076e-05
+     8.081284311423076e-05,
+     -0.000649245434850565
     ],
-    "mean": -0.00012473137606816564,
-    "sd": 0.00029068342243513307,
+    "mean": -0.00029956939566229873,
+    "sd": 0.00036599648266902297,
     "ci95": [
-     -0.0027364183073897673,
-     0.002486955555253436
+     -0.0012087550606171278,
+     0.0006096162692925304
     ]
    },
-   "p": 0.0734201309961785,
+   "p": 0.04010723913169298,
    "tumor": {
-    "n": 2,
+    "n": 3,
     "values": [
      -0.005639782474991306,
-     -0.059643033157147585
+     -0.059643033157147585,
+     -0.008076997907174421
     ],
-    "mean": -0.032641407816069445,
-    "sd": 0.03818606476346975,
+    "mean": -0.024453271179771103,
+    "sd": 0.030499582223106378,
     "ci95": [
-     -0.37572958761624137,
-     0.3104467719841025
+     -0.1002184335718807,
+     0.051311891212338506
     ]
    },
-   "p_holm": 0.0734201309961785,
-   "passes": false
+   "p_holm": 0.04010723913169298,
+   "passes": true
   }
  },
  "positive_control": {
@@ -757,7 +820,7 @@
    "statement": "Uniform enlargement improves on kernel 3",
    "condition": "5-5-5-5 resolved in family A",
    "met": false,
-   "wording": "not resolved (Holm, one-sided, \u03b1 = 0.05, n = 2)"
+   "wording": "not resolved (Holm, one-sided, \u03b1 = 0.05, n = 3)"
   },
   {
    "statement": "3-5-5-7 improves on kernel 3",
@@ -768,14 +831,14 @@
   {
    "statement": "Kernel 3 is within 0.001 liver Dice of uniform enlargement",
    "condition": "continued kernel 3 passes family B",
-   "met": false,
-   "wording": "not established"
+   "met": true,
+   "wording": "kernel 3 is within 0.001 liver Dice of uniform enlargement (Holm, one-sided, \u03b1 = 0.05, n = 3, adjusted p = 0.04)"
   },
   {
    "statement": "3-5-5-7 retains uniform enlargement's liver accuracy to within 0.001 liver Dice",
    "condition": "3-5-5-7 passes family B, and continued kernel 3 fails family B with n >= 2",
-   "met": true,
-   "wording": "3-5-5-7 retains uniform enlargement's liver accuracy to within 0.001 liver Dice (Holm, one-sided, \u03b1 = 0.05, n = 2, adjusted p = 0.01)"
+   "met": false,
+   "wording": "3-5-5-7 and kernel 3 are both within 0.001 liver Dice of uniform enlargement; the test does not separate them"
   },
   {
    "statement": "3-3-5-5",
@@ -799,7 +862,7 @@
    "statement": "A gain as large as the design effect (0.002) is excluded for 5-5-5-5",
    "condition": "one-sided 95% upper bound below 0.002",
    "met": true,
-   "wording": "a gain of 0.002 is excluded (one-sided 95%, unadjusted, n = 2)"
+   "wording": "a gain of 0.002 is excluded (one-sided 95%, unadjusted, n = 3)"
   },
   {
    "statement": "MedNeXt kernel 3 and nnU-Net differ (positive control)",
@@ -1259,6 +1322,15 @@
      3484.983829
     ],
     "mean": 3484.983829,
+    "sd": null,
+    "ci95": null
+   },
+   "NVIDIA GeForce RTX 4090, GPU-6444e2ab-9c49-af46-9e04-229b7ddd5323": {
+    "n": 1,
+    "values": [
+     3608.498887
+    ],
+    "mean": 3608.498887,
     "sd": null,
     "ci95": null
    }
