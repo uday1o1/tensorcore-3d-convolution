@@ -21,7 +21,9 @@ PREDICTION, recorded before any non-Ampere data was collected:
   the device.
 
   Against the RTX 3090, the RTX 4090 has roughly 2.3 times the fp16 compute and
-  only about 1.08 times the memory bandwidth. That is a large shift on exactly
+  only about 1.08 times the memory bandwidth (330.3 against 142 dense FP16
+  Tensor TFLOPS with FP16 accumulate, 1008 against 936 GB/s, in NVIDIA's Ada
+  and GA102 architecture whitepapers). That is a large shift on exactly
   the axis the arithmetic intensity account names, and it should favour cuDNN.
 
   We therefore predict, on the 4090 relative to the 3090:

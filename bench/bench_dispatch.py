@@ -9,7 +9,7 @@ grid at all, at kernel sizes 3 to 9.
 Three policies are compared against a per-shape oracle that always picks the
 faster of the two algorithms after the fact:
 
-  cudnn     always implicit GEMM, the incumbent
+  cudnn     always cuDNN (F.conv3d, algorithm chosen by cudnn.benchmark), the incumbent
   windowed  always the windowed method, what the literature implicitly proposes
   rule      decide from shape alone, at zero runtime cost
 
@@ -209,7 +209,7 @@ def main(trials=5):
     if gain_c > MARGIN and gain_w > MARGIN:
         verdict = "HOLDS"
     elif gain_c > 0 and gain_w > 0:
-        verdict = f"TIE (beats both by under {MARGIN:.0%}, not worth the complexity)"
+        verdict = f"TIE (beats both, at least one by {MARGIN:.0%} or less, not worth the complexity)"
     else:
         verdict = "FAILS"
     print(f"\nclaim 'dispatch beats both pure strategies on unseen shapes': {verdict}")

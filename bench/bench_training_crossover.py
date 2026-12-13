@@ -134,8 +134,8 @@ def main(trials=5):
                     # The reuse that helps latency has a memory price: the
                     # materialized buffer must be RETAINED for the backward
                     # pass, where in inference it is freed immediately. Measure
-                    # it, since memory is half of what makes large kernel 3D
-                    # training prohibitive in the first place.
+                    # it, since memory as well as time limits large kernel 3D
+                    # training.
                     mem = {}
                     for name, go in (("cudnn", step_ref), ("win", step_win)):
                         torch.cuda.empty_cache()

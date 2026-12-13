@@ -5,9 +5,11 @@ with the same sliding window procedure, differing only in which convolution
 kernel computes each layer. Because the weights are identical, any difference
 is the kernel's numerics alone, with no training variance to confound it.
 
-Besides analyze_variance_pilot.py, which reads the pilot runs' validation
-summaries, this is the one script in bench/ that needs data beyond the repo: a
-preprocessed nnU-Net dataset and a trained checkpoint. It locates them from
+Like analyze_variance_pilot.py, which reads the pilot runs' validation
+summaries, and the --real and --checkpoint modes of
+bench_effective_receptive_field.py, which read preprocessed CT patches and
+trained checkpoints, this script needs data beyond the repo: a preprocessed
+nnU-Net dataset and a trained checkpoint. It locates them from
 nnU-Net's own environment variables, or from explicit arguments, and tells you
 precisely what is missing rather than failing on an obscure path error.
 

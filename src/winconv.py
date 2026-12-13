@@ -2,7 +2,9 @@ import torch, torch.nn.functional as F
 
 def im2win_conv2d(x, w, stride=1):
     '''Windowed convolution, 2D. Materializes H-axis overlap only (expansion k),
-    then slides along W via conv1d. Faithful to im2win's layout.
+    then slides along W via conv1d. Same expansion as im2win (its tensor holds
+    Ni x Ho x Ci x Hf x Wi elements), stored in conv1d's (C*k, W) order rather
+    than im2win's window order.
     x: (B,C,H,W)  w: (Co,C,k,k)  -> (B,Co,oh,ow), valid padding.'''
     B, C, H, W = x.shape
     Co, _, k, k2 = w.shape
@@ -62,9 +64,9 @@ def im2win_conv3d_depthwise(x, w, stride=1):
     This exists to test the method on the layer type large-kernel 3D
     architectures actually use. Depthwise reduces over one input channel rather
     than C of them, so the materialization is unchanged while the compute it
-    feeds drops by a factor of C. The intensity account predicts this is the
-    worst case for any materializing method, and that prediction should be
-    measured rather than assumed.
+    feeds drops by a factor of C. The arithmetic intensity account predicts
+    this is the worst case for any materializing method, and that prediction
+    should be measured rather than assumed.
 
     x: (B,C,D,H,W)  w: (C,1,k,k,k) -> (B,C,od,oh,ow), valid padding.'''
     B, C, D, H, W = x.shape
@@ -84,7 +86,8 @@ import torch.nn as nn
 
 class WindowedConv3d(nn.Module):
     '''Drop-in replacement for nn.Conv3d using windowed convolution.
-    Supports the subset nnU-Net uses: symmetric padding, square kernels, bias.
+    Supports cubic kernels with equal stride and padding on every axis, and
+    bias, which covers the 3x3x3 nnU-Net networks benchmarked here.
     Falls back to cuDNN for shapes the windowed path cannot serve
     (kernel_size 1, dilation > 1, or grouped conv other than fully
     depthwise).'''

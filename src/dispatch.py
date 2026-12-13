@@ -1,10 +1,11 @@
 """Shape-aware dispatch between windowed convolution and cuDNN.
 
 The crossover map (bench/bench_crossover.py) establishes that neither algorithm
-dominates: measured as a geometric mean over the RTX 3090 grid, always-cuDNN
-sits 1.132x off a perfect oracle and always-windowed sits 1.160x off. Which one wins is a
-function of layer shape, and on the device the rule was read from it is
-predictable from shape alone.
+dominates: measured as a geometric mean over the 60 dense shapes of the RTX
+3090 grid, always-cuDNN sits 1.132x off a perfect oracle and always-windowed
+sits 1.160x off. Which one wins is a function of layer shape, and on the
+device the rule was read from, the three-clause rule below picks the faster
+path in 52 of the 60 dense shapes.
 
 That makes the practical artifact a dispatcher rather than a replacement. This
 module implements two policies:
@@ -50,9 +51,10 @@ def prefer_windowed(channels, spatial, kernel_size):
     shapes (and 7 of 8 held-out shapes on the RTX 3090). Clause 2 admits wide layers at kernel size 5 and above, where it
     won in 11 of 12 on the RTX 3090, the twelfth at parity (0.997).
 
-    Clause 3 admits large kernels generally and is the weak one: it holds in
-    19 of the 24 shapes at kernel size 9 and above, not unanimously. The five
-    exceptions are not scattered: three at low channel count (30) and two in
+    Clause 3 admits large kernels generally and is the weak one: on the RTX
+    3090 it holds in 19 of the 24 shapes at kernel size 9 and above, not
+    unanimously. The five exceptions are not scattered: three at low channel
+    count (30) and two in
     the single stubborn 120-channel, 32-cubed family, all at spatial extent 32
     or above, while all eight shapes at spatial extent 16 win. So the failure
     mode is narrow layers at large spatial extent, the low arithmetic-intensity

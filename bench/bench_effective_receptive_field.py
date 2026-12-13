@@ -33,7 +33,8 @@ the networks are trained on:
                     .model.pkl, on the same patches
 
 A real patch is the 128 cubed crop of a preprocessed validation volume centred
-on the centroid of its liver label, zero-padded where the volume is smaller.
+on the centroid of its foreground (liver and tumour labels, seg > 0),
+zero-filled wherever the crop extends past the volume.
 Each network reports mass90 and mass50 as mean and SD over the patches, so
 initialized and trained reach are compared under one condition. Loading is
 strict apart from the four deep-supervision heads, which inference does not
@@ -157,7 +158,7 @@ def extent_from_profile(prof, fraction=None):
 
 
 def real_patches(data_dir, patch=REAL_PATCH):
-    """One patch per REAL_CASES volume, centred on the liver label's centroid."""
+    """One patch per REAL_CASES volume, centred on the liver and tumour centroid."""
     import numpy as np
     out = []
     for case in REAL_CASES:

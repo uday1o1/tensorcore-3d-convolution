@@ -5,9 +5,12 @@ This exists because the failure mode observed in the published kernels this
 project reproduces is SILENT: they return zero or partially computed output
 with no error raised. Timing such a launch measures nothing: on one shape it
 gave 13,484 TFLOPS on an RTX 3090, roughly 95 times the device's 142 TFLOPS
-dense FP16 Tensor Core peak. Every implementation the benchmarks in bench/
-time is checked here on representative shapes; the timing scripts do not
-re-check each configuration, so run this first.
+dense FP16 Tensor Core peak (FP16 accumulate, NVIDIA's GA102 architecture
+whitepaper). Every src/ implementation the benchmarks in bench/ time is
+checked here, in the forward pass, on representative shapes (the backward pass
+that bench_training_crossover.py times is PyTorch autograd through the same
+operations); the timing scripts do not re-check each configuration, so run
+this first.
 
 Note on TF32: PyTorch enables TF32 for cuDNN convolutions on Ampere and later
 by default, and its 10-bit mantissa produces relative errors of order 1e-4

@@ -48,8 +48,11 @@ and nnU-Net's own mean is kept alongside. The case-level Wilcoxon signed-rank p
 is reported as a secondary number only: on two identically configured runs it
 gave p = 0.049 (results/variance_pilot.json).
 
-COST. Parameters and FLOPs are exact. Training step time, training peak memory
-and single-patch inference time come from repeated invocations of
+COST. Parameters are exact. FLOPs count convolutions only and are read from
+the cost files named below, whose gflops field charges transposed convolutions
+once per output voxel (the paper's FLOPs come from placement_flops.json).
+Training step time, training peak memory and inference time on the same batch
+of two patches come from repeated invocations of
 bench_receptive_field.py (files receptive_field_cost_<series>_r<i>.json), as
 mean and SD over the invocations. Whole-volume inference time is the validation
 prediction time each replicate run logs (final checkpoint saved to "finished
@@ -569,7 +572,7 @@ def main():
         "kernel3_yardstick": yardstick, "host_sensitivity": host,
         "wording": words,
         "cost_repeats": costs_rep, "whole_volume_seconds": wv,
-        # chain 1 only, as first reported
+        # chain 1 only: case-level paired tests against chain 1's continued run
         "upkern_vs_continued": {
             arm: {CLASS_NAMES[k]: paired(runs[CHAINS[1][arm]], runs[c1["continued"]], k)
                   for k in classes}

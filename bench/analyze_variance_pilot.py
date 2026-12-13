@@ -26,7 +26,7 @@ validation_raw/summary.json, written after training by full sliding window
 inference over every validation case.
 
 Per-case values also permit a paired Wilcoxon signed-rank test over cases. Run
-against a known null, it should not find anything.
+against a known null, any p below 0.05 it returns is a false positive.
 
 Usage:
   python analyze_variance_pilot.py <summary1.json> <summary2.json> [more...]
@@ -194,7 +194,7 @@ def main(argv):
                   f"assuming it shrinks as 1/sqrt(runs): ~{need}")
         worst_pair = max(rows, key=lambda r: r["spread"])
         # spread and n_used describe the worst pair, the keys
-        # analyze_training_study.noise_floor reads.
+        # analyze_training_study.pilot_spread reads.
         report[cls] = {"name": name, "pairs": rows, "worst_spread": worst,
                        "spread": worst_pair["spread"], "n_used": worst_pair["n"],
                        "min_spread": min(spreads), "n_significant": len(sig),

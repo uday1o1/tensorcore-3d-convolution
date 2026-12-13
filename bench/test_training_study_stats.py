@@ -3,7 +3,9 @@
 Synthetic chain values go through the same functions analyze_training_study.py
 uses, and each result is compared with scipy's own one-sample and two-sample
 t-tests and a direct Holm computation. Every wording branch of the fixed table
-is exercised. No data or GPU needed:  python bench/test_training_study_stats.py
+is exercised except two: the positive control with no test (fewer than two
+kernel 3 bases or no nnU-Net run) and the retention statement with exactly one
+3-5-5-7 chain. No data or GPU needed:  python bench/test_training_study_stats.py
 """
 import math
 import sys
@@ -106,8 +108,9 @@ check("retention met when only 3-5-5-7 passes",
       w["3-5-5-7 retains uniform enlargement's liver accuracy to within 0.001 liver Dice"]
       .startswith("3-5-5-7 retains"))
 
-# Remaining branches: an unresolved null, a reference contrast with one chain,
-# no completed chain, and both positive-control outcomes.
+# Further branches: an unresolved null, a reference contrast with one chain,
+# no completed chain, and the positive control's differs and not-distinguished
+# outcomes.
 fa, fb, w = run(synth([0.962, 0.967, 0.964], [0.966, 0.961, 0.965], [0.963, 0.966, 0.962]))
 check("noisy null: not resolved wording",
       w["Uniform enlargement improves on kernel 3"].startswith("not resolved (Holm"))

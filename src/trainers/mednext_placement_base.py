@@ -26,7 +26,7 @@ The source is found one of two ways:
                      base. MEDNEXT_UPKERN_SOURCE may be left unset; if it is set
                      to any other file the run refuses to start. The source path
                      and its sha256 are logged.
-  BASE_TRAINER None  the first chain, as originally run: MEDNEXT_UPKERN_SOURCE
+  BASE_TRAINER None  the first chain: MEDNEXT_UPKERN_SOURCE
                      names the source checkpoint (the seed 1 kernel-3 run).
 
 Either way the trainer refuses to run without its source rather than silently

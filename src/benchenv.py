@@ -12,6 +12,10 @@ Machine record. Timing results are only interpretable alongside the machine
 that produced them, and the host matters as well as the GPU. device_meta()
 returns the GPU, driver, power limit, clocks, host CPU and library versions,
 and the benchmarks that call it attach that record to every row they write.
+Some committed files carry less: the rtx3090 crossover_map, training_crossover
+and dispatch_heldout files carry none of it, and their rtx4090 counterparts and
+receptive_field_cost.json carry part of it. results/logs/README.md (Hosts)
+lists the machines.
 
 torch is imported lazily so results_dir() works on a machine without it.
 """

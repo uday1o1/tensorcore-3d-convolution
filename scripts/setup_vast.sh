@@ -42,9 +42,8 @@ export nnUNet_raw_data_base="$WORK/nnUNet_raw_data_base"
 export nnUNet_preprocessed="$WORK/nnUNet_preprocessed"
 export RESULTS_FOLDER="$WORK/RESULTS_FOLDER"
 export BENCH_RESULTS_DIR="$WORK/bench_results"
-# Evaluation loads full-resolution predictions and labels in parallel, and
-# nnU-Net's default of 8 workers can exhaust a 64 GB host before any score
-# is saved.
+# Evaluation loads full-resolution predictions and labels in parallel, so
+# nnU-Net's default of 8 workers is lowered to bound host memory.
 export nnUNet_def_n_proc=2
 # nnU-Net loads its own checkpoints with a bare torch.load, which torch 2.6+
 # refuses for these files; this only applies where the caller left
@@ -71,10 +70,10 @@ need_space() {
   fi
 }
 
-# A single stream from the archive host can be slow (well under 1 MB/s on
-# some hosts) or stall, so fetch byte ranges over many connections. Parts keep
-# what they have, so a rerun resumes; n must not change between a run and its
-# resume, since it sets each part's byte range.
+# A single stream from the archive host can be slow or stall, so fetch byte
+# ranges over many connections. Parts keep what they have, so a rerun resumes;
+# n must not change between a run and its resume, since it sets each part's
+# byte range.
 download_parallel() {
   local url="$1" out="$2" n=64 size chunk i s e want part have pids=()
   size=$(curl -sIL "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:" {v=$2} END {print v}')
@@ -207,9 +206,10 @@ cmd_setup() {
 }
 
 cmd_setup_bench() {
-  # The benchmarks in bench/, apart from bench_dice_identical_weights.py, need
-  # the pinned torch and the MedNeXt fork but not the dataset, so the dataset
-  # stages are skipped and the preflight disk check asks for
+  # The benchmarks in bench/, apart from bench_dice_identical_weights.py and
+  # the --real and --checkpoint modes of bench_effective_receptive_field.py,
+  # need the pinned torch and the MedNeXt fork but not the dataset, so the
+  # dataset stages are skipped and the preflight disk check asks for
   # MIN_FREE_GB_BENCH (default 20) instead of MIN_FREE_GB.
   MIN_FREE_GB="${MIN_FREE_GB_BENCH:-20}"
   write_env
@@ -263,10 +263,8 @@ cmd_train() {
   fi
   # One CPU thread per process. Without it PyTorch sizes its thread pool to
   # every core the host shows, and in a container whose CPU quota is a fraction
-  # of those, the idle-spinning pool starves the data-augmentation workers:
-  # on an RTX 4090 host showing 192 cores under a 24-core quota, a kernel 3
-  # epoch took 181 s, and 107 s with one thread. The GPU computation is
-  # unchanged.
+  # of those, the spinning pool can starve the data-augmentation workers. The
+  # GPU computation is unchanged.
   [ -f "$out/validation_raw/summary.json" ] || \
     OMP_NUM_THREADS=1 mednextv1_train 3d_fullres "$trainer" Task003_Liver 0 --use_compressed_data -p "$PLANS" "${resume[@]}"
   local rc=$?

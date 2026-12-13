@@ -12,8 +12,9 @@ configured runs differ by more than that, one run per configuration cannot
 resolve the comparison.
 
 nnU-Net's base trainer seeds numpy and torch with 12345 only when deterministic
-is set, which it is not by default, so the seed is applied here after the
-parent constructor. Network initialization happens later, in initialize(), so
+is set, and its training command sets it only with --deterministic, which
+these runs do not pass, so the seed is applied here after the parent
+constructor. Network initialization happens later, in initialize(), so
 this seed fixes the weight initialization. The data augmentation workers seed
 themselves from the OS (batchgenerators' MultiThreadedAugmenter with
 seeds=None), so the augmentation stream differs between any two runs

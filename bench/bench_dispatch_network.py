@@ -14,9 +14,9 @@ clear two bars to be worth anything:
   2. win where the map says it should. On a large kernel network, the
      dispatcher must beat cuDNN.
 
-Both are measured on the same architecture, changing only the convolution
-kernel size, so the comparison isolates kernel size rather than confounding it
-with a different model.
+Both are measured on the same architecture, changing the convolution kernel
+size and, above kernel size 3, the patch (64 cubed instead of 128 cubed), so
+the comparison is not confounded with a different model.
 
 A dispatcher that wins on bar 2 but fails bar 1 is not deployable, and
 reporting only bar 2 would hide that. Both are printed either way.
@@ -59,8 +59,8 @@ def build(k):
     convolution, and the encoder collapses to a 1 cubed feature map partway
     down, at which point InstanceNorm raises. That is a limitation of the
     architecture code rather than of the convolution, so we restore same
-    padding after construction, which is what any real large kernel network
-    would use.
+    padding after construction, which is the padding large kernel networks
+    such as MedNeXt use (kernel_size // 2).
     """
     net = Generic_UNet(
         1, BASE_FEATURES, NUM_CLASSES, 5, 2, 2,
