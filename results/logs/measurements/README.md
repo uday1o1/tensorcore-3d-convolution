@@ -1,4 +1,4 @@
-# Part I measurement logs
+# Windowed convolution measurement logs
 
 Verbatim records of the measurements behind the Im2win reproduction, the
 generality audit, correctness, dimensional scaling, FFT, profiling and the

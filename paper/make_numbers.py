@@ -9,7 +9,7 @@ checked on unrounded values. A failed check stops the run before numbers.tex
 is written.
 
 Each group of results has one function that adds its macros to a dict;
-main() runs part_one and part_two (the list SECTIONS), which call those
+main() runs windowed_convolution and kernel_placement (the list SECTIONS), which call those
 functions, and writes the file sorted by macro name. The
 figure scripts in figures/ import the loaders below, so each figure is drawn
 from the same computation as the text.
@@ -254,7 +254,7 @@ def crossover_map():
     return rows
 
 
-# ---------------------------------------------------------------- Part I
+# ------------------------------------------------- windowed convolution
 
 def _kernel_level(out):
     """conv9 at the kernel level on both RTX 3090 hosts."""
@@ -598,14 +598,14 @@ def _dispatch(out):
     put(out, "WcDispatchEligible", eligible.pop())
 
 
-def part_one(out):
-    """Part I: the price of 3D convolution under windowed convolution."""
+def windowed_convolution(out):
+    """The price of 3D convolution under windowed convolution (Section IV-A)."""
     for section in (_kernel_level, _accounting, _generality, _generic,
                     _crossover, _devices, _network, _dice, _profile, _dispatch):
         section(out)
 
 
-# ---------------------------------------------------------------- Part II
+# ------------------------------------------------------- kernel placement
 
 # Values the paper cites from other papers, copied from the tables and text
 # named below. They are not results of this project.
@@ -1169,7 +1169,7 @@ def volume(out):
         put(out, f"VolRatio{name}High", f"{r[1]:.2f}" if done else PENDING)
 
 
-def part_two(out):
+def kernel_placement(out):
     cited(out)
     dataset(out)
     pilot(out)
@@ -1183,7 +1183,7 @@ def part_two(out):
     reach(out)
 
 
-SECTIONS = [part_one, part_two]
+SECTIONS = [windowed_convolution, kernel_placement]
 
 
 def main():
