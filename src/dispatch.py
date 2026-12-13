@@ -10,7 +10,7 @@ path in 52 of the 60 dense shapes.
 That makes the practical artifact a dispatcher rather than a replacement. This
 module implements two policies:
 
-  rule      decide from shape alone, at zero runtime cost
+  rule      decide from shape alone, with no timing
   autotune  time both once per distinct shape and cache the winner
 
 The autotuner chooses each shape's faster path from its own timings, so it is

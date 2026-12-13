@@ -64,9 +64,9 @@ def im2win_conv3d_depthwise(x, w, stride=1):
     This exists to test the method on the layer type large-kernel 3D
     architectures actually use. Depthwise reduces over one input channel rather
     than C of them, so the materialization is unchanged while the compute it
-    feeds drops by a factor of C. The arithmetic intensity account predicts
-    this is the worst case for any materializing method, and that prediction
-    should be measured rather than assumed.
+    feeds drops by a factor of C. The ratio of compute to materialized data is
+    therefore lowest here, so this should be the hardest case for any
+    materializing method; bench/bench_crossover.py measures it.
 
     x: (B,C,D,H,W)  w: (C,1,k,k,k) -> (B,C,od,oh,ow), valid padding.'''
     B, C, D, H, W = x.shape

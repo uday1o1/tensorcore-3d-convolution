@@ -16,9 +16,8 @@ buffer against the output gradient:
     dfilters  = W^T @ dout
 
 So across a training step the materialization is paid once and consumed twice.
-Under the arithmetic intensity account that the other results here are consistent with,
-the quantity deciding the trade is compute per materialized byte, and that
-quantity roughly doubles when the buffer serves both passes.
+If the trade is decided by compute per materialized byte (arithmetic
+intensity), that quantity roughly doubles when the buffer serves both passes.
 
 PREDICTION, recorded before measuring: the windowed method should do better
 relative to cuDNN in training than in inference, and the crossover should move

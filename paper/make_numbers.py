@@ -811,7 +811,7 @@ def reach(out):
 
 
 def pilot(out):
-    """The seed pair: two kernel 3 runs on one host differing only in seed."""
+    """The seed pair: two kernel 3 runs that differ only in random state."""
     d = json.loads((RESULTS / "variance_pilot.json").read_text())
     assert d["n_runs"] == 2, d["n_runs"]
     liver, = d["classes"]["1"]["pairs"]

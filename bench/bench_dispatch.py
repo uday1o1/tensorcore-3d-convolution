@@ -11,7 +11,7 @@ faster of the two algorithms after the fact:
 
   cudnn     always cuDNN (F.conv3d, algorithm chosen by cudnn.benchmark), the incumbent
   windowed  always the windowed method, what the literature implicitly proposes
-  rule      decide from shape alone, at zero runtime cost
+  rule      decide from shape alone, with no timing
 
 A fourth policy, autotune (time both once per shape and keep the winner), is
 checked first against shapes the crossover grid already settled, as a guard on
