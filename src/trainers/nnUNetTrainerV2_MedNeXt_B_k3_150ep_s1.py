@@ -1,8 +1,9 @@
 """MedNeXt-B kernel 3, 150 epochs, seed 1.
 
 One of a pair of trainers (seeds 1 and 2) differing only in random seed.
-Together they measure the run-to-run Dice spread of this training setup, the
-noise floor against which kernel placements are compared.
+Together they show how far the seed alone moves Dice in this training setup,
+which is why placements are compared over replicated training chains rather
+than single runs (bench/analyze_training_study.py).
 
 The scale that floor must resolve comes from MedNeXt's own paper: uniform
 kernel 5 with UpKern initialization improves Dice by roughly 0.2 points over

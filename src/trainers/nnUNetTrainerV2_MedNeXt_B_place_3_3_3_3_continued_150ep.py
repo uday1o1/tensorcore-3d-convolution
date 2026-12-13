@@ -2,14 +2,10 @@
 
 The control for UpKern. An UpKern placement starts from the trained kernel 3
 network with a fresh optimizer and learning rate schedule, so it is trained
-for 300 epochs in total against the baseline's 150. Every UpKern placement
-beats the baseline by about 0.001 liver Dice while 3-5-5-7 from scratch gains
-0.0002, which is equally consistent with larger kernels helping and
-with the extra training helping. This run applies the same protocol with no
-kernel enlarged. A placement's gain counts towards receptive field only to the
-extent it exceeds this run's. On MSD Liver fold 0 this run gains 0.0008 liver
-Dice over the baseline, and the UpKern placements exceed it by 0.00025 to
-0.00033, inside the 0.0005 seed spread (results/training_study.json).
+for 300 epochs in total against the baseline's 150. This run applies the same
+protocol with no kernel enlarged, so a placement's gain over the baseline
+counts towards its kernels only to the extent it exceeds this run's gain
+(bench/analyze_training_study.py).
 """
 import sys
 from pathlib import Path

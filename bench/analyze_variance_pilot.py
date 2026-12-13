@@ -2,8 +2,9 @@
 
 Takes two or more training runs of one identical configuration, differing only
 in random state (seed and augmentation stream), and reports every pairwise comparison between them. The spread
-is the noise floor of this training setup: any claim that one architecture beats
-another has to clear it.
+shows how far the seed alone moves the result in this training setup, and a
+case-level test on the pair shows how a test across validation cases can call
+identical configurations different.
 
 The threshold is not arbitrary. MedNeXt reports uniform kernel 5 with UpKern
 improving mean Dice by roughly 0.2 points over kernel 3 (MedNeXt-B: 84.01 to
