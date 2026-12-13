@@ -43,7 +43,7 @@ def main():
         ax.barh(y - (h + gap) / 2, k, color=KERNEL,
                 label="Im2win kernel" if i == 0 else None, **bar)
         ax.barh(y - (h + gap) / 2, t, left=k, color=MATER, hatch="////",
-                label="Materialization" if i == 0 else None, **bar)
+                label="Window transform" if i == 0 else None, **bar)
         for yy, x, text in ((y + (h + gap) / 2, mid(v["cudnn"]), fixed(v["cudnn"], 3)),
                             (y - (h + gap) / 2, k + t, fixed(v["total"], 3))):
             ax.text(x + 0.03, yy, text, va="center", ha="left")

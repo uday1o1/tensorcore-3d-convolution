@@ -416,6 +416,12 @@ def _crossover(out):
     put(out, "WcGridConfigs", len(dense))
     put(out, "WcGridDenseWins", wins(dense))
     put(out, "WcGridDepthwiseWins", wins(depth))
+    ada = [r for r in load("crossover_map_rtx4090.json") if r.get("mode") == "depthwise"]
+    printed = one(r"^depthwise: windowed wins in (\d+)/(\d+) configurations$",
+                  (LOGS / "cross4090.log").read_text())
+    assert (wins(ada), len(ada)) == tuple(map(int, printed)), printed
+    assert {(r["C"], r["sp"], r["k"]) for r in ada} == {(r["C"], r["sp"], r["k"]) for r in depth}
+    put(out, "WcGridDepthwiseWinsAda", wins(ada))
     put(out, "WcGridKThreeWins", wins(k3))
     put(out, "WcGridKThreeConfigs", len(k3))
     put(out, "WcGridWideWins", wins(wide))
@@ -556,6 +562,7 @@ def _dispatch(out):
     assert sorted(nets) == [3, 5, 7, 9]
     names = {3: "KThree", 5: "KFive", 7: "KSeven", 9: "KNine"}
     eligible = set()
+    selected = []  # the rule's and the autotuner's speeds at every k
     for k, body in nets.items():
         runs = {p: rest for p, *rest in re.findall(
             r"^  (cudnn|windowed|rule|autotune)\s+(\S+) ms\s+peak\s+\S+ GB\s+"
@@ -570,6 +577,9 @@ def _dispatch(out):
                  for p, v in (("windowed", win_v), ("rule", rule_v), ("autotune", tune_v))}
         put(out, f"WcDispatchRule{names[k]}", fixed(speed["rule"], 3))
         put(out, f"WcDispatchTune{names[k]}", fixed(speed["autotune"], 3))
+        selected += [speed["rule"], speed["autotune"]]
+        if k in (3, 5):  # the text: the autotuner is slower than cuDNN here
+            assert speed["autotune"][1] < 1, (k, speed["autotune"])
         if k in (3, 9):
             put(out, f"WcDispatchRuleLayers{names[k]}", int(runs["rule"][1]))
         if k == 3:
@@ -579,6 +589,7 @@ def _dispatch(out):
             assert int(runs["rule"][1]) == 0 and float(runs["rule"][3]) == 0
             put(out, "WcDispatchIdenticalGap",
                  fixed((100 * (1 - speed["rule"][1]), 100 * (1 - speed["rule"][0])), 1))
+    put(out, "WcDispatchBest", fixed(highest(selected), 3))
     assert len(eligible) == 1
     # The substitution run of the same kernel 3 network counts the same layers.
     sub = one(r"substituted \d+ Conv3d layers, (\d+) actually use the windowed path",
@@ -739,6 +750,10 @@ def cost(out):
                     assert abs(ma - mb) > 2 * max(sa, sb), (k, a, b)
     step = {p: stats[p]["train_ms"][0] / stats["3-3-3-3"]["train_ms"][0] for p in rows}
     put(out, "CostExtraShareDeepUni", f"{(step['3-5-5-7'] - 1) / (step['5-5-5-5'] - 1):.2f}")
+    # Kernel 5 in the two shallowest levels alone (5-5-3-3), as a share of
+    # kernel 5 everywhere.
+    put(out, "CostExtraShareMirFiveUni",
+        f"{100 * (step['5-5-3-3'] - 1) / (step['5-5-5-5'] - 1):.0f}")
     mem = [stats[p]["train_gb"][0] for p in rows]
     put(out, "CostMemSpreadMb", f"{(max(mem) - min(mem)) * 1000:.1f}")
 
@@ -818,8 +833,19 @@ def pilot(out):
     tumour, = d["classes"]["2"]["pairs"]
     assert liver["dropped"] == 0 and liver["n"] == 27, liver
     put(out, "PilotLiverSpread", f"{liver['spread']:.4f}")
-    put(out, "PilotTumourSpread", f"{tumour['spread']:.3f}")
-    put(out, "PilotTumourCases", tumour["n"])
+    # The pilot averaged tumour over the cases scored in both runs, which adds
+    # tumour-free cases where both runs scored 0. The paper averages tumour over
+    # the cases that contain tumour, so the spread is taken on that rule from
+    # the training study, which converts it exactly (pilot_spread). The test is
+    # the same either way: a difference of zero does not enter the signed-rank
+    # test.
+    with_tumour = sum(r["2"]["Total Positives Reference"] > 0 for r in json.loads(
+        (RESULTS / "validation" / "nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1_summary.json")
+        .read_text())["results"]["all"])
+    spread = study()["pilot_spread"]["tumor"]
+    assert math.isclose(spread, tumour["spread"] * tumour["n"] / with_tumour), spread
+    put(out, "PilotTumourSpread", f"{spread:.3f}")
+    put(out, "PilotTumourCases", with_tumour)
     assert tumour["p"] < 0.05  # the text says the test calls the runs different
     put(out, "PilotTumourP", f"{tumour['p']:.3f}")
 
@@ -832,10 +858,12 @@ SINGLES = {"nnUNetTrainerV2_MedNeXt_B_place_3_3_5_5_150ep": "MidOne",
            "nnUNetTrainerV2_150ep": "Nnunet"}
 
 
-def signed(x):
-    """A difference with its sign; one that rounds to zero prints unsigned."""
-    text = f"{x:+.4f}"
-    return rf"\ensuremath{{{text if float(text) != 0 else '0.0000'}}}"
+def signed(x, digits=5):
+    """A difference with its sign; one that rounds to zero prints unsigned.
+    Liver contrasts are of order 1e-5 to 1e-3, so they print at five decimals,
+    the resolution of the per-run means they are taken from."""
+    text = f"{x:+.{digits}f}"
+    return rf"\ensuremath{{{text if float(text) != 0 else f'{0:.{digits}f}'}}}"
 
 
 def summary_means(trainer):
@@ -859,8 +887,12 @@ def trained(out):
     chains = d["design"]["chains"]
     complete = all(t in runs for c in chains.values() for k, t in c.items() if k in ARMS)
 
+    # Liver Dice at five decimals, so that subtracting two printed means
+    # reproduces the printed contrast to the last digit; tumour at four.
+    digits = {"dice_liver": 5, "dice_tumor": 4}
+
     def dice(trainer, key):
-        return f"{runs[trainer][key]:.4f}" if trainer in runs else PENDING
+        return f"{runs[trainer][key]:.{digits[key]}f}" if trainer in runs else PENDING
 
     for arm, a in ARMS.items():
         for c, cn in CHAIN_NAMES.items():
@@ -868,8 +900,8 @@ def trained(out):
         for cls, key in (("Liver", "dice_liver"), ("Tumour", "dice_tumor")):
             vals = [runs[chains[c][arm]][key] for c in CHAIN_NAMES if chains[c][arm] in runs]
             m, sd = _mean_sd(vals) if complete else (None, None)
-            put(out, f"{cls}{a}Mean", f"{m:.4f}" if complete else PENDING)
-            put(out, f"{cls}{a}Sd", f"{sd:.4f}" if complete else PENDING)
+            put(out, f"{cls}{a}Mean", f"{m:.{digits[key]}f}" if complete else PENDING)
+            put(out, f"{cls}{a}Sd", f"{sd:.{digits[key]}f}" if complete else PENDING)
     for trainer, name in SINGLES.items():
         put(out, f"Liver{name}", dice(trainer, "dice_liver"))
         put(out, f"Tumour{name}", dice(trainer, "dice_tumor"))
@@ -882,17 +914,20 @@ def trained(out):
                 put(out, f"{fam}{a}{cn}", signed(v["liver"]) if v else PENDING)
             ok = complete and r["liver"]["n"] == len(CHAIN_NAMES)
             put(out, f"{fam}{a}Mean", signed(r["liver"]["mean"]) if ok else PENDING)
-            put(out, f"{fam}{a}Sd", f"{r['liver']['sd']:.4f}" if ok else PENDING)
+            put(out, f"{fam}{a}Sd", f"{r['liver']['sd']:.5f}" if ok else PENDING)
             put(out, f"{fam}{a}P", f"{r['p_holm']:.2g}" if ok else PENDING)
-            put(out, f"{fam}{a}Tumour", signed(r["tumor"]["mean"]) if ok else PENDING)
+            put(out, f"{fam}{a}Tumour", signed(r["tumor"]["mean"], 4) if ok else PENDING)
+            late = [r["per_chain"][c]["liver"] for c in ("2", "3") if c in r["per_chain"]]
+            put(out, f"{fam}{a}NoOne", signed(sum(late) / 2) if complete and len(late) == 2
+                else PENDING)
             if fam == "FamA":
-                put(out, f"{fam}{a}Mre", f"{r['minimum_resolvable_effect']:.4f}" if ok else PENDING)
+                put(out, f"{fam}{a}Mre", f"{r['minimum_resolvable_effect']:.5f}" if ok else PENDING)
                 put(out, f"{fam}{a}Upper", signed(r["upper95_one_sided"]) if ok else PENDING)
 
     pc = d["positive_control"]
     ok = complete and pc["p"] is not None
-    put(out, "PosBaseMean", f"{pc['bases']['mean']:.4f}" if ok else PENDING)
-    put(out, "PosBaseSd", f"{pc['bases']['sd']:.4f}" if ok else PENDING)
+    put(out, "PosBaseMean", f"{pc['bases']['mean']:.5f}" if ok else PENDING)
+    put(out, "PosBaseSd", f"{pc['bases']['sd']:.5f}" if ok else PENDING)
     put(out, "PosP", f"{pc['p']:.2g}" if ok else PENDING)
 
 
@@ -912,12 +947,18 @@ FIXED_ROWS = {"3-3-5-5", "Training strategy (UpKern against scratch at equal bud
 
 
 def wording(out):
-    rows = {r["statement"]: r["wording"] for r in study()["wording"]}
+    """The outcome of each tested statement. An interim verdict on fewer than
+    all chains is pending, so the table never prints one."""
+    d = study()
+    runs = {r["trainer"] for r in d["rows"]}
+    complete = all(t in runs for c in d["design"]["chains"].values()
+                   for k, t in c.items() if k in ARMS)
+    rows = {r["statement"]: r["wording"] for r in d["wording"]}
     assert set(rows) == set(WORDING) | FIXED_ROWS, sorted(set(rows) ^ (set(WORDING) | FIXED_ROWS))
     for statement, name in WORDING.items():
         text = rows[statement].replace("α", r"$\alpha$").replace("%", r"\%")
         assert text.isascii(), text
-        put(out, name, text)
+        put(out, name, text if complete else PENDING)
 
 
 def case_scores(trainer):

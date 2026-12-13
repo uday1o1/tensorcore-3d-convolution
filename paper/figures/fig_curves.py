@@ -62,7 +62,7 @@ def main():
         ax.axvline(150, color="0.6", lw=0.5)
         if cls == 0:
             ax.set_ylim(0.92, None)  # the first epochs fall below; the plateau is the question
-        ax.set_ylabel(f"{name} pseudo-Dice")
+        ax.set_ylabel(f"{name} online Dice")
         ax.grid(True, lw=0.3, color="0.85")
     axes[1].set_xlabel("epoch (continuations start from the base at 150)")
     axes[0].legend(loc="lower right", frameon=False, fontsize=7)
