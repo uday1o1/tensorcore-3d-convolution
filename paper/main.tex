@@ -43,7 +43,24 @@ Video: \href{\videourl}{\nolinkurl{video}}}}
 \maketitle
 
 \begin{abstract}
-Abstract text.
+Large depthwise kernels widen the receptive field of 3D segmentation networks
+at a cost that grows with the cube of the kernel size. We ask where in a
+network that cost is worth paying, and whether it buys accuracy once training
+length is controlled. A faster algorithm does not lower the price: with its
+window transform charged, windowed convolution (Im2win) runs at
+\WcHostTwoChargedRatio{} times cuDNN's speed on one of its own benchmark
+layers, and a shape-generic version wins \WcGridDepthwiseWins{} of
+\WcGridConfigs{} depthwise configurations on an RTX~3090 and
+\WcGridDepthwiseWinsAda{} on an RTX~4090. Placement sets the price: in
+MedNeXt, large kernels in the deep levels (3-5-5-7) take \CostStepRatioDeep{}
+times kernel 3's training step and reach further at initialization than kernel
+5 everywhere, which takes \CostStepRatioUni{} times. Training brings their
+reach to within one SD of kernel 3's. On the Liver task of the Medical Segmentation Decathlon,
+over three paired training chains with kernel 3 trained for the same extra
+epochs as the control, neither placement resolves a gain in liver Dice
+(\FamADeepMean{} and \FamAUniMean{}), a gain of \DesignEffect{} is excluded
+for both, and kernel 3 is within \Margin{} of uniform kernel 5. Code, logs and
+checkpoints are released.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -108,17 +125,18 @@ shallowest levels alone costs \CostExtraShareMirFiveUni\% of the extra training
 step time of kernel 5 everywhere, while the deep placement 3-5-5-7 reaches
 further at initialization (\ReachInitDeep{} against \ReachInitUni{} voxels) for
 \CostStepRatioDeep{} instead of \CostStepRatioUni{} times kernel 3's step time.
-\item A trained comparison of placements on the Liver task of the Medical
-Segmentation Decathlon \cite{antonelli2022msd} with the control UpKern needs
-(kernel 3 trained for the same extra epochs), replicated over three paired
-training chains and analysed with tests, decision rules and wording committed after
-the first chain and before the other two.
+\item Large kernels buy no accuracy on liver CT that three paired training
+chains resolve. On the Liver task of the Medical Segmentation Decathlon
+\cite{antonelli2022msd}, against the control UpKern needs (kernel 3 trained for
+the same extra epochs), 3-5-5-7 and 5-5-5-5 gain \FamADeepMean{} and
+\FamAUniMean{} liver Dice, a gain of \DesignEffect{} is excluded for both, and
+kernel 3 is within \Margin{} of 5-5-5-5. Training also brings every trained
+placement's reach to within one SD of kernel 3's. The tests, decision rules and
+wording were committed after the first chain and before the other two.
 \item Code, the log of every training run in the study, the checkpoints, and an
 inference script that reproduces the per-case Dice scores from a released
 checkpoint.
 \end{itemize}
-
-% FILL: one paragraph answering both halves of the question with numbers.
 
 \section{Related Work}
 
@@ -450,7 +468,15 @@ controls 5-5-3-3 and 7-5-5-3 reach \ReachInitMirFive{} and \ReachInitMirSeven{}
 voxels, within one SD of kernel 3: at initialization, large kernels in the
 shallow levels add cost and no measurable reach.
 
-% FILL: trained reach (the shrink, the ordering rule).
+Training removes most of that difference. Over the three chains, the trained
+3-5-5-7 networks reach \ReachTrainedDeep{} voxels and the 5-5-5-5 networks
+\ReachTrainedUni{}, \ReachChangeDeep{} and \ReachChangeUni{} fewer than at
+initialization, while continued kernel 3 gains \ReachChangeKthree{} and
+reaches \ReachTrainedKthree{}. The trained placements lie within
+\ReachTrainedSpread{} voxels of one another, less than any of their SDs over
+patches, so by the rule of Section~\ref{sec:method-cost} training reorders
+\ReachReordered{} pairs, and the extra reach the large kernels paid for is no
+longer resolved.
 
 Whole-volume inference is timed by each training run's own validation: the
 \ValCases{} volumes predicted with mirroring, including export. Kernel 3 took
@@ -559,10 +585,21 @@ Dice and 5-5-5-5 by \FamAUniMean{} (means over chains), with Holm-adjusted
 $p = \FamADeepP$ and \FamAUniP. From chains 2 and 3 alone, where every arm of
 a chain trained on one GPU, the differences are \FamADeepNoOne{} and
 \FamAUniNoOne{}. The one-sided 95\% upper bounds, \FamADeepUpper{} and
-\FamAUniUpper{}, decide whether a gain of the design effect is excluded
-(Table~\ref{tab:wording}).
-% FILL (after chain 3): family B, why its two verdicts differ (paired SD, not
-% the means), the UpKern pair per case (UpkernPairMaxCase, UpkernPairIdentical).
+\FamAUniUpper{}, are below the design effect, so a gain of \DesignEffect{} is
+excluded for both placements.
+
+\textbf{Kernel 3 is within the margin of uniform enlargement, and so is
+3-5-5-7.} Continued kernel 3 differs from 5-5-5-5 by \FamBContMean{} on average and
+passes the non-inferiority test at margin \Margin{} (Holm-adjusted
+$p = \FamBContP$); 3-5-5-7 differs from it by \FamBDeepMean{} and passes with
+$p = \FamBDeepP$. Because both pass, the rule fixed before the replicate
+chains reads that the test does not separate them (Table~\ref{tab:wording}).
+The two $p$-values differ because of the spread of the paired differences, not
+their means: the differences between the two UpKern arms barely vary across
+chains (SD \FamBDeepSd{}, against \FamBContSd{} for kernel 3). The two arms of
+a chain share a base, and their mean liver Dice agree closely in every chain
+(Table~\ref{tab:contrasts}), yet they are different networks: single cases
+differ by up to \UpkernPairMaxCase{}, and no case scores the same in both.
 
 \textbf{Initialization and the single runs.} At equal epochs, 3-5-5-7 trained
 from scratch scores \SingleScratchMinusBase{} against chain 1's base after 150
@@ -582,7 +619,15 @@ difference is \LiverDiffMax{} in absolute value; their means are
 \section{Failure Analysis, Negative Results and Limitations}
 \label{sec:failure}
 
-% FILL: what the unresolved differences can and cannot exclude.
+\textbf{What the null result excludes.} With three chains the minimum
+resolvable effects are \FamADeepMre{} for 3-5-5-7 and \FamAUniMre{} for
+5-5-5-5, and the one-sided upper bounds of the mean gains are \FamADeepUpper{}
+and \FamAUniUpper{}. A gain of the size MedNeXt reports on BTCV and AMOS22 is
+therefore excluded on this task, but a smaller one is not: both means are
+positive. Without the control the conclusion would have been different. Every
+UpKern arm scores above its own base in every chain, by \UpOverBaseLow{} to
+\UpOverBaseHigh{}, but continued kernel 3 does too, by \ContOverBaseLow{} to
+\ContOverBaseHigh{}.
 
 \begin{figure}[t]
 \centering
@@ -661,8 +706,20 @@ train on, so it cannot exceed the patch.
 
 \section{Conclusion and Future Work}
 
-% FILL: conclusion answering both halves with the headline numbers and the
-% scope; future work only where it follows from the results.
+Where a 3D segmentation network pays for a large kernel sets the price, and
+the convolution algorithm does not: among the algorithms we tested, cuDNN's
+price stands, and kernel 5 in MedNeXt's two shallowest levels alone costs
+\CostExtraShareMirFiveUni\% of the extra step time of kernel 5 everywhere. In
+the deep levels, large kernels reach furthest at initialization for the least
+cost, but training brings every trained placement's reach to within one SD of
+kernel 3's. On liver CT, against kernel 3 trained as long, neither placement buys
+accuracy that three chains resolve, a gain of \DesignEffect{} is excluded, and
+kernel 3 is within \Margin{} of uniform kernel 5, which takes
+\CostStepRatioUni{} times as long per training step. These results come from
+one dataset and one fold. MedNeXt's own control kept a gain for uniform kernel
+5 on BTCV and AMOS22, so whether large kernels pay off depends on the task; the
+same controlled comparison on further tasks and folds would show which tasks
+gain.
 
 \bibliographystyle{IEEEtran-hyphen}
 \bibliography{refs}

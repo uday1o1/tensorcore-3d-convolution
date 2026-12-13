@@ -821,6 +821,21 @@ def reach(out):
                  if init[a]["mass90"]["mean"] > init[b]["mass90"]["mean"]
                  and stats[b][0] - stats[a][0] > max(stats[a][1], stats[b][1])]
         put(out, "ReachReordered", len(swaps))
+        # Change from initialized to trained reach, from the printed (rounded)
+        # values so the text's arithmetic matches Table I.
+        r1 = lambda x: round(x, 1)
+        for p, name in (("3-5-5-7", "Deep"), ("5-5-5-5", "Uni"), ("3-3-3-3", "Kthree")):
+            put(out, f"ReachChange{name}",
+                f"{abs(r1(stats[p][0]) - r1(init[p]['mass90']['mean'])):.1f}")
+        assert stats["3-5-5-7"][0] < init["3-5-5-7"]["mass90"]["mean"]
+        assert stats["5-5-5-5"][0] < init["5-5-5-5"]["mass90"]["mean"]
+        assert stats["3-3-3-3"][0] > init["3-3-3-3"]["mass90"]["mean"]
+        # "within one SD of each other": the largest gap between trained
+        # placements is below the smallest SD over patches.
+        means = [r1(stats[p][0]) for p in placed]
+        spread = max(means) - min(means)
+        assert spread < min(stats[p][1] for p in placed), spread
+        put(out, "ReachTrainedSpread", f"{spread:.1f}")
     else:
         put(out, "ReachReordered", PENDING)
 
@@ -946,6 +961,18 @@ def trained(out):
            for v in d["family_a"][arm]["per_chain"].values()]
     put(out, "LiverDiffMax", f"{max(liv):.5f}" if complete else PENDING)
 
+    # Every trained arm against its own chain's base (not a tested contrast):
+    # the comparison the control exists to correct.
+    if complete:
+        rows = {r["trainer"]: r["dice_liver"] for r in d["rows"]}
+        chains = d["design"]["chains"].values()
+        up = [rows[c[a]] - rows[c["base"]] for c in chains for a in ("3-5-5-7", "5-5-5-5")]
+        cont = [rows[c["continued"]] - rows[c["base"]] for c in chains]
+        assert min(up) > 0 and min(cont) > 0
+    for key, vals in (("UpOverBase", up if complete else None), ("ContOverBase", cont if complete else None)):
+        put(out, f"{key}Low", signed(min(vals)) if vals else PENDING)
+        put(out, f"{key}High", signed(max(vals)) if vals else PENDING)
+
 
 # Each test's sentence, from the wording table the analysis applies (fixed
 # before the replicate chains ran); the paper prints it as given.
@@ -966,7 +993,7 @@ def upkern_pair(out):
     """The two UpKern arms of a chain share a base and differ only in where the
     large kernels sit. Their mean liver Dice can coincide to 1e-5, so the text
     shows that the runs differ case by case: the largest per-case difference in
-    liver Dice, and that no case scores identically."""
+    liver Dice, and (asserted) that no case scores identically."""
     d = study()
     chains = d["design"]["chains"]
     runs = {r["trainer"] for r in d["rows"]}
@@ -980,7 +1007,7 @@ def upkern_pair(out):
             gaps.append(max(abs(x) for x in diffs))
             identical += sum(x == 0 for x in diffs)
     put(out, "UpkernPairMaxCase", f"{max(gaps):.4f}" if complete else PENDING)
-    put(out, "UpkernPairIdentical", identical if complete else PENDING)
+    assert not complete or identical == 0, "the text says no case scores the same in both"
 
 
 def wording(out):

@@ -55,7 +55,9 @@ def main():
                 ha="center", fontsize=7, color=COLOR["3-3-5-5"])
     for c, mk in CHAIN_MARKER.items():
         ax.plot([], [], mk, color="0.4", ms=3, mew=0, label=f"chain {c}")
-    ax.legend(frameon=False, loc="lower right", ncol=3, handletextpad=0.1, columnspacing=0.8)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.6, 0.86), ncol=3,
+              handletextpad=0.1, columnspacing=0.8, fontsize=7)
+    ax.set_ylim(top=1.15 * d["design"]["design_effect"])  # room for the line's label
     ax.set_xlabel("Training step time (multiple of 3-3-3-3)")
     ax.set_ylabel("Liver Dice minus continued")
     ax.set_xlim(0.95, 2.1)

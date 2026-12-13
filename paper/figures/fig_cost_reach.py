@@ -27,6 +27,10 @@ COLOR = {"3-3-3-3": "#000000", "3-3-5-5": "#E69F00", "3-5-5-7": "#0072B2",
          "5-5-5-5": "#D55E00", "5-5-3-3": "#999999", "7-5-5-3": "#999999"}
 
 
+# Labels drawn left of their point, clear of the neighbouring trained error bars.
+LEFT_LABEL = {"3-3-3-3", "5-5-3-3", "7-5-5-3"}
+
+
 def main():
     _, cost, _ = cost_stats()
     init, trained, _, _ = reach_stats()
@@ -42,10 +46,11 @@ def main():
             ax.errorbar(x, tm, yerr=tsd, fmt="o", color=color, ms=4,
                         elinewidth=0.6, capsize=1.5)
             ax.plot([x, x], [m, tm], color=color, lw=0.4, ls=":", zorder=0)
-        right = x > 2.5  # the rightmost label goes on the left of its point
-        ax.annotate(p, (x, m), xytext=(-4 if right else 4, 2), textcoords="offset points",
-                    ha="right" if right else "left", fontsize=7,
+        left = p in LEFT_LABEL
+        ax.annotate(p, (x, m), xytext=(-4 if left else 4, 2), textcoords="offset points",
+                    ha="right" if left else "left", fontsize=7,
                     color=color if color != "#999999" else "0.35")
+    ax.set_xlim(left=0.6)  # room for the 3-3-3-3 label
     ax.set_xlabel("Training step time (multiple of 3-3-3-3)")
     ax.set_ylabel("Reach, 90% gradient mass (voxels)")
     for side in ("top", "right"):
