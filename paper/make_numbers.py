@@ -929,6 +929,22 @@ def trained(out):
     put(out, "PosBaseMean", f"{pc['bases']['mean']:.5f}" if ok else PENDING)
     put(out, "PosBaseSd", f"{pc['bases']['sd']:.5f}" if ok else PENDING)
     put(out, "PosP", f"{pc['p']:.2g}" if ok else PENDING)
+    put(out, "PosT", f"{pc['t']:.1f}" if ok else PENDING)
+
+    # Single runs of chain 1, each against its epoch-matched kernel 3 run:
+    # scratch 3-5-5-7 (150 epochs) against the base, 3-3-5-5 against continued.
+    single = d["single_runs"]
+    put(out, "SingleScratchMinusBase", signed(single["3-5-5-7 scratch minus kernel 3 base (chain 1)"]))
+    put(out, "SingleMidMinusCont", signed(single["3-3-5-5 minus continued (chain 1)"]))
+
+    # Tumour differences against the control, over both UpKern arms and all chains.
+    tum = [v["tumor"] for arm in ("3-5-5-7", "5-5-5-5")
+           for v in d["family_a"][arm]["per_chain"].values()]
+    put(out, "TumourDiffLow", signed(min(tum), 4) if complete else PENDING)
+    put(out, "TumourDiffHigh", signed(max(tum), 4) if complete else PENDING)
+    liv = [abs(v["liver"]) for arm in ("3-5-5-7", "5-5-5-5")
+           for v in d["family_a"][arm]["per_chain"].values()]
+    put(out, "LiverDiffMax", f"{max(liv):.5f}" if complete else PENDING)
 
 
 # Each test's sentence, from the wording table the analysis applies (fixed

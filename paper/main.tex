@@ -544,8 +544,40 @@ over chains with its two-sided 95\% $t$ interval; 3-3-5-5 is one run from chain
 \label{fig:contrasts}
 \end{figure}
 
-% FILL: prose on the outcomes in Table wording, the positive control,
-% training strategy (scratch against UpKern), tumour (descriptive).
+Table~\ref{tab:trained} gives every run's Dice, Table~\ref{tab:contrasts} the
+paired differences, Table~\ref{tab:wording} the outcome of each tested
+statement, and Fig.~\ref{fig:contrasts} the differences against cost.
+
+\textbf{The setup separates a known difference.} nnU-Net's 3D U-Net scores
+\LiverNnunet{} liver Dice against \PosBaseMean{} (SD \PosBaseSd) for the three
+kernel 3 bases at the same 150 epochs ($t_2 = \PosT$, $p = \PosP$), so the
+pipeline resolves a difference between architectures of this size.
+
+\textbf{Neither placement resolves a gain over the control.} Against kernel 3
+trained for the same 150 extra epochs, 3-5-5-7 differs by \FamADeepMean{} liver
+Dice and 5-5-5-5 by \FamAUniMean{} (means over chains), with Holm-adjusted
+$p = \FamADeepP$ and \FamAUniP. From chains 2 and 3 alone, where every arm of
+a chain trained on one GPU, the differences are \FamADeepNoOne{} and
+\FamAUniNoOne{}. The one-sided 95\% upper bounds, \FamADeepUpper{} and
+\FamAUniUpper{}, decide whether a gain of the design effect is excluded
+(Table~\ref{tab:wording}).
+% FILL (after chain 3): family B, why its two verdicts differ (paired SD, not
+% the means), the UpKern pair per case (UpkernPairMaxCase, UpkernPairIdentical).
+
+\textbf{Initialization and the single runs.} At equal epochs, 3-5-5-7 trained
+from scratch scores \SingleScratchMinusBase{} against chain 1's base after 150
+epochs, and 3-5-5-7 with UpKern \FamADeepOne{} against continued kernel 3 in
+the same chain after 300. 3-3-5-5 with UpKern scores
+\SingleMidMinusCont{} against continued kernel 3 in chain 1, next to
+3-5-5-7's \FamADeepOne{} and 5-5-5-5's \FamAUniOne{} there. These are single
+runs and are not tested; the scratch run's base trained on the RTX~3090 and the
+scratch run on an RTX~4090.
+
+\textbf{Tumour Dice varies too much between chains to rank placements.} The
+UpKern arms' tumour differences from the control range from
+\TumourDiffLow{} to \TumourDiffHigh{} over the chains, while the largest liver
+difference is \LiverDiffMax{} in absolute value; their means are
+\FamADeepTumour{} for 3-5-5-7 and \FamAUniTumour{} for 5-5-5-5.
 
 \section{Failure Analysis, Negative Results and Limitations}
 \label{sec:failure}
