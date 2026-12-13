@@ -15,7 +15,7 @@ the scripts in `bench/` are their consolidated form.
 |---|---|
 | `im2win_conv9_authors_harness_50it.log` | Im2win's released Tensor Core kernel on conv9 in the authors' harness, best of 50: 37087.4 GFLOPS |
 | `authors_harness_source_50it.log` | the authors' harness source: 50 timed iterations, window transform outside the timing loop |
-| `sweep_harness_source_30it.log` | the command that wrote the base sweep harness (30 timed iterations); `bench/sweep_convs.cpp` is that harness without its local `tensorDimensions` struct (Im2win's `Im2win_bchw.hpp` defines it), with the output check of `sweep_nonzero_check.log` and the mean of `im2win_conv9_best_mean_30it.log` added |
+| `sweep_harness_source_30it.log` | the command that wrote the base sweep harness (30 timed iterations); `bench/sweep_convs.cpp` is that harness without its local `tensorDimensions` struct, with the output check of `sweep_nonzero_check.log` and the mean of `im2win_conv9_best_mean_30it.log` added |
 | `im2win_conv9_best_mean_30it.log` | conv9 in the sweep harness: 37.0375 TFLOPS best, 36.4182 mean, output fully populated |
 | `cudnn_conv9_events_best_of_50.log` | cuDNN on conv9, CUDA events, best of 50: 2.314 ms, 23.8 TFLOPS; kernel-only ratio 1.56 |
 | `cudnn_conv9_three_methods.log` | cuDNN on conv9 by host clock, CUDA events and back to back: 22.96, 23.78, 23.24 TFLOPS |
@@ -28,7 +28,7 @@ the scripts in `bench/` are their consolidated form.
 | `winconv_correctness_tf32_on.log`, `winconv_correctness_tf32_off.log` | windowed convolution against `F.conv2d`/`F.conv3d` with TF32 on (failures at 2.65e-04 to 5.55e-04) and off (0.00e+00 to 2.42e-06) |
 | `minmat_correctness.log` | minimal-materialization 3D path against `F.conv3d` |
 | `kernel_size_correctness_and_ratio.log` | correctness and cuDNN ratio across kernel sizes 3, 5, 7 |
-| `verify_correctness_full.log` | `bench/verify_correctness.py` over the full set of implementations, FFT included |
+| `verify_correctness_full.log` | `bench/verify_correctness.py` over every windowed path, FFT and the `WindowedConv3d` module (the current script adds a `DispatchingConv3d` section; its full output is `../verify_correctness.log`) |
 | `fft_correctness_first.log` | FFT convolution against `F.conv3d`: 4.28e-07 to 1.37e-06 |
 | `fft_landscape.log` | FFT convolution against cuDNN at 60 and 120 channels: 0.01 to 0.35 |
 | `generic_windowed_conv9_anchor.log` | generic windowed implementation on conv9: 12.87 TFLOPS compute phase, 2.88x below the hand-tuned kernel |

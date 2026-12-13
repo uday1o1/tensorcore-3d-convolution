@@ -5,9 +5,8 @@ training log. nnU-Net computes it on the validation patches sampled during
 training, so it estimates, and does not equal, the full-volume Dice of the
 final evaluation.
 
-A base trains epochs 0 to 149. Its continued, UpKern and scratch runs number
-their own epochs from 0 again; the continuations are drawn after the base, on
-epochs 150 to 299. A resumed run's log repeats the epochs after its last save;
+A base trains epochs 0 to 149. Its continued and UpKern runs number their own
+epochs from 0 again and are drawn after the base, on epochs 150 to 299. A resumed run's log repeats the epochs after its last save;
 the last occurrence of each epoch is kept. Curves are 10-epoch moving averages.
 Where a configuration has several chains, the line is their mean and the band
 their range.
@@ -26,7 +25,9 @@ OUT = HERE / "curves.pdf"
 sys.path.insert(0, str(HERE.parent))
 from make_numbers import CURVE_LOGS, CURVE_SMOOTH, LOGS, complete_chains, dice_by_epoch  # noqa: E402
 
-STYLE = {  # colour-blind-safe (Okabe-Ito), distinct line styles for greyscale
+# Colour-blind-safe (Okabe-Ito); the UpKern arms are dashed and dotted for
+# greyscale, and the two solid kernel 3 lines occupy separate epoch ranges.
+STYLE = {
     "base": ("#000000", "-"),
     "continued": ("#0072B2", "-"),
     "3-5-5-7": ("#D55E00", "--"),

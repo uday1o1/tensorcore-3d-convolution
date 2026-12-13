@@ -8,8 +8,9 @@ the same quantity must have overlapping intervals. Bounds the text states are
 checked on unrounded values. A failed check stops the run before numbers.tex
 is written.
 
-Each paper section has one function that adds its macros to a dict; main()
-runs the functions in SECTIONS and writes the file sorted by macro name. The
+Each group of results has one function that adds its macros to a dict;
+main() runs part_one and part_two (the list SECTIONS), which call those
+functions, and writes the file sorted by macro name. The
 figure scripts in figures/ import the loaders below, so each figure is drawn
 from the same computation as the text.
 
@@ -303,6 +304,18 @@ def _kernel_level(out):
     put(out, "WcHostTwoCudnnKernelSets", len({tuple(r["kernels"]) for r in procs}))
     put(out, "WcHostTwoCudnnTflopsLow", fixed(exact(min(events)), 1))
     put(out, "WcHostTwoCudnnTflopsHigh", fixed(exact(max(events)), 1))
+    # Every committed cuDNN conv9 timing on the second host, as for the first:
+    # the three timings of each fresh process, the processes alternated with
+    # the released kernel, and the reproduction run's three methods.
+    pooled = [exact(r[k]) for r in procs
+              for k in ("events_best_tflops", "back_to_back_tflops", "host_best_tflops")]
+    pooled += [iv(t) for t in re.findall(r"events best\s+(\S+)", (LOGS / "conv9_same_host.log").read_text())]
+    repro = re.findall(r"^  (?:host clock|CUDA events|back to back)[^:]*:\s*(\S+) TFLOPS",
+                       (LOGS / "reproduce_im2win.log").read_text(), re.M)
+    assert len(repro) == 3
+    pooled += [iv(t) for t in repro]
+    put(out, "WcHostTwoCudnnSpreadLow", fixed(lowest(pooled), 1))
+    put(out, "WcHostTwoCudnnSpreadHigh", fixed(highest(pooled), 1))
 
     # The released kernel alternated with cuDNN, five rounds on the second
     # host; the ratio is taken within a round, against each cuDNN process.
@@ -407,7 +420,7 @@ def _crossover(out):
     put(out, "WcGridKThreeConfigs", len(k3))
     put(out, "WcGridWideWins", wins(wide))
     put(out, "WcGridWideConfigs", len(wide))
-    put(out, "WcGridBestDenseRatio", fixed(exact(max(r["ratio"] for r in dense)), 2))
+    put(out, "WcGridWideBestRatio", fixed(exact(max(r["ratio"] for r in wide)), 2))
 
 
 def _devices(out):
@@ -455,6 +468,12 @@ def _dice(out):
         assert float(bound) >= biggest
         put(out, f"WcDice{name}MaxDiff", latex_sci(sig(biggest, 2)))
         put(out, f"WcDice{name}DiffBound", latex_sci(bound))
+    # Lowest share of voxels on which the two segmentations agree, in percent,
+    # rounded down so the text is a valid lower bound.
+    agree = min(r["voxel_agreement"] for r in rows)
+    floor = math.floor(agree * 100 * 1e4) / 1e4
+    assert floor <= agree * 100
+    put(out, "WcDiceVoxelAgreeMin", f"{floor:.4f}")
 
 
 def _profile(out):
@@ -575,17 +594,19 @@ def part_one(out):
         section(out)
 
 
-# Section functions in paper order; each takes the macro dict and adds to it.
 # ---------------------------------------------------------------- Part II
 
-# Values the paper cites from other papers. They are not results of this
-# project; each is checked against its source in the audit.
+# Values the paper cites from other papers, copied from the tables and text
+# named below. They are not results of this project.
 CITED = {
     # MedNeXt (Roy et al., MICCAI 2023), Table 1, MedNeXt-B ablations, DSC.
     "btcv_k3": "84.01", "btcv_upkern": "84.23", "btcv_twice": "84.00",
     "amos_k3": "89.14", "amos_upkern": "89.38", "amos_twice": "89.18",
     # Im2win on Tensor Cores (Fu et al., IJCNN 2026): overall TFLOPS over cuDNN.
     "im2win_overall": "1.4",
+    # Im2win on GPU (Lu et al., ICPADS 2023): best per-layer TFLOPS over the
+    # best cuDNN algorithm.
+    "im2win_gpu_best": "1.8",
 }
 # Placements as the cost benchmark names them, and their macro suffixes.
 PLACE = {"3-3-3-3": "Kthree", "3-3-5-5": "Mid", "3-5-5-7": "Deep", "5-5-5-5": "Uni",
@@ -618,6 +639,7 @@ def cited(out):
     put(out, "CitedAmosUpkern", CITED["amos_upkern"])
     put(out, "CitedAmosTwice", CITED["amos_twice"])
     put(out, "WcPaperClaimRatio", CITED["im2win_overall"])
+    put(out, "WcGpuPaperBestRatio", CITED["im2win_gpu_best"])
 
 
 def dataset(out):
@@ -673,15 +695,30 @@ def cost_stats():
     return rows, stats, n
 
 
+def flops():
+    """{placement: row} of parameters and FLOPs counted from layer shapes
+    (bench_receptive_field.py --count-only), for the same network, patch and
+    batch as the timed runs."""
+    rows = {r["placement"]: r for r in load("placement_flops.json")}
+    timed = cost_rows()
+    assert set(rows) == set(timed), sorted(rows)
+    for p, r in rows.items():
+        t = timed[p][0]
+        assert (r["patch"], r["batch"], r["kernels"]) == (t["patch"], t["batch"], t["kernels"]), p
+        assert math.isclose(r["params_m"], t["params_m"]), p
+        assert r["layers_retuned"] == t["layers_retuned"], p
+    return rows
+
+
 def cost(out):
     rows, stats, n = cost_stats()
+    fl = flops()
     put(out, "CostInvocations", n)
-    base = rows["3-3-3-3"][0]
     for p, rs in rows.items():
         s, r = PLACE[p], rs[0]
         st = stats[p]
         put(out, f"CostParams{s}", f"{r['params_m']:.2f}")
-        put(out, f"CostGflops{s}", f"{r['gflops']:.1f}")
+        put(out, f"CostGflops{s}", f"{fl[p]['gflops']:.1f}")
         put(out, f"CostStep{s}", f"{st['train_ms'][0]:.1f}")
         put(out, f"CostStepSd{s}", f"{st['train_ms'][1]:.1f}")
         put(out, f"CostMem{s}", f"{st['train_gb'][0]:.2f}")
@@ -689,7 +726,7 @@ def cost(out):
         put(out, f"CostInferSd{s}", f"{st['infer_ms'][1]:.1f}")
         put(out, f"Rf{s}", r["receptive_field_voxels"])
         if p != "3-3-3-3":
-            put(out, f"CostFlopRatio{s}", f"{r['gflops'] / base['gflops']:.2f}")
+            put(out, f"CostFlopRatio{s}", f"{fl[p]['gflops'] / fl['3-3-3-3']['gflops']:.2f}")
             put(out, f"CostStepRatio{s}", f"{st['train_ms'][0] / stats['3-3-3-3']['train_ms'][0]:.2f}")
             put(out, f"CostInferRatio{s}", f"{st['infer_ms'][0] / stats['3-3-3-3']['infer_ms'][0]:.2f}")
     # The text says every step-time and patch-inference difference exceeds
@@ -924,7 +961,7 @@ def failures(out):
     put(out, "FailFreeCases", len(free))
     fp = {c: [r[c]["2"][2] for r in [*runs.values(), nnunet]] for c in free}
     big = max(free, key=lambda c: min(fp[c]))
-    put(out, "FailFpCase", big)
+    put(out, "FailFpCase", final(big))
     put(out, "FailFpLow", final(f"{min(fp[big]):,}".replace(",", "{,}")))
     put(out, "FailFpHigh", final(f"{max(fp[big]):,}".replace(",", "{,}")))
     others = [v for c in free if c != big for v in fp[c]]

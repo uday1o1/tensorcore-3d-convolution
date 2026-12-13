@@ -22,11 +22,12 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `crossover_host2_s1.log`, `crossover_host2_s2.log` | `../host2/crossover_map_s1.json`, `../host2/crossover_map_s2.json`, two sessions on the second RTX 4090 host | `python bench/bench_crossover.py 7`, run twice, renaming the output after each |
 | `cudnn_conv9.log` | `../cudnn_conv9_runs_rtx3090.json`, 25 fresh processes on the second RTX 3090 host | `python bench/bench_cudnn_conv9.py 20` |
 | `conv9_same_host.log` | the released Im2win conv9 kernel and cuDNN alternated five times on the second RTX 3090 host | `for i in 1 2 3 4 5; do echo "== round $i im2win"; ./sweep 256 64 56 56 64 3 1; echo "== round $i cudnn"; python bench/bench_cudnn_conv9.py 1 \| grep '^run'; done`, with `sweep` built from `bench/CMakeLists.txt` and the conv9 kernel source; each `bench_cudnn_conv9.py` call rewrites `cudnn_conv9_runs_<gpu>.json`, so run this before the `cudnn_conv9.log` sweep |
-| `reproduce_im2win.log` | kernel-only and full-accounting ratios on conv9, second RTX 3090 host | `python bench/bench_reproduce_im2win.py` |
+| `reproduce_im2win.log` | kernel-only and full-accounting ratios on conv9: cuDNN and the window transform timed on the second RTX 3090 host, the Im2win kernel at the 37.0 TFLOPS of `measurements/im2win_conv9_best_mean_30it.log` | `python bench/bench_reproduce_im2win.py` |
 | `rf_controls.log` | `../receptive_field_cost_controls.json` | `python bench/bench_receptive_field.py --controls --tag controls` |
 | `rf_p128.log` | `../receptive_field_cost_p128.json` | `python bench/bench_receptive_field.py --controls --patch 128 --tag p128` |
 | `erf_controls.log` | `../effective_receptive_field_controls.json` | `python bench/bench_effective_receptive_field.py --controls` |
-| `cost_repeats_and_reach_regression.log` | `../receptive_field_cost_repeat_r1.json` to `_r5.json`, five invocations on the chain 2 RTX 4090 host; then the reach script at `c414eae` and the current one on the noise input, with identical values | `for i in 1 2 3 4 5; do python bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r$i; done` |
+| `cost_repeats_and_reach_regression.log` | `../receptive_field_cost_repeat_r1.json` to `_r5.json`, five invocations on the chain 2 RTX 4090 host; then the reach script at `c414eae` and the current one on the noise input, with identical values | `for i in 1 2 3 4 5; do python bench/bench_receptive_field.py --controls --patch 128 --tag repeat_r$i; done`, then `git show c414eae:bench/bench_effective_receptive_field.py > bench/erf_c414eae.py && python bench/erf_c414eae.py` and `python bench/bench_effective_receptive_field.py` (both rewrite `effective_receptive_field.json`; set `BENCH_RESULTS_DIR` to keep the committed one) |
+| `placement_flops.log` | `../placement_flops.json`, parameters and FLOPs of the six placements at patch 128, batch 2, counted from layer shapes on the meta device | `python bench/bench_receptive_field.py --count-only --controls --patch 128` |
 | `erf_real.log` | `../effective_receptive_field_real_initialized.json`, reach of the initialized networks on 20 real CT patches | `python bench/bench_effective_receptive_field.py --real --controls` |
 | `erf_real_chain1.log` | `../effective_receptive_field_real_trained_chain1.json`, reach of chain 1's six checkpoints on the same patches | `python bench/bench_effective_receptive_field.py --real --checkpoint <checkpoints> --tag chain1` |
 | `verify_correctness.log` | correctness of every implementation, second RTX 3090 host | `python bench/verify_correctness.py` |
@@ -40,23 +41,30 @@ RTX 3090 ratios (0.63, 1.45, 0.84, 1.28, 0.62, the same winners as
 against the device's own map; that affects only the gate, not the measurement,
 since the held-out comparison times both algorithms directly.
 
-The `rtx3090` and `rtx4090` crossover, held-out and training sweeps timed cuDNN
-before the windowed path on every trial; the scripts in `bench/` alternate the
-order, and the fixed-order versions are `git show 504759c^:bench/bench_crossover.py`
-and likewise for `bench_dispatch.py` and `bench_training_crossover.py`.
+The `rtx3090` and `rtx4090` sweeps timed cuDNN first: on every trial in the
+crossover and held-out sweeps, and as a block of all cuDNN trials before all
+windowed ones in the training sweep. The scripts in `bench/` alternate the
+order. The versions behind these logs are
+`git show 504759c^:bench/bench_crossover.py` and
+`git show 504759c^:bench/bench_training_crossover.py`, and
+`git show 81839ef:bench/bench_dispatch.py`, which also has the fixed RTX 3090
+preflight and declares HOLDS on any margin.
 
 ## Training
 
 The `train_*.log` files are nnU-Net's own training logs
 (`fold_0/training_log_*.txt` in each run directory), renamed; `pilot_s1.log`
 and `pilot_s2.log` are the console output of the two pilot runs. Both carry
-per-epoch losses, the online Dice estimate and epoch time. The scores reported for each run are the per-case summaries in
+per-epoch losses, the online Dice estimate and epoch time. The
+`<trainer>_training_log.txt` files are the copies `scripts/setup_vast.sh train`
+writes: nnU-Net's training log of each session, in order, each behind a
+`=== session <file> ===` line. The scores reported for each run are the per-case summaries in
 `../validation/` (for the two pilot runs, `../variance_pilot.json`), not the
 online estimate here.
 
 | Log | Run | Training host |
 |---|---|---|
-| `pilot_s1.log`, `pilot_s2.log` | MedNeXt-B kernel 3, seeds 1 and 2, the seed-spread pair behind `../variance_pilot.json` | RTX 3090, driver 595.71.05 |
+| `pilot_s1.log`, `pilot_s2.log` | MedNeXt-B kernel 3, seeds 1 and 2, the seed-spread pair behind `../variance_pilot.json` | not recorded: the pilot logs and `../variance_pilot.json` carry no GPU line |
 | `train_k3_s1.log` | MedNeXt-B kernel 3, the baseline and UpKern source | RTX 3090, `../validation/training_host_rtx3090.txt` |
 | `train_place_3_5_5_7.log` | 3-5-5-7, UpKern from the kernel 3 run | RTX 3090, `../validation/training_host_rtx3090.txt` |
 | `train_place_3_3_5_5.log` | 3-3-5-5, UpKern from the kernel 3 run | RTX 4090, `../validation/training_host_rtx4090.txt` |
@@ -71,14 +79,16 @@ online estimate here.
 
 Each run is regenerated with `scripts/setup_vast.sh train <Trainer>`, where the
 trainer is the file of the same name in `src/trainers/`. The UpKern and
-continued runs need the kernel 3 run's final checkpoint, so it trains first.
+continued runs need their chain's kernel 3 run's final checkpoint
+(`nnUNetTrainerV2_MedNeXt_B_k3_150ep_s1` for chain 1, `_s3` and `_s4` for the
+`_from_s3` and `_from_s4` trainers), so that run trains first.
 
 ## Hosts
 
 PyTorch 2.11.0+cu128 (CUDA 12.8) with cuDNN 9.19.0 on every host.
 
 - RTX 3090, driver 595.71.05 (`measurements/host_rtx3090_main_versions.log`):
-  the Part I measurement logs, the `rtx3090` sweeps and the variance pilot.
+  the Part I measurement logs and the `rtx3090` sweeps.
 - RTX 4090, sm_89, 128 SMs: the `rtx4090` sweeps.
 - Second RTX 4090, driver 580.95.05, AMD EPYC 7742, 400 W power limit
   (`../host2/host.txt`, `../validation/training_host_rtx4090.txt`): the two

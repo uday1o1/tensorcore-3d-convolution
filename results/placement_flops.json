@@ -1,0 +1,86 @@
+[
+ {
+  "placement": "3-3-3-3",
+  "kernels": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "params_m": 10.52634,
+  "gflops": 666.936983552,
+  "layers_retuned": 0,
+  "patch": 128,
+  "batch": 2
+ },
+ {
+  "placement": "3-3-5-5",
+  "kernels": [
+   3,
+   3,
+   5,
+   5
+  ],
+  "params_m": 10.814852,
+  "gflops": 675.620241408,
+  "layers_retuned": 12,
+  "patch": 128,
+  "batch": 2
+ },
+ {
+  "placement": "3-5-5-7",
+  "kernels": [
+   3,
+   5,
+   5,
+   7
+  ],
+  "params_m": 11.348484,
+  "gflops": 706.977906688,
+  "layers_retuned": 17,
+  "patch": 128,
+  "batch": 2
+ },
+ {
+  "placement": "5-5-5-5",
+  "kernels": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "params_m": 10.861892,
+  "gflops": 811.264032768,
+  "layers_retuned": 22,
+  "patch": 128,
+  "batch": 2
+ },
+ {
+  "placement": "5-5-3-3",
+  "kernels": [
+   5,
+   5,
+   3,
+   3
+  ],
+  "params_m": 10.57338,
+  "gflops": 802.580774912,
+  "layers_retuned": 10,
+  "patch": 128,
+  "batch": 2
+ },
+ {
+  "placement": "7-5-5-3",
+  "kernels": [
+   7,
+   5,
+   5,
+   3
+  ],
+  "params_m": 10.67098,
+  "gflops": 1050.753548288,
+  "layers_retuned": 15,
+  "patch": 128,
+  "batch": 2
+ }
+]

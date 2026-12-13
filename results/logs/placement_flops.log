@@ -1,0 +1,11 @@
+2026-12-13 06:39:12 repo at 4501249
+2026-12-13 06:39:12 python bench/bench_receptive_field.py --count-only --controls --patch 128
+MedNeXt-B, patch 128^3, batch 2, counted on the meta device
+
+placement     params M    GFLOPs
+3-3-3-3          10.53     666.9
+3-3-5-5          10.81     675.6
+3-5-5-7          11.35     707.0
+5-5-5-5          10.86     811.3
+5-5-3-3          10.57     802.6
+7-5-5-3          10.67    1050.8

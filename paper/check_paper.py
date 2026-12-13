@@ -5,7 +5,7 @@
 
 Every draft:
   - no en or em dash (U+2013, U+2014) in the sources or in the PDF's text;
-  - no typographic "--" in main.tex or refs.bib;
+  - no typographic "--" or "---" in main.tex or refs.bib;
   - no bare number in the prose of main.tex outside the allow-list below.
     Result numbers come from numbers.tex (make_numbers.py); a number typed
     into the text would bypass that check.
@@ -65,7 +65,7 @@ def main(final):
                 fail(f"{f.name}: contains U+{ord(d):04X}", failures)
     for f in (PAPER / "main.tex", PAPER / "refs.bib"):
         for i, line in enumerate(f.read_text().splitlines(), 1):
-            if re.search(r"(?<![<\-])--(?![>\-])", line.split("%")[0]):
+            if re.search(r"(?<!<)-{2,}(?!>)", line.split("%")[0]):
                 fail(f"{f.name}:{i}: typographic '--'", failures)
     pdf = PAPER / "main.pdf"
     if pdf.exists():
