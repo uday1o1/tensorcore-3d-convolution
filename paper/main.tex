@@ -388,8 +388,15 @@ At initialization 3-5-5-7 reaches \ReachInitDeep{} voxels and 5-5-5-5
 controls reach \ReachInitMirFive{} and \ReachInitMirSeven{} voxels, within one
 SD of kernel 3: large kernels in the shallow levels add cost and no reach.
 
-% FILL: trained reach (the shrink, the ordering rule), and whole-volume
-% inference time from the training logs.
+% FILL: trained reach (the shrink, the ordering rule).
+
+Whole-volume inference is timed by each training run's own validation: the
+\ValCases{} volumes predicted with mirroring, including export. Kernel 3 took
+\VolTimeBaseLow{} and \VolTimeBaseHigh{}~s on the two chain hosts. Against
+kernel 3 on the same host, 3-5-5-7 took \VolRatioDeepLow{} and
+\VolRatioDeepHigh{} times as long and 5-5-5-5 \VolRatioUniLow{} and
+\VolRatioUniHigh{}; continued kernel 3, the same architecture as its base,
+took \VolRatioContLow{} and \VolRatioContHigh{}.
 
 \subsection{Does the reach buy accuracy?}
 \label{sec:trained}
