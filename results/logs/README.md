@@ -19,7 +19,7 @@ whole-network substitution) are in `measurements/`, indexed in its own README.
 | `cross4090.log` | `../crossover_map_rtx4090.json` | `python bench/bench_crossover.py 7` |
 | `train4090.log` | `../training_crossover_rtx4090.json` | `python bench/bench_training_crossover.py 5` |
 | `disp4090.log` | `../dispatch_heldout_rtx4090.json` | `python bench/bench_dispatch.py 5` |
-| `crossover_host2_s1.log`, `crossover_host2_s2.log` | `../host2/crossover_map_s1.json`, `../host2/crossover_map_s2.json`, two sessions on the second RTX 4090 host | `python bench/bench_crossover.py 7`, run twice, renaming the output after each |
+| `crossover_host2_s1.log`, `crossover_host2_s2.log` | `../host2/crossover_map_s1.json`, `../host2/crossover_map_s2.json`, two sessions on the chain 1 RTX 4090 host | `python bench/bench_crossover.py 7`, run twice, renaming the output after each |
 | `cudnn_conv9.log` | `../cudnn_conv9_runs_rtx3090.json`, 25 fresh processes on the second RTX 3090 host | `python bench/bench_cudnn_conv9.py 20` |
 | `conv9_same_host.log` | the released Im2win conv9 kernel and cuDNN alternated five times on the second RTX 3090 host | `for i in 1 2 3 4 5; do echo "== round $i im2win"; ./sweep 256 64 56 56 64 3 1; echo "== round $i cudnn"; python bench/bench_cudnn_conv9.py 1 \| grep '^run'; done`, with `sweep` built from `bench/CMakeLists.txt` and the conv9 kernel source; each `bench_cudnn_conv9.py` call rewrites `cudnn_conv9_runs_<gpu>.json`, so run this before the `cudnn_conv9.log` sweep |
 | `reproduce_im2win.log` | kernel-only and full-accounting ratios on conv9: cuDNN and the window transform timed on the second RTX 3090 host, the Im2win kernel at the 37.0 TFLOPS of `measurements/im2win_conv9_best_mean_30it.log` | `python bench/bench_reproduce_im2win.py` |
@@ -101,7 +101,7 @@ except the one behind the `rtx3090` sweeps, whose logs record no versions.
   the windowed convolution measurement logs in `measurements/`. The `rtx3090`
   sweeps ran on an RTX 3090 whose logs record no host details.
 - RTX 4090, sm_89, 128 SMs: the `rtx4090` sweeps.
-- Second RTX 4090, driver 580.95.05, AMD EPYC 7742, 400 W power limit
+- Chain 1 RTX 4090 host, driver 580.95.05, AMD EPYC 7742, 400 W power limit
   (`../host2/host.txt`, `../validation/training_host_rtx4090.txt`): the two
   `host2` crossover sessions and chain 1's RTX 4090 training runs.
 - RTX 3090 training host, driver 580.126.09, AMD Ryzen 9 5950X, 320 W power

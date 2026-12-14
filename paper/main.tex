@@ -23,7 +23,7 @@
 \newcommand{\videourl}{VIDEO-URL-NOT-SET}
 
 % Every result number in the text is a macro written by make_numbers.py.
-% \pending marks a value make_numbers.py could not compute; check_paper.py refuses a build that contains one.
+% \pending marks a value make_numbers.py could not compute; check_paper.py --final (build.sh --final) refuses a build that contains one.
 \newcommand{\pending}{\colorbox{red!30}{\textbf{??}}}
 \input{numbers}
 
@@ -58,12 +58,12 @@ MedNeXt, large kernels in the deep levels (3-5-5-7) take \CostStepRatioDeep{}
 times kernel 3's training step and, at random initialization, reach further
 into the input around an output voxel than kernel 5 everywhere, which takes
 \CostStepRatioUni{} times. Trained, 3-5-5-7 reaches only \ReachLeadDeepMean{}
-voxels further than kernel 3 trained as long. On the Liver task of the Medical Segmentation
-Decathlon, over three paired training chains in which kernel 3 also trains for
-the 150 extra epochs the large kernels get, neither placement resolves a gain in
-liver Dice (\FamADeepMean{} and \FamAUniMean{}), a gain of \DesignEffect{} is
-excluded for both, and kernel 3 passes a non-inferiority test at margin
-\Margin{} against uniform kernel 5. Code, logs and checkpoints are released.
+voxels further than kernel 3 trained as long. On the Liver task of the Medical
+Segmentation Decathlon, we train three paired chains in which kernel 3 also
+trains for the 150 extra epochs the large kernels get. Neither placement
+resolves a gain in liver Dice (\FamADeepMean{} and \FamAUniMean{}), and a gain
+of \DesignEffect{} is excluded for both. Kernel 3 passes a non-inferiority test
+at margin \Margin{} against uniform kernel 5. Code, logs and checkpoints are released.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -272,8 +272,9 @@ profile's mass. Reach is the window's width in voxels. We measure it on
 liver in one of the first \ReachPatches{} validation cases in name order, for
 the networks at random initialization and for every trained MedNeXt checkpoint
 of the chains and single runs, and report the mean and SD over patches. Two
-placements count as reordered by training only if their means swap by more than
-the larger SD of the pair. Within a chain, we also compare each trained UpKern
+placements count as reordered only if their trained means are in the opposite
+order from their means at random initialization and differ by more than the
+larger SD of the pair. Within a chain, we also compare each trained UpKern
 arm's reach with continued kernel 3's, by a two-sided one-sample $t$-test on the
 per-chain differences; this test is exploratory and not part of the committed
 plan.
@@ -393,12 +394,13 @@ kernel is also specialized to its layer: it returned zero or partial output at
 \WcAuditFailures{} of \WcAuditVariations{} single-parameter variations of the
 layer's shape.
 
-A shape-generic implementation does not keep the advantage. On the encoder
-layer shapes of nnU-Net's 2D and 3D configurations
-(\WcGenericTwoDLayers{} 2D and \WcGenericThreeDLayers{} 3D layers,
-\WcGenericThreeDBoth{} of the 3D ones in both window layouts), it lost to cuDNN in all \WcGenericConfigs{} configurations, by a
-geometric mean of \WcGenericSlowdownThreeD{} times in 3D with the lighter layout
-and \WcGenericSlowdownTwoD{} in 2D.
+A shape-generic implementation does not keep the advantage. We timed it on the
+encoder layer shapes of nnU-Net's 2D and 3D configurations:
+\WcGenericTwoDLayers{} 2D and \WcGenericThreeDLayers{} 3D layers,
+\WcGenericThreeDBoth{} of the 3D ones in both window layouts. It lost to cuDNN
+in all \WcGenericConfigs{} configurations, by a geometric mean of
+\WcGenericSlowdownThreeD{} times in 3D with the lighter layout and
+\WcGenericSlowdownTwoD{} in 2D.
 Fig.~\ref{fig:crossover} shows where windowed convolution does win: dense
 convolution with large kernels. At 240 channels it won \WcGridWideWins{} of
 \WcGridWideConfigs{} configurations with kernel size 5 or more, the largest of
@@ -492,8 +494,8 @@ After training the placements lie close together. Over the three chains,
 trained 3-5-5-7 reaches \ReachTrainedDeep{} voxels, 5-5-5-5 \ReachTrainedUni{}
 and continued kernel 3 \ReachTrainedKthree{}. The trained placements lie within
 \ReachTrainedSpread{} voxels of one another, less than any of their SDs over
-patches, so by the rule of Section~\ref{sec:method-cost} training reorders
-\ReachReordered{} pairs. Within each chain, however, 3-5-5-7 still reaches
+patches, so by the rule of Section~\ref{sec:method-cost} \ReachReordered{}
+pairs are reordered. Within each chain, however, 3-5-5-7 still reaches
 further than continued kernel 3, by \ReachLeadDeepLow{} to \ReachLeadDeepHigh{}
 voxels ($t_2 = \ReachLeadDeepT$, two-sided $p = \ReachLeadDeepP$), while
 5-5-5-5's difference from continued kernel 3 changes sign between chains
@@ -563,7 +565,8 @@ B: cont.\ $-$ 5-5-5-5 & \FamBContOne & \FamBContTwo & \FamBContThree & \FamBCont
 \begin{table}[t]
 \centering
 \caption{Each statement the trained comparison tests and the wording its
-outcome licenses. Statements and wordings were fixed in the analysis script
+outcome licenses. Kernel 3 means continued kernel 3, except in the last row,
+where it means the three kernel 3 bases. Statements and wordings were fixed in the analysis script
 before the replicate chains trained.}
 \label{tab:wording}
 \footnotesize
@@ -615,7 +618,7 @@ excluded for both placements.
 and so does 3-5-5-7.} Continued kernel 3 differs from 5-5-5-5 by
 \FamBContMean{} on average and passes the test at margin \Margin{}
 (Holm-adjusted $p = \FamBContP$, one-sided 95\% lower bound \FamBContLower{});
-3-5-5-7 differs from it by \FamBDeepMean{} and passes with $p = \FamBDeepP$
+3-5-5-7 differs from 5-5-5-5 by \FamBDeepMean{} and passes with $p = \FamBDeepP$
 (lower bound \FamBDeepLower{}). Because both pass, the rule fixed before the replicate
 chains reads that the test does not separate them (Table~\ref{tab:wording}).
 The two $p$-values differ mainly because of the spread of the paired
@@ -650,7 +653,8 @@ chains far more than liver differences, the largest of which is
 \textbf{What the null result excludes.} The upper bounds in
 Table~\ref{tab:contrasts} exclude a gain of the size MedNeXt reports on BTCV and
 AMOS22, but not a smaller one: both means are positive, and the minimum
-resolvable effects of three chains are \FamADeepMre{} and \FamAUniMre{}. Without the control the conclusion would have been different. Every
+resolvable effects of three chains are \FamADeepMre{} and \FamAUniMre{}.
+Without the control, the large kernels would have appeared to gain: every
 UpKern arm scores above its own base in every chain, by \UpOverBaseLow{} to
 \UpOverBaseHigh{}, but continued kernel 3 does too, by \ContOverBaseLow{} to
 \ContOverBaseHigh{}.
@@ -700,8 +704,8 @@ reaches is \WcDispatchBest{} times cuDNN's, and at $k = 3$ and $k = 5$, the size
 slower than cuDNN.
 
 \textbf{Cases are not the unit of replication.} The two kernel 3 runs of the
-variance pilot, which differ only in random state (seed 1 or 2, and the unseeded augmentation stream) differ
-by \PilotLiverSpread{}
+variance pilot, which differ only in random state (seed 1 or 2, and the unseeded augmentation stream),
+differ by \PilotLiverSpread{}
 in mean liver Dice over the \ValCases{} cases, and by \PilotTumourSpread{} in
 mean tumour Dice over the \PilotTumourCases{} cases with tumour. A paired two-sided Wilcoxon signed-rank test (normal approximation)
 on those tumour scores calls the two runs different at $p = \PilotTumourP$,
