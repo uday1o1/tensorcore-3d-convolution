@@ -841,7 +841,7 @@ def reach(out):
                  if init[a]["mass90"]["mean"] > init[b]["mass90"]["mean"]
                  and stats[b][0] - stats[a][0] > max(stats[a][1], stats[b][1])]
         put(out, "ReachReordered", len(swaps))
-        assert not swaps  # the text: no pair changes order by more than the spread
+        assert not swaps  # the text: by the rule, no pair is reordered
         r1 = lambda x: round(x, 1)
         # Within each chain: trained reach of an UpKern arm minus continued
         # kernel 3's (each network's mean over the same patches).

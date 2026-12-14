@@ -258,8 +258,9 @@ trilinear upsampling of each depthwise kernel \cite{roy2023mednext}.
 \subsection{Cost and reach}
 \label{sec:method-cost}
 
-We count parameters exactly and compute FLOPs from the layer shapes for one
-forward pass on a batch of two patches, counting a multiply-add as two FLOPs. Training step time (forward and backward
+We count parameters exactly and compute the FLOPs of every convolution from the
+layer shapes for one forward pass on a batch of two patches, counting a
+multiply-add as two FLOPs. Training step time (forward and backward
 at patch 128$^3$, batch 2, mixed precision), peak training memory and inference
 time for the same batch of two patches are measured on the RTX~4090 host that
 trained chain 2 (Section~\ref{sec:stats}), in \CostInvocations{} separate
@@ -522,9 +523,8 @@ After training the placements lie close together. Over the three chains,
 trained 3-5-5-7 reaches \ReachTrainedDeep{} voxels, 5-5-5-5 reaches
 \ReachTrainedUni{} and continued kernel 3 reaches \ReachTrainedKthree{}. The trained placements lie within
 \ReachTrainedSpread{} voxels of one another, less than any of their SDs over
-patches, so no pair changes order by more than that spread (the rule of
-Section~\ref{sec:method-cost}); after training, 5-5-5-5 falls just below
-continued kernel 3. Within each chain, however, 3-5-5-7 still reaches
+patches, so by the rule of Section~\ref{sec:method-cost} no pair is reordered,
+although after training 5-5-5-5 falls just below continued kernel 3. Within each chain, however, 3-5-5-7 still reaches
 further than continued kernel 3, by \ReachLeadDeepLow{} to \ReachLeadDeepHigh{}
 voxels ($t_2 = \ReachLeadDeepT$, two-sided $p = \ReachLeadDeepP$), while
 5-5-5-5's difference from continued kernel 3 changes sign between chains
@@ -672,7 +672,8 @@ same liver Dice in both. Yet in chains 1, 2 and 3 their means differ by \UpkernP
 \UpkernPairZTwo{} and \UpkernPairZThree{} standard errors of the mean per-case
 difference, and if case-level noise alone set them, agreement at least this
 close over the three chains would have a probability of about
-\UpkernPairChance{} (Fisher's method). We
+\UpkernPairChance{} (Fisher's method; this test is exploratory and not part of
+the committed plan). We
 have no explanation for it. The family B $p$-value for 3-5-5-7 rests on the
 small spread it produces, so we read that test as weaker evidence than its
 $p$-value suggests; every checkpoint of the three chains is released, so their
@@ -757,7 +758,9 @@ differ by \PilotLiverSpread{}
 in mean liver Dice over the \ValCases{} cases, and by \PilotTumourSpread{} in
 mean tumour Dice over the \PilotTumourCases{} cases with tumour. A paired two-sided Wilcoxon signed-rank test (normal approximation)
 on those tumour scores calls the two runs different at $p = \PilotTumourP$,
-although nothing but random state separates them. A case-level test treats
+although nothing but random state separates them. These values are from the
+pilot's saved analysis output, released with both runs' logs; the runs'
+per-case scores are not released. A case-level test treats
 the cases as the replicates, but the variation that decides a comparison of
 training configurations is between runs, so every test in
 Section~\ref{sec:trained} uses training chains as the unit.
