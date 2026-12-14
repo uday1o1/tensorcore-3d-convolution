@@ -15,10 +15,10 @@ benchmark repeats and CT patches behind its trained, cost and reach results,
 and From paper to code below maps its figures and tables to the code and data
 behind them. In short:
 
-- **A faster algorithm does not lower the price.** Windowed convolution
+- **Windowed convolution does not lower the price.** Windowed convolution
   (Im2win) reports 1.4 times cuDNN's overall Tensor Core throughput over twelve
   benchmark layers. With its window transform charged, the released kernel
-  runs at 0.65 times cuDNN's speed on one of those layers on our reference
+  would run at 0.65 times cuDNN's speed on one of those layers on our reference
   host (1.13 on the other RTX 3090, Host 1 in the paper's Fig. 2, where cuDNN's
   own speed was unstable). A
   shape-generic implementation, verified against cuDNN, loses to it in
@@ -36,7 +36,7 @@ behind them. In short:
   levels, take 1.90 and 3.12 times as long and add no reach at random
   initialization. Trained, 3-5-5-7 reaches 3.9 voxels further than kernel 3
   trained as long (+2.7 to +4.6 in each chain).
-- **Larger kernels buy no liver Dice gain that three chains resolve.** Trained on MSD
+- **Larger kernels do not resolve a liver Dice gain over three chains.** Trained on MSD
   Liver over three paired chains, 3-5-5-7 and 5-5-5-5 gain +0.00031 and
   +0.00030 liver Dice over kernel 3 trained for the same extra 150 epochs,
   neither resolved (Holm-adjusted p = 0.26 for both). A gain of 0.002, the size

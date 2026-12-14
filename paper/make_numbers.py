@@ -823,6 +823,8 @@ def reach(out):
         else:
             put(out, f"ReachRow{name}", f"{m:.1f}")
     put(out, "ReachTrainedBase", f"{stats['base'][0]:.1f}" if "base" in stats else PENDING)
+    if "5-5-5-5" in stats and "3-3-3-3" in stats:
+        assert stats["5-5-5-5"][0] < stats["3-3-3-3"][0]  # the text: 5-5-5-5 sits just below
     # The text's claims about initialized reach: 3-5-5-7 reaches further than
     # 5-5-5-5 by more than twice the larger SD (the cost rule's "more"), and
     # each mirrored control is within one SD of kernel 3.
@@ -1038,19 +1040,33 @@ def upkern_pair(out):
     chains = d["design"]["chains"]
     runs = {r["trainer"] for r in d["rows"]}
     complete = all(t in runs for c in chains.values() for k, t in c.items() if k in ARMS)
-    gaps, sds, identical = [], [], 0
+    gaps, sds, identical, zs = [], [], 0, []
     for c in chains.values():
         if c["3-5-5-7"] in runs and c["5-5-5-5"] in runs:
             a, b = case_scores(c["3-5-5-7"]), case_scores(c["5-5-5-5"])
             assert a.keys() == b.keys()
             diffs = [a[k]["1"][0] - b[k]["1"][0] for k in a]
             gaps.append(max(abs(x) for x in diffs))
-            sds.append(_mean_sd(diffs)[1])
+            m, sd = _mean_sd(diffs)
+            sds.append(sd)
             identical += sum(x == 0 for x in diffs)
+            # The chain mean's distance from zero in standard errors of the
+            # per-case mean difference, and the chance that case-level noise
+            # alone (normal) puts it at least this close to zero.
+            zs.append(abs(m) / (sd / math.sqrt(len(diffs))))
     put(out, "UpkernPairMaxCase", f"{max(gaps):.4f}" if complete else PENDING)
     put(out, "UpkernPairSdLow", f"{min(sds):.4f}" if complete else PENDING)
     put(out, "UpkernPairSdHigh", f"{max(sds):.4f}" if complete else PENDING)
     assert not complete or identical == 0, "the text says no case scores the same in both"
+    if complete:
+        for z, name in zip(zs, ("One", "Two", "Three")):
+            put(out, f"UpkernPairZ{name}", f"{z:.2g}")
+        chance = math.prod(math.erf(z / math.sqrt(2)) for z in zs)
+        put(out, "UpkernPairChance", latex_sci(f"{chance:.0e}"))
+    plan = (PAPER.parent / "analysis_plan.md").read_text()
+    lo, hi = re.search(r"chain SD is below about\s+(\S+) \(Holm's first step\) or about\s+(\S+) \(second", plan).groups()
+    put(out, "PlanPassSdLow", lo)
+    put(out, "PlanPassSdHigh", hi)
 
 
 def wording(out):

@@ -33,7 +33,7 @@ CLAIMED = [
     ("README.md", "(10 2D layers,\n  and 10 3D layers of which 9", "generic layer counts"),
     ("README.md", "at 2.34 times", "macro WcNetSlowdown"),
     ("README.md", "and 3.9 times its memory", "macro WcNetMemoryRatio"),
-    ("README.md", "runs at 0.65 times", "charged ratio, reference host"),
+    ("README.md", "would run at 0.65 times", "charged ratio, reference host"),
     ("README.md", "in 2 of 60 depthwise", "depthwise wins of 60"),
     ("README.md", "and 0 of 60 on an RTX 4090", "depthwise wins of 60, RTX 4090"),
     ("README.md", "(3-5-5-7) takes 1.26", "macro CostStepRatioDeep"),
@@ -137,7 +137,7 @@ def computed():
     out["depthwise wins of 60"] = f"in {wins(depth)} of {len(depth)} depthwise"
     depth4 = [r for r in load("crossover_map_rtx4090.json") if r.get("mode") == "depthwise"]
     out["depthwise wins of 60, RTX 4090"] = f"and {wins(depth4)} of {len(depth4)} on an RTX 4090"
-    out["charged ratio, reference host"] = f"runs at {macros['WcHostTwoChargedRatio']} times"
+    out["charged ratio, reference host"] = f"would run at {macros['WcHostTwoChargedRatio']} times"
     out["mirrored step ratios"] = (f"take {macros['CostStepRatioMirFive']} and "
                                    f"{macros['CostStepRatioMirSeven']} times")
 
