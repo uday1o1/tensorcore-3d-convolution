@@ -1052,8 +1052,8 @@ def upkern_pair(out):
             sds.append(sd)
             identical += sum(x == 0 for x in diffs)
             # The chain mean's distance from zero in standard errors of the
-            # per-case mean difference, and the chance that case-level noise
-            # alone (normal) puts it at least this close to zero.
+            # per-case mean difference; under case-level noise alone (normal)
+            # P(|Z| <= z) is uniform, so the chains combine by Fisher's method.
             zs.append(abs(m) / (sd / math.sqrt(len(diffs))))
     put(out, "UpkernPairMaxCase", f"{max(gaps):.4f}" if complete else PENDING)
     put(out, "UpkernPairSdLow", f"{min(sds):.4f}" if complete else PENDING)
@@ -1062,7 +1062,10 @@ def upkern_pair(out):
     if complete:
         for z, name in zip(zs, ("One", "Two", "Three")):
             put(out, f"UpkernPairZ{name}", f"{z:.2g}")
-        chance = math.prod(math.erf(z / math.sqrt(2)) for z in zs)
+        x = math.prod(math.erf(z / math.sqrt(2)) for z in zs)
+        # Fisher's method: P(product of k uniforms <= x), here k = 3.
+        lx = -math.log(x)
+        chance = x * sum(lx ** i / math.factorial(i) for i in range(len(zs)))
         put(out, "UpkernPairChance", latex_sci(f"{chance:.0e}"))
     plan = (PAPER.parent / "analysis_plan.md").read_text()
     lo, hi = re.search(r"chain SD is below about\s+(\S+) \(Holm's first step\) or about\s+(\S+) \(second", plan).groups()

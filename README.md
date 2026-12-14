@@ -36,7 +36,7 @@ behind them. In short:
   levels, take 1.90 and 3.12 times as long and add no reach at random
   initialization. Trained, 3-5-5-7 reaches 3.9 voxels further than kernel 3
   trained as long (+2.7 to +4.6 in each chain).
-- **Larger kernels do not resolve a liver Dice gain over three chains.** Trained on MSD
+- **Larger kernels do not resolve a liver Dice gain across three chains.** Trained on MSD
   Liver over three paired chains, 3-5-5-7 and 5-5-5-5 gain +0.00031 and
   +0.00030 liver Dice over kernel 3 trained for the same extra 150 epochs,
   neither resolved (Holm-adjusted p = 0.26 for both). A gain of 0.002, the size
