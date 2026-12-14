@@ -55,7 +55,6 @@ behind them. In short:
 | `scripts/` | `setup_vast.sh`, which provisions a GPU instance and trains, and `predict.py`, inference from a released checkpoint |
 | `results/` | every measurement the paper uses: benchmark JSON, per-case validation summaries in `validation/`, and the raw run logs in `logs/`, indexed in `logs/README.md` with the host of each log that records one |
 | `analysis_plan.md` | the tests, decision rules and wording of the trained comparison, committed before the first replicate run |
-| `proposal.md`, `literature-survey.md`, `novelty-feasibility-audit.md` | the project proposal, its survey of related work, and its novelty and feasibility review |
 
 ## Environment
 
