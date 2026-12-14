@@ -1196,7 +1196,7 @@ def volume(out):
     final checkpoint save to the end of prediction, 27 volumes with mirroring,
     including export). Chains 2 and 3 ran on two different RTX 4090 hosts, one
     run per arm on each, so the times are the two per-host values and each arm
-    is compared with kernel 3 on the same host."""
+    is compared with its chain's kernel 3 base on the same host."""
     vol = study()["whole_volume_seconds"]
     chains = study()["design"]["chains"]
     # Each chain's host, read from its base run's host record.

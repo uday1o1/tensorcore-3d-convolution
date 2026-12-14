@@ -394,7 +394,7 @@ kernel is also specialized to its layer: it returned zero or partial output at
 \WcAuditFailures{} of \WcAuditVariations{} single-parameter variations of the
 layer's shape.
 
-A shape-generic implementation does not beat cuDNN either. We timed it on the
+A shape-generic implementation does not beat cuDNN on nnU-Net's layers either. We timed it on the
 encoder layer shapes of nnU-Net's 2D and 3D configurations:
 \WcGenericTwoDLayers{} 2D and \WcGenericThreeDLayers{} 3D layers,
 \WcGenericThreeDBoth{} of the 3D ones in both window layouts. It lost to cuDNN
@@ -426,8 +426,8 @@ kernels, so the question becomes where to pay it.
 
 \begin{table*}[t]
 \centering
-\caption{Cost and reach of each placement on chain 2's RTX~4090. Step and inference
-are the mean (SD) over \CostInvocations{} benchmark invocations at patch
+\caption{Cost and reach of each placement. Step and inference are the mean
+(SD) over \CostInvocations{} benchmark invocations on chain 2's RTX~4090 at patch
 $128^3$, batch 2, mixed precision, and memory the peak, the same in all of
 them. Ratios are against kernel 3. RF is the theoretical receptive field of the
 depthwise convolutions in the four placed levels (bottleneck and transposed
@@ -475,7 +475,7 @@ difference between any two placements is \CostMemSpreadMb{}~MB of
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/cost_reach}
-\caption{Reach against training step time for each placement on chain 2's RTX~4090.
+\caption{Reach against training step time (on chain 2's RTX~4090) for each placement.
 Reach is the mean and SD over \ReachPatches{} CT patches; open markers are
 randomly initialized networks, filled markers trained ones (the mean over
 chains, and chain 1's single run for 3-3-5-5; kernel 3's trained value is the
@@ -485,16 +485,16 @@ continued arm).}
 
 Placement also decides what the cost buys in reach (Fig.~\ref{fig:costreach}).
 At random initialization 3-5-5-7 reaches \ReachInitDeep{} voxels and 5-5-5-5
-\ReachInitUni{}, a difference of more than twice the larger SD over patches, at
+reaches \ReachInitUni{}, a difference of more than twice the larger SD over patches, at
 \CostStepRatioDeep{} against \CostStepRatioUni{} times kernel 3's step time;
-3-3-5-5 reaches \ReachInitMid{} and kernel 3 \ReachInitKthree{}. The mirrored
+3-3-5-5 reaches \ReachInitMid{} and kernel 3 reaches \ReachInitKthree{}. The mirrored
 controls 5-5-3-3 and 7-5-5-3 reach \ReachInitMirFive{} and \ReachInitMirSeven{}
 voxels, within one SD of kernel 3: at random initialization, large kernels in
 the shallow levels add cost and no measurable reach.
 
 After training the placements lie close together. Over the three chains,
-trained 3-5-5-7 reaches \ReachTrainedDeep{} voxels, 5-5-5-5 \ReachTrainedUni{}
-and continued kernel 3 \ReachTrainedKthree{}. The trained placements lie within
+trained 3-5-5-7 reaches \ReachTrainedDeep{} voxels, 5-5-5-5 reaches
+\ReachTrainedUni{} and continued kernel 3 reaches \ReachTrainedKthree{}. The trained placements lie within
 \ReachTrainedSpread{} voxels of one another, less than any of their SDs over
 patches, so, by the rule of Section~\ref{sec:method-cost}, \ReachReordered{}
 pairs are reordered. Within each chain, however, 3-5-5-7 still reaches
@@ -509,7 +509,7 @@ Whole-volume inference is timed by each training run's own validation: the
 \ValCases{} volumes predicted with mirroring, including export. The kernel 3
 base took \VolTimeBaseTwo{}~s on chain 2's host and \VolTimeBaseThree{}~s on
 chain 3's. Against the base on the same host, 3-5-5-7 took \VolRatioDeepTwo{} and
-\VolRatioDeepThree{} times as long and 5-5-5-5 \VolRatioUniTwo{} and
+\VolRatioDeepThree{} times as long and 5-5-5-5 took \VolRatioUniTwo{} and
 \VolRatioUniThree{}; continued kernel 3, the same architecture as its base,
 took \VolRatioContTwo{} and \VolRatioContThree{}.
 
@@ -711,11 +711,10 @@ differ by \PilotLiverSpread{}
 in mean liver Dice over the \ValCases{} cases, and by \PilotTumourSpread{} in
 mean tumour Dice over the \PilotTumourCases{} cases with tumour. A paired two-sided Wilcoxon signed-rank test (normal approximation)
 on those tumour scores calls the two runs different at $p = \PilotTumourP$,
-although nothing but random state separates them. A case-level test treats the validation cases as the
-replicates, while the variation that decides a comparison of training
-configurations is between runs. This is why every test in
-Section~\ref{sec:trained} uses training chains as the unit and the case-level
-test is not used to decide anything.
+although nothing but random state separates them. A case-level test treats
+the cases as the replicates, but the variation that decides a comparison of
+training configurations is between runs, so every test in
+Section~\ref{sec:trained} uses training chains as the unit.
 
 \textbf{Limitations.} The study uses one dataset and one fold of its
 cross-validation split, so its conclusions are about liver CT at this scale,
@@ -724,8 +723,9 @@ differences at stake are small in absolute terms. Each run trains for 150
 epochs, so no network is at convergence, and the arms are matched in epochs,
 not in GPU time: at \CostStepRatioDeep{} and \CostStepRatioUni{} times kernel 3's
 step time the large kernels would get fewer epochs in equal time, so with the
-curves still rising, matching epochs favours them. The single runs are numbers,
-not tests, and the nnU-Net run enters only the positive control. Chain 1's base and 3-5-5-7 arm
+curves still rising, matching epochs favours them. The single 3-3-5-5 and scratch
+3-5-5-7 runs are numbers, not tests, and the nnU-Net run enters only the
+positive control. Chain 1's base and 3-5-5-7 arm
 trained on an RTX~3090 and its other arms on an RTX~4090, so its contrasts with
 3-5-5-7 mix GPUs; Section~\ref{sec:trained} also gives the Family A
 differences from chains 2 and 3 alone. The cost benchmark ran on chain 2's
