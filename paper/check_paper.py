@@ -36,6 +36,7 @@ STRIP = [
     r"\\(?:label|ref|cite|input|includegraphics|url|nolinkurl|href|begin|end)"
     r"(?:\[[^\]]*\])?\{[^}]*\}",                            # command arguments
     r"\\(?:setlength|tabcolsep)[^\n]*",
+    r"\\IEEEtriggeratref\{\d+\}",                         # reference column break
     r"\\cmidrule(?:\([^)]*\))?\{[^}]*\}", r"\\multicolumn\{\d+\}",
     r"\b\d(?:-\d){3}\b",                                    # placements, 3-5-5-7
     r"\b[23]D\b", r"RTX~?\d{4}", r"Task0\d", r"conv9", r"\bv\d\b",

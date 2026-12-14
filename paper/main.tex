@@ -47,15 +47,16 @@ Video: \href{\videourl}{\nolinkurl{video}}}}
 Large depthwise kernels widen the receptive field of 3D segmentation networks,
 but their cost grows with the cube of the kernel size. We ask where in a
 network that cost is worth paying, and whether it buys accuracy once training
-length is controlled. Windowed convolution does not lower the cost: counting
+length is controlled. Windowed convolution does not lower the cost. Counting
 the window copy it needs, Im2win would run at \WcHostTwoChargedRatio{} times
 cuDNN's speed on one of its own benchmark layers on our reference RTX~3090
 (\WcHostOneChargedRatio{} on a second RTX~3090 whose cuDNN speed was
-unstable), and a shape-generic version beats cuDNN in \WcGridDepthwiseWins{} of
+unstable). A shape-generic version beats cuDNN in \WcGridDepthwiseWins{} of
 \WcGridConfigs{} depthwise configurations on an RTX~3090 and
-\WcGridDepthwiseWinsAda{} on an RTX~4090. Placement matters more. Writing a
-MedNeXt placement as its kernel sizes from shallowest to deepest level, 3-5-5-7 takes \CostStepRatioDeep{} times kernel 3's training
-step and 5-5-5-5 takes \CostStepRatioUni{} times. At initialization 3-5-5-7
+\WcGridDepthwiseWinsAda{} on an RTX~4090. Placement matters more. We write a
+MedNeXt placement as its kernel sizes from the shallowest to the deepest level:
+3-5-5-7 takes \CostStepRatioDeep{} times kernel 3's training step and 5-5-5-5
+takes \CostStepRatioUni{} times. At initialization 3-5-5-7
 reaches further into the input than 5-5-5-5; trained, it reaches only
 \ReachLeadDeepMean{} voxels further than kernel 3 trained as long. On the
 Liver task of the Medical Segmentation Decathlon we train three paired chains,
@@ -120,8 +121,8 @@ dense and depthwise convolution (Section~\ref{sec:partone}).
 
 Our contributions are:
 \begin{itemize}
-\item Windowed convolution does not lower the price. With its window
-transform charged, Im2win's kernel would run at \WcHostTwoChargedRatio{} times
+\item Windowed convolution does not lower the price. Counting the window copy
+it needs, Im2win's kernel would run at \WcHostTwoChargedRatio{} times
 cuDNN's speed on one of its own benchmark layers on our reference host, and a
 shape-generic version wins \WcGridDepthwiseWins{} of \WcGridConfigs{} depthwise
 configurations on an RTX~3090 and \WcGridDepthwiseWinsAda{} of
@@ -257,8 +258,8 @@ trilinear upsampling of each depthwise kernel \cite{roy2023mednext}.
 \subsection{Cost and reach}
 \label{sec:method-cost}
 
-Parameters are exact counts, and FLOPs count every convolution of one forward
-pass on a batch of two patches from its shapes, a multiply-add as two. Training step time (forward and backward
+We count parameters exactly and compute FLOPs from the layer shapes for one
+forward pass on a batch of two patches, counting a multiply-add as two FLOPs. Training step time (forward and backward
 at patch 128$^3$, batch 2, mixed precision), peak training memory and inference
 time for the same batch of two patches are measured on the RTX~4090 host that
 trained chain 2 (Section~\ref{sec:stats}), in \CostInvocations{} separate
@@ -352,12 +353,14 @@ Table~\ref{tab:contrasts} lists every contrast per chain.
 \section{Experiments, Baselines and Ablation Studies}
 \label{sec:experiments}
 
-The baselines come from the CNN U-Nets that nnU-Net Revisited, a recent
-controlled benchmark of 3D medical segmentation, found to perform best
-\cite{isensee2024revisited}: MedNeXt-B at kernel 3 and with uniform kernel 5
-and UpKern, and nnU-Net, the field's standard framework. That benchmark found
-MedNeXt best on all its datasets except KiTS, and MedNeXt is the large-kernel
-design whose cost is in question; MedNeXt-v2 \cite{roy2025mednextv2} is built
+The baselines are MedNeXt-B at kernel 3 and with uniform kernel 5 and UpKern,
+and nnU-Net, the field's standard framework, trained for 150 epochs like the
+kernel 3 bases. nnU-Net Revisited, a recent controlled benchmark of 3D medical
+segmentation, found CNN U-Nets best, and MedNeXt best on all its datasets
+except KiTS \cite{isensee2024revisited}; MedNeXt is also the large-kernel
+design whose cost is in question. The residual encoder U-Nets that benchmark
+also found strong are ResNet-style networks of dense convolutions, with no
+depthwise kernel to place, and MedNeXt-v2 \cite{roy2025mednextv2} is built
 around large-scale supervised pretraining, which would mix the kernel's effect
 with pretraining's. The model change under test is per-level kernel placement
 at matched training length. Each ablation varies one factor: placement
@@ -396,13 +399,13 @@ median of 7 trials; in each trial cuDNN was timed before the windowed path.}
 
 On conv9, one of Im2win's twelve benchmark layers \cite{fu2026im2win}, full
 accounting puts the windowed path behind cuDNN on our reference host
-(Fig.~\ref{fig:accounting}). On that host, the second, cuDNN ran at
+(Fig.~\ref{fig:accounting}), the second of the two hosts. There, cuDNN ran at
 \WcHostTwoCudnnTflopsLow{} to \WcHostTwoCudnnTflopsHigh{} TFLOPS in each of
-\WcHostTwoCudnnProcesses{} fresh processes; the released kernel alone, alternated
-with it, reached \WcHostTwoKernelRatioLow{} to \WcHostTwoKernelRatioHigh{} of
-cuDNN's throughput, and with the window transform (\WcTransformGbps{}~GB/s)
-charged the windowed path would run at \WcHostTwoChargedRatio{} times cuDNN's
-speed. On the first host the kernel
+\WcHostTwoCudnnProcesses{} fresh processes. The released kernel alone,
+alternated with it, reached \WcHostTwoKernelRatioLow{} to
+\WcHostTwoKernelRatioHigh{} of cuDNN's throughput. With the window transform
+(\WcTransformGbps{}~GB/s) charged, the windowed path would run at
+\WcHostTwoChargedRatio{} times cuDNN's speed. On the first host the kernel
 beat a dedicated cuDNN run (\WcHostOneKernelTflops{} against
 \WcHostOneCudnnTflops{} TFLOPS; \WcHostOneChargedRatio{} times with the transform
 charged), but cuDNN's throughput there ranged from \WcHostOneCudnnSpreadLow{} to
@@ -519,9 +522,9 @@ After training the placements lie close together. Over the three chains,
 trained 3-5-5-7 reaches \ReachTrainedDeep{} voxels, 5-5-5-5 reaches
 \ReachTrainedUni{} and continued kernel 3 reaches \ReachTrainedKthree{}. The trained placements lie within
 \ReachTrainedSpread{} voxels of one another, less than any of their SDs over
-patches, so, by the rule of Section~\ref{sec:method-cost}, \ReachReordered{}
-pairs are reordered, although trained 5-5-5-5 now sits just below continued
-kernel 3. Within each chain, however, 3-5-5-7 still reaches
+patches, so no pair changes order by more than that spread (the rule of
+Section~\ref{sec:method-cost}); after training, 5-5-5-5 falls just below
+continued kernel 3. Within each chain, however, 3-5-5-7 still reaches
 further than continued kernel 3, by \ReachLeadDeepLow{} to \ReachLeadDeepHigh{}
 voxels ($t_2 = \ReachLeadDeepT$, two-sided $p = \ReachLeadDeepP$), while
 5-5-5-5's difference from continued kernel 3 changes sign between chains
@@ -655,15 +658,17 @@ chains 2 and 3 applies: the test does not separate 3-5-5-7 from kernel 3
 (Table~\ref{tab:wording}). The plan expected both tests to fail, since with no
 true difference a pass needs a chain SD below about \PlanPassSdLow{} to
 \PlanPassSdHigh{}; the SDs were \FamBContSd{} and \FamBDeepSd{}.
-The two $p$-values differ mainly because of the spread of the paired
-differences rather than their means: the differences between the two UpKern arms barely vary across
-chains (SD \FamBDeepSd{}, against \FamBContSd{} for kernel 3). The two arms of
+
+\textbf{The two UpKern arms agree more closely than case-level noise
+predicts.} The two family B $p$-values differ mainly because of the spread of
+the paired differences rather than their means: the differences between the
+two UpKern arms barely vary across chains (SD \FamBDeepSd{}, against
+\FamBContSd{} for kernel 3). The two arms of
 a chain share a base, and their mean liver Dice agree closely in every chain
 (Table~\ref{tab:contrasts}), yet they are different networks: single cases
 differ by up to \UpkernPairMaxCase{}, the per-case differences have an SD of
 \UpkernPairSdLow{} to \UpkernPairSdHigh{} within a chain, and no case has the
-same liver Dice in both. The agreement of the means is closer than case-level
-noise predicts: in chains 1, 2 and 3 they differ by \UpkernPairZOne{},
+same liver Dice in both. Yet in chains 1, 2 and 3 their means differ by \UpkernPairZOne{},
 \UpkernPairZTwo{} and \UpkernPairZThree{} standard errors of the mean per-case
 difference, and if case-level noise alone set them, agreement this close in
 all three chains would have a probability of about \UpkernPairChance{}. We
@@ -788,6 +793,7 @@ non-inferiority test at margin \Margin{} against uniform kernel 5, which takes
 same controlled comparison on further tasks and folds would show which tasks
 gain.
 
+\IEEEtriggeratref{15}
 \bibliographystyle{IEEEtran-hyphen}
 \bibliography{refs}
 
