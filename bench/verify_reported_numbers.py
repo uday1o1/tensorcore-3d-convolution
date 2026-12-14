@@ -1,8 +1,8 @@
 """Checks the numbers listed in CLAIMED, quoted outside the paper, against the data.
 
-README.md, src/README.md and code comments quote numbers from results/ and two
-published values cited in paper/make_numbers.py; CLAIMED lists the ones checked
-here.
+README.md, src/README.md and code comments quote numbers from results/ and three
+numbers taken from published papers (1.4, 0.0022 and 0.0024), checked against
+the values cited in paper/make_numbers.py; CLAIMED lists the ones checked here.
 Each entry in CLAIMED names the file that quotes a number, the text as printed
 there, and where the value comes from: a macro of paper/make_numbers.py, which
 computes every result number the paper prints from results/, or a value

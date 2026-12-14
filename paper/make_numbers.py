@@ -830,8 +830,9 @@ def reach(out):
     assert mi["3-5-5-7"][0] - mi["5-5-5-5"][0] > 2 * max(mi["3-5-5-7"][1], mi["5-5-5-5"][1])
     for p in ("5-5-3-3", "7-5-5-3"):
         assert abs(mi[p][0] - mi["3-3-3-3"][0]) < min(mi[p][1], mi["3-3-3-3"][1]), p
-    # Ordering rule: a pair is reordered by training only if the means swap by
-    # more than the larger SD of the pair.
+    # Ordering rule: a pair is reordered only if its trained means are in the
+    # opposite order from its means at random initialization and differ by
+    # more than the larger trained SD of the pair.
     placed = [p for p in arms if p in PLACE]
     if all(p in stats for p in placed):
         swaps = [(a, b) for a in placed for b in placed

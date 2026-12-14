@@ -84,7 +84,7 @@ run on any machine:
 
 ```bash
 pip install numpy==2.5.3 scipy==1.18.1 matplotlib==3.10.6
-python bench/verify_reported_numbers.py     # the numbers in its CLAIMED list (from README.md, src/README.md and code comments), rechecked against results/ and, for two quoted published values, against the values cited in paper/make_numbers.py
+python bench/verify_reported_numbers.py     # the numbers in its CLAIMED list (from README.md, src/README.md and code comments), rechecked against results/ and, for three numbers taken from published papers (1.4, 0.0022 and 0.0024), against the values cited in paper/make_numbers.py
 python bench/test_training_study_stats.py   # the trained comparison's tests against scipy's
 python bench/analyze_training_study.py      # rewrites results/training_study.json from the summaries
 paper/build.sh                              # numbers, figures and PDF from results/, then its checks
