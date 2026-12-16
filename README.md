@@ -3,7 +3,7 @@
 Cost, reach and accuracy of kernel placement in MedNeXt, and whether a faster
 convolution algorithm changes the price.
 
-**Author:** Uday Arora. **Paper:** [`paper/main.pdf`](paper/main.pdf).
+**Author:** Uday Arora. **Paper:** [`paper/main.pdf`](paper/main.pdf). **Video:** [youtu.be/5mSBf04tfWI](https://youtu.be/5mSBf04tfWI).
 
 ## What it asks and finds
 
