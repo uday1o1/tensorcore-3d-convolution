@@ -1,0 +1,368 @@
+1797384601.598550185	$ python scripts/predict.py --checkpoint checkpoints/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3.model --cases liver_101 liver_11 liver_112 --compare results/validation/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3_summary.json
+1797384604.290016403	nnUNet_preprocessed is not defined and nnU-Net can not be used for preprocessing or training. If this is not intended, please read documentation/setting_up_paths.md for information on how to set this up.
+1797384604.849037716	nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3: predicting /workspace/predictions/.model/input -> /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3
+1797384604.851277492	This model expects 1 input modalities for each image
+1797384604.853280904	Found 3 unique case ids, here are some examples: ['liver_112' 'liver_11' 'liver_11']
+1797384604.855372198	If they don't look right, make sure to double check your filenames. They must end with _0000.nii.gz etc
+1797384604.889450765	emptying cuda cache
+1797384604.891266994	loading parameters for folds, [0]
+1797384605.481846264	2026-12-16 01:30:05.479377: placement 3-5-5-7: retuned 17 depthwise layers, blocks per stage [5, 5, 5, 5], receptive field 371 voxels
+1797384605.483997529	2026-12-16 01:30:05.479819: placement 3-5-5-7, restored: training source not loaded
+1797384608.945070304	using the following model files:  ['/workspace/predictions/.model/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/fold_0/model_final_checkpoint.model']
+1797384608.947538914	/workspace/MedNeXt/nnunet_mednext/training/model_restore.py:147: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+1797384608.949734069	  all_params = [torch.load(i, map_location=torch.device('cpu')) for i in all_best_model_files]
+1797384609.091766151	starting preprocessing generator
+1797384609.093555060	starting prediction...
+1797384609.126250466	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/liver_101.nii.gz
+1797384609.128574363	using preprocessor GenericPreprocessor
+1797384609.156180127	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/liver_11.nii.gz
+1797384609.158322081	using preprocessor GenericPreprocessor
+1797384615.399868226	before crop: (1, 466, 512, 512) after crop: (1, 466, 512, 512) spacing: [1.       0.671875 0.671875] 
+1797384615.402007480	
+1797384618.279219635	before crop: (1, 683, 512, 512) after crop: (1, 683, 512, 512) spacing: [0.69999999 0.70507812 0.70507812] 
+1797384618.281354479	
+1797384618.747151564	no separate z, order 3
+1797384623.159884012	no separate z, order 3
+1797384639.048636634	no separate z, order 1
+1797384647.165441988	before: {'spacing': array([1.      , 0.671875, 0.671875]), 'spacing_transposed': array([1.      , 0.671875, 0.671875]), 'data.shape (data is transposed)': (1, 466, 512, 512)} 
+1797384647.167632553	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 466, 344, 344)} 
+1797384647.169698066	
+1797384647.284006263	no separate z, order 1
+1797384647.356115832	(1, 466, 344, 344)
+1797384648.073837145	This worker has ended successfully, no errors to report
+1797384648.242716499	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/liver_11.nii.gz
+1797384648.247852622	/workspace/MedNeXt/nnunet_mednext/training/network_training/network_trainer.py:404: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+1797384648.250030337	  self.amp_grad_scaler = GradScaler()
+1797384648.274688033	debug: mirroring True mirror_axes (0, 1, 2)
+1797384648.276613804	/workspace/MedNeXt/nnunet_mednext/network_architecture/neural_network.py:141: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+1797384648.278704267	  with context():
+1797384648.280804261	step_size: 0.5
+1797384648.282970786	do mirror: True
+1797384648.284842776	data shape: (1, 466, 344, 344)
+1797384648.286639115	patch size: [128 128 128]
+1797384648.288550016	steps (x, y, and z): [[0, 56, 113, 169, 225, 282, 338], [0, 54, 108, 162, 216], [0, 54, 108, 162, 216]]
+1797384648.290662470	number of tiles: 175
+1797384648.292562990	computing Gaussian
+1797384648.938664573	done
+1797384656.926946293	before: {'spacing': array([0.69999999, 0.70507812, 0.70507812]), 'spacing_transposed': array([0.69999999, 0.70507812, 0.70507812]), 'data.shape (data is transposed)': (1, 683, 512, 512)} 
+1797384656.929197809	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 478, 361, 361)} 
+1797384656.931461275	
+1797384657.137230872	(1, 478, 361, 361)
+1797384804.230574498	prediction done
+1797384805.290371401	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/liver_112.nii.gz
+1797384805.292521786	using preprocessor GenericPreprocessor
+1797384806.155466045	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/liver_101.nii.gz
+1797384806.185207283	debug: mirroring True mirror_axes (0, 1, 2)
+1797384806.187225545	step_size: 0.5
+1797384806.189619044	do mirror: True
+1797384806.191775129	data shape: (1, 478, 361, 361)
+1797384806.193611868	patch size: [128 128 128]
+1797384806.195616330	steps (x, y, and z): [[0, 58, 117, 175, 233, 292, 350], [0, 58, 116, 175, 233], [0, 58, 116, 175, 233]]
+1797384806.197587062	number of tiles: 175
+1797384806.199671406	using precomputed Gaussian
+1797384806.971028163	force_separate_z: None interpolation order: 1
+1797384806.972931104	separate z: False lowres axis None
+1797384807.142543419	no separate z, order 1
+1797384815.174998436	before crop: (1, 751, 512, 512) after crop: (1, 751, 512, 512) spacing: [0.80000001 0.63999999 0.63999999] 
+1797384815.177069236	
+1797384820.573433395	no separate z, order 3
+1797384846.036322898	no separate z, order 1
+1797384856.178239018	before: {'spacing': array([0.80000001, 0.63999999, 0.63999999]), 'spacing_transposed': array([0.80000001, 0.63999999, 0.63999999]), 'data.shape (data is transposed)': (1, 751, 512, 512)} 
+1797384856.180443810	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 601, 328, 328)} 
+1797384856.182710413	
+1797384856.401579638	(1, 601, 328, 328)
+1797384945.073842942	prediction done
+1797384946.763969855	This worker has ended successfully, no errors to report
+1797384946.967767766	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/liver_112.nii.gz
+1797384947.000710430	debug: mirroring True mirror_axes (0, 1, 2)
+1797384947.003053314	step_size: 0.5
+1797384947.005327357	do mirror: True
+1797384947.007430238	data shape: (1, 601, 328, 328)
+1797384947.009322356	patch size: [128 128 128]
+1797384947.011303975	steps (x, y, and z): [[0, 59, 118, 177, 236, 296, 355, 414, 473], [0, 50, 100, 150, 200], [0, 50, 100, 150, 200]]
+1797384947.013195903	number of tiles: 225
+1797384947.015075870	using precomputed Gaussian
+1797384948.258775817	force_separate_z: None interpolation order: 1
+1797384948.260925508	separate z: False lowres axis None
+1797384948.459075127	no separate z, order 1
+1797385125.480890610	prediction done
+1797385126.736035600	inference done. Now waiting for the segmentation export to finish...
+1797385128.794775598	force_separate_z: None interpolation order: 1
+1797385128.796893659	separate z: False lowres axis None
+1797385129.004164731	no separate z, order 1
+1797385179.858226307	scores: /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3/summary.json
+1797385179.860666504	
+1797385179.862878167	case             class    reported         now    |diff|
+1797385179.865083510	liver_101.nii.gz     1    0.974428    0.974428  8.22e-08
+1797385179.867298884	liver_101.nii.gz     2    0.899345    0.899341  4.06e-06
+1797385179.869226033	liver_11.nii.gz      1    0.964083    0.964082  1.23e-07
+1797385179.871132022	liver_11.nii.gz      2    0.301519    0.301515  4.13e-06
+1797385179.873221333	liver_112.nii.gz     1    0.982671    0.982672  4.78e-07
+1797385179.875257334	liver_112.nii.gz     2    0.633033    0.633033  0.00e+00
+1797385179.877146403	
+1797385179.878977480	largest |diff| per class: 1: 4.78e-07, 2: 4.13e-06
+1797385179.880747687	PASS: tolerance 0.001
+1797385181.232195921	exit status 0
+1797385181.234539206	$ python scripts/predict.py --checkpoint checkpoints/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3.model --cases liver_101 liver_11 liver_112 --compare results/validation/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3_summary.json
+1797385183.988864328	nnUNet_preprocessed is not defined and nnU-Net can not be used for preprocessing or training. If this is not intended, please read documentation/setting_up_paths.md for information on how to set this up.
+1797385184.300428892	nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3: predicting /workspace/predictions/.model/input -> /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3
+1797385184.302842988	This model expects 1 input modalities for each image
+1797385184.304997091	Found 3 unique case ids, here are some examples: ['liver_112' 'liver_101' 'liver_112']
+1797385184.307170494	If they don't look right, make sure to double check your filenames. They must end with _0000.nii.gz etc
+1797385184.342523747	emptying cuda cache
+1797385184.344587008	loading parameters for folds, [0]
+1797385184.824275640	2026-12-16 01:39:44.821609: placement 3-3-3-3 continued, restored: training source not loaded
+1797385185.910959495	using the following model files:  ['/workspace/predictions/.model/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/fold_0/model_final_checkpoint.model']
+1797385185.913595575	/workspace/MedNeXt/nnunet_mednext/training/model_restore.py:147: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+1797385185.915750358	  all_params = [torch.load(i, map_location=torch.device('cpu')) for i in all_best_model_files]
+1797385186.041067990	starting preprocessing generator
+1797385186.043197652	starting prediction...
+1797385186.073215605	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/liver_101.nii.gz
+1797385186.075271026	using preprocessor GenericPreprocessor
+1797385186.101571343	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/liver_11.nii.gz
+1797385186.103400481	using preprocessor GenericPreprocessor
+1797385192.435304339	before crop: (1, 466, 512, 512) after crop: (1, 466, 512, 512) spacing: [1.       0.671875 0.671875] 
+1797385192.437620244	
+1797385195.820663979	no separate z, order 3
+1797385197.154827151	before crop: (1, 683, 512, 512) after crop: (1, 683, 512, 512) spacing: [0.69999999 0.70507812 0.70507812] 
+1797385197.156960024	
+1797385204.632657184	no separate z, order 3
+1797385219.219788700	no separate z, order 1
+1797385227.501423678	before: {'spacing': array([1.      , 0.671875, 0.671875]), 'spacing_transposed': array([1.      , 0.671875, 0.671875]), 'data.shape (data is transposed)': (1, 466, 512, 512)} 
+1797385227.503536160	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 466, 344, 344)} 
+1797385227.505467530	
+1797385227.685858643	(1, 466, 344, 344)
+1797385228.461135791	This worker has ended successfully, no errors to report
+1797385228.608870170	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/liver_11.nii.gz
+1797385228.612853071	/workspace/MedNeXt/nnunet_mednext/training/network_training/network_trainer.py:404: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+1797385228.614824381	  self.amp_grad_scaler = GradScaler()
+1797385228.634762813	debug: mirroring True mirror_axes (0, 1, 2)
+1797385228.636705502	/workspace/MedNeXt/nnunet_mednext/network_architecture/neural_network.py:141: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+1797385228.638826104	  with context():
+1797385228.640913516	step_size: 0.5
+1797385228.642799074	do mirror: True
+1797385228.644612962	data shape: (1, 466, 344, 344)
+1797385228.646449980	patch size: [128 128 128]
+1797385228.648329068	steps (x, y, and z): [[0, 56, 113, 169, 225, 282, 338], [0, 54, 108, 162, 216], [0, 54, 108, 162, 216]]
+1797385228.650204697	number of tiles: 175
+1797385228.652120966	computing Gaussian
+1797385229.251041882	done
+1797385235.748169845	no separate z, order 1
+1797385245.569143965	before: {'spacing': array([0.69999999, 0.70507812, 0.70507812]), 'spacing_transposed': array([0.69999999, 0.70507812, 0.70507812]), 'data.shape (data is transposed)': (1, 683, 512, 512)} 
+1797385245.571454891	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 478, 361, 361)} 
+1797385245.573658604	
+1797385245.782874159	(1, 478, 361, 361)
+1797385365.417116077	prediction done
+1797385365.594488502	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/liver_112.nii.gz
+1797385365.596617635	using preprocessor GenericPreprocessor
+1797385367.092566475	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/liver_101.nii.gz
+1797385367.122625985	debug: mirroring True mirror_axes (0, 1, 2)
+1797385367.124949371	step_size: 0.5
+1797385367.126986002	do mirror: True
+1797385367.129132334	data shape: (1, 478, 361, 361)
+1797385367.131093124	patch size: [128 128 128]
+1797385367.133566882	steps (x, y, and z): [[0, 58, 117, 175, 233, 292, 350], [0, 58, 116, 175, 233], [0, 58, 116, 175, 233]]
+1797385367.135568593	number of tiles: 175
+1797385367.137456182	using precomputed Gaussian
+1797385368.150299408	force_separate_z: None interpolation order: 1
+1797385368.152426630	separate z: False lowres axis None
+1797385368.326763629	no separate z, order 1
+1797385377.148345083	before crop: (1, 751, 512, 512) after crop: (1, 751, 512, 512) spacing: [0.80000001 0.63999999 0.63999999] 
+1797385377.150451246	
+1797385382.548169563	no separate z, order 3
+1797385419.128415890	no separate z, order 1
+1797385429.253816566	before: {'spacing': array([0.80000001, 0.63999999, 0.63999999]), 'spacing_transposed': array([0.80000001, 0.63999999, 0.63999999]), 'data.shape (data is transposed)': (1, 751, 512, 512)} 
+1797385429.256034121	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 601, 328, 328)} 
+1797385429.258190444	
+1797385429.485647719	(1, 601, 328, 328)
+1797385486.952212808	prediction done
+1797385488.644544892	This worker has ended successfully, no errors to report
+1797385488.856356517	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/liver_112.nii.gz
+1797385488.888967509	debug: mirroring True mirror_axes (0, 1, 2)
+1797385488.891851434	step_size: 0.5
+1797385488.893924586	do mirror: True
+1797385488.895982638	data shape: (1, 601, 328, 328)
+1797385488.897794055	patch size: [128 128 128]
+1797385488.900010610	steps (x, y, and z): [[0, 59, 118, 177, 236, 296, 355, 414, 473], [0, 50, 100, 150, 200], [0, 50, 100, 150, 200]]
+1797385488.901943969	number of tiles: 225
+1797385488.904041112	using precomputed Gaussian
+1797385490.157336020	force_separate_z: None interpolation order: 1
+1797385490.159412872	separate z: False lowres axis None
+1797385490.350397206	no separate z, order 1
+1797385642.248324034	prediction done
+1797385643.465745442	inference done. Now waiting for the segmentation export to finish...
+1797385645.526280194	force_separate_z: None interpolation order: 1
+1797385645.528474708	separate z: False lowres axis None
+1797385645.725017398	no separate z, order 1
+1797385689.202613927	scores: /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3/summary.json
+1797385689.217645981	
+1797385689.220235791	case             class    reported         now    |diff|
+1797385689.222454916	liver_101.nii.gz     1    0.973822    0.973822  2.27e-07
+1797385689.224867303	liver_101.nii.gz     2    0.899742    0.899749  6.50e-06
+1797385689.227041217	liver_11.nii.gz      1    0.964656    0.964655  7.31e-07
+1797385689.229043578	liver_11.nii.gz      2    0.395596    0.395662  6.65e-05
+1797385689.230903527	liver_112.nii.gz     1    0.982867    0.982866  8.77e-07
+1797385689.232810217	liver_112.nii.gz     2    0.602521    0.602521  0.00e+00
+1797385689.234696836	
+1797385689.236533144	largest |diff| per class: 1: 8.77e-07, 2: 6.65e-05
+1797385689.238383663	PASS: tolerance 0.001
+1797385690.554928573	exit status 0
+1797385690.557270670	$ python scripts/predict.py --checkpoint checkpoints/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep.model --cases liver_101 liver_11 liver_112 --compare results/validation/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_summary.json
+1797385693.236355697	nnUNet_preprocessed is not defined and nnU-Net can not be used for preprocessing or training. If this is not intended, please read documentation/setting_up_paths.md for information on how to set this up.
+1797385693.568952486	nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep: predicting /workspace/predictions/.model/input -> /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep
+1797385693.571247492	This model expects 1 input modalities for each image
+1797385693.573555638	Found 3 unique case ids, here are some examples: ['liver_112' 'liver_112' 'liver_112']
+1797385693.575823103	If they don't look right, make sure to double check your filenames. They must end with _0000.nii.gz etc
+1797385693.610507872	emptying cuda cache
+1797385693.612609445	loading parameters for folds, [0]
+1797385694.351916106	2026-12-16 01:48:14.349726: placement 5-5-5-5: retuned 22 depthwise layers, blocks per stage [5, 5, 5, 5], receptive field 301 voxels
+1797385694.353855546	2026-12-16 01:48:14.350112: placement 5-5-5-5, restored: training source not loaded
+1797385695.296628169	using the following model files:  ['/workspace/predictions/.model/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/fold_0/model_final_checkpoint.model']
+1797385695.298851084	/workspace/MedNeXt/nnunet_mednext/training/model_restore.py:147: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+1797385695.300804834	  all_params = [torch.load(i, map_location=torch.device('cpu')) for i in all_best_model_files]
+1797385695.517747246	starting preprocessing generator
+1797385695.519661296	starting prediction...
+1797385695.552900743	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_101.nii.gz
+1797385695.555016016	using preprocessor GenericPreprocessor
+1797385695.585848905	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_11.nii.gz
+1797385695.588036489	using preprocessor GenericPreprocessor
+1797385701.903069787	before crop: (1, 466, 512, 512) after crop: (1, 466, 512, 512) spacing: [1.       0.671875 0.671875] 
+1797385701.905189510	
+1797385705.285094079	no separate z, order 3
+1797385707.437927933	before crop: (1, 683, 512, 512) after crop: (1, 683, 512, 512) spacing: [0.69999999 0.70507812 0.70507812] 
+1797385707.440047516	
+1797385715.287029768	no separate z, order 3
+1797385742.091031143	no separate z, order 1
+1797385751.557480390	before: {'spacing': array([1.      , 0.671875, 0.671875]), 'spacing_transposed': array([1.      , 0.671875, 0.671875]), 'data.shape (data is transposed)': (1, 466, 512, 512)} 
+1797385751.559922468	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 466, 344, 344)} 
+1797385751.562478368	
+1797385751.750101720	(1, 466, 344, 344)
+1797385752.480473882	This worker has ended successfully, no errors to report
+1797385752.626999394	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_11.nii.gz
+1797385752.631088187	/workspace/MedNeXt/nnunet_mednext/training/network_training/network_trainer.py:404: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+1797385752.633228381	  self.amp_grad_scaler = GradScaler()
+1797385752.656601735	debug: mirroring True mirror_axes (0, 1, 2)
+1797385752.658880640	/workspace/MedNeXt/nnunet_mednext/network_architecture/neural_network.py:141: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+1797385752.660826360	  with context():
+1797385752.663045075	step_size: 0.5
+1797385752.664989095	do mirror: True
+1797385752.666853244	data shape: (1, 466, 344, 344)
+1797385752.668720833	patch size: [128 128 128]
+1797385752.670599953	steps (x, y, and z): [[0, 56, 113, 169, 225, 282, 338], [0, 54, 108, 162, 216], [0, 54, 108, 162, 216]]
+1797385752.672707505	number of tiles: 175
+1797385752.674906350	computing Gaussian
+1797385753.269353576	done
+1797385760.475315014	no separate z, order 1
+1797385770.068594836	before: {'spacing': array([0.69999999, 0.70507812, 0.70507812]), 'spacing_transposed': array([0.69999999, 0.70507812, 0.70507812]), 'data.shape (data is transposed)': (1, 683, 512, 512)} 
+1797385770.070992143	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 478, 361, 361)} 
+1797385770.073136397	
+1797385770.284549000	(1, 478, 361, 361)
+1797385963.085571595	prediction done
+1797385963.881842077	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_112.nii.gz
+1797385963.884033801	using preprocessor GenericPreprocessor
+1797385964.753947705	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_101.nii.gz
+1797385964.783553129	debug: mirroring True mirror_axes (0, 1, 2)
+1797385964.786003227	step_size: 0.5
+1797385964.788312453	do mirror: True
+1797385964.790355025	data shape: (1, 478, 361, 361)
+1797385964.792615051	patch size: [128 128 128]
+1797385964.794641742	steps (x, y, and z): [[0, 58, 117, 175, 233, 292, 350], [0, 58, 116, 175, 233], [0, 58, 116, 175, 233]]
+1797385964.796585403	number of tiles: 175
+1797385964.798479222	using precomputed Gaussian
+1797385965.840373188	force_separate_z: None interpolation order: 1
+1797385965.842322169	separate z: False lowres axis None
+1797385966.014653506	no separate z, order 1
+1797385973.753420511	before crop: (1, 751, 512, 512) after crop: (1, 751, 512, 512) spacing: [0.80000001 0.63999999 0.63999999] 
+1797385973.755547924	
+1797385979.164712578	no separate z, order 3
+1797386025.839418046	no separate z, order 1
+1797386035.954238524	before: {'spacing': array([0.80000001, 0.63999999, 0.63999999]), 'spacing_transposed': array([0.80000001, 0.63999999, 0.63999999]), 'data.shape (data is transposed)': (1, 751, 512, 512)} 
+1797386035.956518860	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 601, 328, 328)} 
+1797386035.958822436	
+1797386036.183301244	(1, 601, 328, 328)
+1797386157.614753677	prediction done
+1797386159.345266474	This worker has ended successfully, no errors to report
+1797386159.562148279	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/liver_112.nii.gz
+1797386159.594168252	debug: mirroring True mirror_axes (0, 1, 2)
+1797386159.596573859	step_size: 0.5
+1797386159.598910576	do mirror: True
+1797386159.600984549	data shape: (1, 601, 328, 328)
+1797386159.602851808	patch size: [128 128 128]
+1797386159.604695847	steps (x, y, and z): [[0, 59, 118, 177, 236, 296, 355, 414, 473], [0, 50, 100, 150, 200], [0, 50, 100, 150, 200]]
+1797386159.606774320	number of tiles: 225
+1797386159.609037135	using precomputed Gaussian
+1797386160.844644273	force_separate_z: None interpolation order: 1
+1797386160.846791517	separate z: False lowres axis None
+1797386161.038155471	no separate z, order 1
+1797386407.073251269	prediction done
+1797386408.316455406	inference done. Now waiting for the segmentation export to finish...
+1797386410.418606473	force_separate_z: None interpolation order: 1
+1797386410.420831638	separate z: False lowres axis None
+1797386410.621161271	no separate z, order 1
+1797386458.622081429	scores: /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep/summary.json
+1797386458.637097205	
+1797386458.639061296	case             class    reported         now    |diff|
+1797386458.640965556	liver_101.nii.gz     1    0.973434    0.973433  1.23e-06
+1797386458.642865506	liver_101.nii.gz     2    0.900399    0.900394  5.05e-06
+1797386458.645049561	liver_11.nii.gz      1    0.965504    0.965503  1.16e-06
+1797386458.647006251	liver_11.nii.gz      2    0.806384    0.806427  4.33e-05
+1797386458.648895471	liver_112.nii.gz     1    0.983085    0.983086  1.11e-06
+1797386458.650794071	liver_112.nii.gz     2    0.597736    0.597736  0.00e+00
+1797386458.652942275	
+1797386458.654876365	largest |diff| per class: 1: 1.23e-06, 2: 4.33e-05
+1797386458.656704064	PASS: tolerance 0.001
+1797386459.963715144	exit status 0
+1797386459.966043881	$ python scripts/predict.py --checkpoint checkpoints/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3.model --cases liver_101 --compare results/validation/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3_summary.json
+1797386462.666418001	nnUNet_preprocessed is not defined and nnU-Net can not be used for preprocessing or training. If this is not intended, please read documentation/setting_up_paths.md for information on how to set this up.
+1797386462.990550344	nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3: predicting /workspace/predictions/.model/input -> /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3
+1797386462.992879241	This model expects 1 input modalities for each image
+1797386462.994951164	Found 1 unique case ids, here are some examples: ['liver_101']
+1797386462.996869274	If they don't look right, make sure to double check your filenames. They must end with _0000.nii.gz etc
+1797386463.032195920	emptying cuda cache
+1797386463.034446966	loading parameters for folds, [0]
+1797386463.808727948	2026-12-16 02:01:03.806204: placement 5-5-5-5: retuned 22 depthwise layers, blocks per stage [5, 5, 5, 5], receptive field 301 voxels
+1797386463.810926522	2026-12-16 02:01:03.806619: placement 5-5-5-5, restored: training source not loaded
+1797386464.824375250	using the following model files:  ['/workspace/predictions/.model/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3/fold_0/model_final_checkpoint.model']
+1797386464.826752648	/workspace/MedNeXt/nnunet_mednext/training/model_restore.py:147: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+1797386464.828941812	  all_params = [torch.load(i, map_location=torch.device('cpu')) for i in all_best_model_files]
+1797386464.982896946	starting preprocessing generator
+1797386464.984747315	starting prediction...
+1797386465.015441339	preprocessing /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3/liver_101.nii.gz
+1797386465.017317168	using preprocessor GenericPreprocessor
+1797386474.454173429	before crop: (1, 683, 512, 512) after crop: (1, 683, 512, 512) spacing: [0.69999999 0.70507812 0.70507812] 
+1797386474.456345133	
+1797386479.482697277	no separate z, order 3
+1797386505.299052928	no separate z, order 1
+1797386514.959152367	before: {'spacing': array([0.69999999, 0.70507812, 0.70507812]), 'spacing_transposed': array([0.69999999, 0.70507812, 0.70507812]), 'data.shape (data is transposed)': (1, 683, 512, 512)} 
+1797386514.961509464	after:  {'spacing': array([1., 1., 1.]), 'data.shape (data is resampled)': (1, 478, 361, 361)} 
+1797386514.963550446	
+1797386515.175669107	(1, 478, 361, 361)
+1797386516.032253160	This worker has ended successfully, no errors to report
+1797386516.195577412	predicting /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3/liver_101.nii.gz
+1797386516.198131723	/workspace/MedNeXt/nnunet_mednext/training/network_training/network_trainer.py:404: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+1797386516.200376358	  self.amp_grad_scaler = GradScaler()
+1797386516.221436230	debug: mirroring True mirror_axes (0, 1, 2)
+1797386516.223709566	/workspace/MedNeXt/nnunet_mednext/network_architecture/neural_network.py:141: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+1797386516.225643026	  with context():
+1797386516.227476225	step_size: 0.5
+1797386516.229312054	do mirror: True
+1797386516.231165063	data shape: (1, 478, 361, 361)
+1797386516.233035523	patch size: [128 128 128]
+1797386516.234992633	steps (x, y, and z): [[0, 58, 117, 175, 233, 292, 350], [0, 58, 116, 175, 233], [0, 58, 116, 175, 233]]
+1797386516.237181758	number of tiles: 175
+1797386516.239097878	computing Gaussian
+1797386516.881535778	done
+1797386728.590790725	prediction done
+1797386729.727717634	inference done. Now waiting for the segmentation export to finish...
+1797386731.734429290	force_separate_z: None interpolation order: 1
+1797386731.736679235	separate z: False lowres axis None
+1797386732.406224214	no separate z, order 1
+1797386782.382910654	scores: /workspace/predictions/nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3/summary.json
+1797386782.385115379	
+1797386782.387110721	case             class    reported         now    |diff|
+1797386782.389273145	liver_101.nii.gz     1    0.973648    0.973649  4.33e-07
+1797386782.391195405	liver_101.nii.gz     2    0.897204    0.897209  5.01e-06
+1797386782.393085985	
+1797386782.394965595	largest |diff| per class: 1: 4.33e-07, 2: 5.01e-06
+1797386782.396834884	PASS: tolerance 0.001
+1797386783.749669683	exit status 0

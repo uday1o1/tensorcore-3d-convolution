@@ -12,8 +12,8 @@ the cube of the kernel size. This project asks where in a segmentation network
 that cost is worth paying, and whether larger kernels buy accuracy once
 training length is controlled. The paper gives the spread over chains,
 benchmark repeats and CT patches behind its trained, cost and reach results,
-and From paper to code below maps its figures and tables to the code and data
-behind them. In short:
+and the From paper to code section below maps its figures and tables to the
+code and data behind them. In short:
 
 - **Windowed convolution does not lower the price.** Windowed convolution
   (Im2win) reports 1.4 times cuDNN's overall Tensor Core throughput over twelve
@@ -128,6 +128,13 @@ which `setup_vast.sh` sets. Chains 2 and 3 each trained on one RTX 4090, so
 every comparison within them is on one host; chain 1's base and 3-5-5-7 arm
 trained on an RTX 3090 and its other arms on an RTX 4090 (see Hardware).
 
+The script keeps data, outputs and logs under `WORK` (default `/workspace`)
+and expects the Python environment at `VENV` (default `/venv/main`), the layout
+of Vast.ai's PyTorch image; set both to run it on another machine. Each run is
+the nnU-Net call `OMP_NUM_THREADS=1 mednextv1_train 3d_fullres <trainer>
+Task003_Liver 0 --use_compressed_data -p nnUNetPlansv2.1_trgSp_1x1x1`, made
+after `source $WORK/env.sh`, which sets nnU-Net's data and output paths.
+
 On an RTX 4090 a run's training log spans 5.2 to 5.5 hours for kernel 3, 5.8 to 5.9 for
 3-5-5-7 and 8.3 to 8.5 for 5-5-5-5, validation included, so one chain is about
 25 GPU-hours (the chain 2 and 3 training logs). The benchmarked training step
@@ -237,6 +244,11 @@ done
 Without `--cases` it predicts every image in `--input`; without `--labels` it
 writes the segmentations, one `.nii.gz` per case in `$RESULTS_FOLDER/<trainer>/`,
 and stops.
+
+A fresh clone at commit 4c84bd1 ran this block on an RTX 3090, with the chain 2
+5-5-5-5 model on liver_101 added: the downloaded files match `SHA256SUMS`, and
+every per-class Dice matches its committed summary, the largest difference
+6.65e-05 (`results/logs/release_check_rtx3090.log`).
 
 ## Benchmarks
 

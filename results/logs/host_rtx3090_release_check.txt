@@ -1,0 +1,14 @@
+commit: 4c84bd1 Remove the pre-project planning documents
+name, driver_version
+NVIDIA GeForce RTX 3090, 615.71.09
+torch 2.11.0+cu128 cuda 12.8 cudnn 91900 NVIDIA GeForce RTX 3090
+
+$ (cd checkpoints && sha256sum -c --ignore-missing SHA256SUMS)
+nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3.model: OK
+nnUNetTrainerV2_MedNeXt_B_place_3_3_3_3_continued_150ep_from_s3.model.pkl: OK
+nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3.model: OK
+nnUNetTrainerV2_MedNeXt_B_place_3_5_5_7_150ep_from_s3.model.pkl: OK
+nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3.model: OK
+nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep_from_s3.model.pkl: OK
+nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep.model: OK
+nnUNetTrainerV2_MedNeXt_B_place_5_5_5_5_150ep.model.pkl: OK
